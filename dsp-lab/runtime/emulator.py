@@ -24,15 +24,19 @@ class DSPFault(RuntimeError):
 
 
 class Machine:
-    def __init__(self, overlay, *, trace="reduced", budget=250000, fpscr=0):
+    def __init__(self, overlay, *, trace="reduced", budget=250000, fpscr=0, sdram=True, step=False):
         if trace not in {"reduced", "full"} or type(budget) is not int or budget <= 0:
             raise ValueError("expected reduced/full trace and positive instruction budget")
         if type(fpscr) is not int or not 0 <= fpscr <= 0xFFFFFFFF:
             raise ValueError("FPSCR must be uint32")
+        if type(sdram) is not bool or type(step) is not bool:
+            raise ValueError("sdram and step flags must be bool")
         self.overlay = overlay
         self.trace = trace
         self.budget = budget
-        self.regions = regions(overlay)
+        self.sdram = sdram
+        self.step = step
+        self.regions = regions(overlay, sdram=sdram)
         self.cpu = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB | uc.UC_MODE_MCLASS)
         self.cpu.ctl_set_cpu_model(arm.UC_CPU_ARM_CORTEX_M7)
         self.cpu.reg_write(arm.UC_ARM_REG_C1_C0_2, 0xF00000)
@@ -121,14 +125,13 @@ class Machine:
                 if mode not in permissions:
                     self._fail("permission", address, ACCESS[access], size)
                     return
-                if self.trace == "full":
-                    key = (name, mode)
-                    bounds = self.touches.get(key)
-                    if bounds is None:
-                        self.touches[key] = [address, end]
-                    else:
-                        bounds[0] = min(bounds[0], address)
-                        bounds[1] = max(bounds[1], end)
+                key = (name, mode)
+                bounds = self.touches.get(key)
+                if bounds is None:
+                    self.touches[key] = [address, end]
+                else:
+                    bounds[0] = min(bounds[0], address)
+                    bounds[1] = max(bounds[1], end)
                 return
         reason = "logical_padding" if address & -PAGE in self.pages else "unclassified_address"
         self._fail(reason, address, ACCESS[access], size)
@@ -175,7 +178,18 @@ class Machine:
         self.cpu.reg_write(arm.UC_ARM_REG_SP, sp)
         self.cpu.reg_write(arm.UC_ARM_REG_LR, RETURN | 1)
         try:
-            self.cpu.emu_start(entry, RETURN, count=self.budget)
+            if self.step:
+                # One instruction per emu_start.  This keeps QEMU from crossing
+                # the translation-block boundary that triggers the AMP:24
+                # decoder limitation, at a large wall-clock cost.
+                pc = entry & ~1
+                for _ in range(self.budget):
+                    self.cpu.emu_start(pc | 1, RETURN, count=1)
+                    pc = self._reg(arm.UC_ARM_REG_PC)
+                    if pc == RETURN:
+                        break
+            else:
+                self.cpu.emu_start(entry, RETURN, count=self.budget)
         except uc.UcError as error:
             self._fail(f"unicorn: {error}")
         if self.native and self.native.state.kind:

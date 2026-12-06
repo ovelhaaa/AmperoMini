@@ -4,7 +4,6 @@ from functools import lru_cache
 import os
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
 
 import unicorn
 from unicorn.unicorn_py3.unicorn import uclib
@@ -25,15 +24,25 @@ class State(ct.Structure):
         "kind", "access", "size", "address")] + [("stop", ct.c_void_p), ("read_reg", ct.c_void_p)]
 
 
+LAB = Path(__file__).resolve().parents[1]
+CACHE = LAB / "build" / "native_guard"
+
+
 @lru_cache(maxsize=1)
 def library():
-    with TemporaryDirectory(prefix="ampero-guard-") as tmp:
-        output = Path(tmp) / "guard.so"
-        source = Path(__file__).with_name("guard.c")
-        include = Path(unicorn.__file__).resolve().parent / "include"
-        subprocess.run([os.environ.get("CC", "cc"), "-O3", "-shared", "-fPIC", "-I", str(include),
-                        str(source), "-o", str(output)], check=True)
-        return ct.CDLL(str(output))
+    """Compile the guard once into a local, git-ignored cache directory."""
+    suffix = ".dll" if os.name == "nt" else ".so"
+    output = CACHE / ("guard" + suffix)
+    source = Path(__file__).with_name("guard.c")
+    include = Path(unicorn.__file__).resolve().parent / "include"
+    if not output.is_file() or output.stat().st_mtime < source.stat().st_mtime:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        command = [os.environ.get("CC", "gcc" if os.name == "nt" else "cc"), "-O3", "-shared"]
+        if os.name != "nt":
+            command.append("-fPIC")
+        command += ["-I", str(include), str(source), "-o", str(output)]
+        subprocess.run(command, check=True)
+    return ct.CDLL(str(output))
 
 
 class NativeGuard:

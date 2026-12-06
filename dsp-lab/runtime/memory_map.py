@@ -4,6 +4,10 @@ from dataclasses import dataclass
 PAGE = 4096
 STATE_KIB = dict(FX1=91, FX2=100, AMP=109, NR=115, CAB=117, EQ=118,
                  FX3=120, DLY=130, RVB=134)
+# The AMP state slot keeps its original RT1052 address; it lies inside the
+# 128 KiB DTCM of the STM32H743 and is reserved verbatim by the linker script.
+AMP_STATE_BASE = 0x20000000 + STATE_KIB["AMP"] * 1024
+AMP_STATE_SIZE = 6 * 1024
 SDRAM = dict(FX2=0x803E0000, DLY=0x80420000, RVB=0x80720000,
              FX1=0x80780000, FX3=0x80800000, AMP=0x81FC0000)
 AUDIO, KNOBS, BYPASS, ENABLE, TEMPO, EXT = (
@@ -29,7 +33,7 @@ class Region:
         return self.start <= address and address + size <= self.end
 
 
-def regions(overlay):
+def regions(overlay, sdram=True):
     d = overlay.descriptor
     base = d["base"]
     state = 0x20000000 + STATE_KIB[d["group"]] * 1024
@@ -45,6 +49,6 @@ def regions(overlay):
         Region("ext", EXT, 30, "rw"),
         Region("stack", STACK, STACK_END - STACK, "rw"),
     ]
-    if d["group"] in SDRAM:
+    if sdram and d["group"] in SDRAM:
         result.append(Region("SDRAM", SDRAM[d["group"]], d["layout_sdram_capacity"], "rw"))
     return result

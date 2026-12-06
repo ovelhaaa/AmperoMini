@@ -1,3 +1,6 @@
+# Local sandbox permission-repair records (not part of the project)
+/.acl-recovery/
+
 # Keil build outputs for both applications
 /MainDSP/Project/Build/
 /MainMCU/Project/Build/

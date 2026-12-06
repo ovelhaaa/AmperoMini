@@ -97,8 +97,8 @@ class RepositoryTests(unittest.TestCase):
     def test_catalog_matches_original_tables(self):
         result = catalog(ROOT, self.data, self.entries)
         saved = ROOT / "dsp-lab/catalog/algorithms.json"
-        self.assertEqual(result, json.loads(saved.read_text()))
-        self.assertEqual(markdown(result), saved.with_suffix(".md").read_text())
+        self.assertEqual(result, json.loads(saved.read_text(encoding="utf-8")))
+        self.assertEqual(markdown(result), saved.with_suffix(".md").read_text(encoding="utf-8"))
         entries = {(e["group"], e["id"]): e for e in result["algorithms"]}
         self.assertEqual(len(entries), 317)
         amp = entries["AMP", 0]

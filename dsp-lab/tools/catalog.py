@@ -67,13 +67,18 @@ def maxima(text, symbols):
     return result
 
 
+def relative_path(path, root):
+    """POSIX-style path so catalog goldens are platform independent."""
+    return path.relative_to(root).as_posix()
+
+
 def factory_ir(root):
     path = root / "Tools/Bin/SysWavIR.bin"
     data = path.read_bytes()
     stride = 32 + 1024 * 4
     if len(data) != 60 * stride:
         raise ValueError("unexpected factory IR bank size")
-    return [dict(path=str(path.relative_to(root)), offset=offset, size=stride,
+    return [dict(path=relative_path(path, root), offset=offset, size=stride,
                  display_name=data[offset:offset + 32].split(b"\0", 1)[0].decode("ascii"),
                  sample_offset=offset + 32, samples=1024, encoding="signed Q23 in LE int32")
             for offset in range(0, len(data), stride)]
@@ -136,7 +141,7 @@ def catalog(root, data, entries):
                     for j, name in enumerate(params)],
                 module=modules.get(i) if group != "CAB" else None,
                 resource=ir_bank[i] if group == "CAB" and named else None,
-                parameter_source=str(path.relative_to(root)),
+                parameter_source=relative_path(path, root),
             ))
     return dict(schema_version=1, package_sha256=sha(data), algorithms=algorithms,
                 provenance=["MainMCU/Audio/algorithm_id_map.h", "MainMCU/Audio/algorithm_id_map.c",

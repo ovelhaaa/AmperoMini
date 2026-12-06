@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -94,7 +95,7 @@ class ModelTests(unittest.TestCase):
         self.assertEqual((len(result), amp.block, nr.block), (130, 2, 2))
         self.assertEqual(amp.values[0], 60)
 
-    def test_cli_roundtrip_and_cab_gate(self):
+    def test_cli_roundtrip_and_cab_backend(self):
         with TemporaryDirectory() as tmp:
             source, output, autom = (Path(tmp) / name for name in ("input.wav", "output.wav", "a.json"))
             source.write_bytes(encode([.1, .4] * 65)[0])
@@ -106,9 +107,14 @@ class ModelTests(unittest.TestCase):
             self.assertEqual((result["frames"], result["blocks"]), (65, 2))
             self.assertEqual(result["stages"]["AMP"]["params"], [40, 60, 50])
             self.assertEqual(hashlib.sha256(output.read_bytes()).hexdigest(), result["output_sha256"])
-            denied = subprocess.run(args + render_args + ["--cab", "0"], capture_output=True)
-            self.assertNotEqual(denied.returncode, 0)
-            self.assertIn(b"bounds", denied.stderr)
+            if shutil.which("gcc"):
+                # M1.5 opens the CAB path through a locally built corrected copy.
+                cabbed = subprocess.run(args + render_args + ["--cab", "0"], capture_output=True)
+                self.assertEqual(cabbed.returncode, 0, cabbed.stderr)
+                payload = json.loads(cabbed.stdout)
+                self.assertEqual(payload["stages"]["CAB"]["backend"], "original")
+                self.assertTrue(payload["stages"]["CAB"]["experimental_variant"])
+                self.assertEqual(payload["frames"], 65)
             autom.write_text('[{"block":2,"stage":"AMP","enabled":false}]')
             with self.assertRaises(ValueError):
                 events(autom, {"AMP"}, 2)

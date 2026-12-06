@@ -1,0 +1,1645 @@
+{
+  "schema": "ampero-sdram-dependency/1",
+  "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+  "amp_sdram_window": "0x81fc0000",
+  "amp_sdram_capacity": 262144,
+  "rows": [
+    {
+      "id": 0,
+      "name": "AMP_TYPE_Clean_Tweed_Lux_Clean",
+      "display_name": "Tweed Lux",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 7,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 1,
+      "name": "AMP_TYPE_Clean_Baseman_Norm",
+      "display_name": "Baseman Norm",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 2,
+      "name": "AMP_TYPE_Clean_Black_Twin",
+      "display_name": "Black Twin",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 3,
+      "name": "AMP_TYPE_Clean_Voxy_30HW_Norm",
+      "display_name": "Voxy 30HW Norm",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 9,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 1,
+          "failure": {
+            "model": "Voxy 30HW Norm",
+            "group": "AMP",
+            "id": 3,
+            "phase": "process",
+            "block": 1,
+            "pc": 0,
+            "sp": 553674624,
+            "lr": 41903,
+            "address": 0,
+            "access": "execute",
+            "size": 4,
+            "registers": {
+              "r0": 4294967254,
+              "r1": 48172,
+              "r2": 0,
+              "r3": 48160,
+              "r4": 0,
+              "r5": 536982968,
+              "r6": 20,
+              "r7": 553648240,
+              "r8": 128,
+              "r9": 553648896,
+              "r10": 536982648,
+              "r11": 536982616,
+              "r12": 536982992,
+              "fpscr": 536870928,
+              "xpsr": 2684354560
+            },
+            "instruction": null,
+            "reason": "unclassified_address",
+            "indirect_source": null
+          },
+          "sdram_attempt": false,
+          "with_sdram": {
+            "blocks": 1,
+            "failure": {
+              "model": "Voxy 30HW Norm",
+              "group": "AMP",
+              "id": 3,
+              "phase": "process",
+              "block": 1,
+              "pc": 0,
+              "sp": 553674624,
+              "lr": 41903,
+              "address": 0,
+              "access": "execute",
+              "size": 4,
+              "registers": {
+                "r0": 4294967254,
+                "r1": 48172,
+                "r2": 0,
+                "r3": 48160,
+                "r4": 0,
+                "r5": 536982968,
+                "r6": 20,
+                "r7": 553648240,
+                "r8": 128,
+                "r9": 553648896,
+                "r10": 536982648,
+                "r11": 536982616,
+                "r12": 536982992,
+                "fpscr": 536870928,
+                "xpsr": 2684354560
+              },
+              "instruction": null,
+              "reason": "unclassified_address",
+              "indirect_source": null
+            }
+          },
+          "step": {
+            "blocks": 32,
+            "failure": null
+          },
+          "emulator_workaround": "single-instruction stepping"
+        }
+      },
+      "classification": "executed_without_sdram",
+      "emulator_workaround": true
+    },
+    {
+      "id": 4,
+      "name": "AMP_TYPE_Clean_Jazz_Clean",
+      "display_name": "Jazz Clean",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 4,
+          "failure": null,
+          "sdram_attempt": false,
+          "budget_retry": {
+            "blocks": 11,
+            "failure": null
+          }
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 5,
+      "name": "AMP_TYPE_Clean_Emperor_Clean",
+      "display_name": "Emperor Clean",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 6,
+      "name": "AMP_TYPE_Clean_Superstar_Clean",
+      "display_name": "Superstar Clean",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 7,
+      "name": "AMP_TYPE_Clean_Glacian_Clean",
+      "display_name": "Glacian Clean",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 8,
+      "name": "AMP_TYPE_Clean_Tweed_Prince",
+      "display_name": "Tweed Prince",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 7,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 9,
+      "name": "AMP_TYPE_Clean_Black_Prince",
+      "display_name": "Black Prince",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 9,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 10,
+      "name": "AMP_TYPE_Drive_Baseman_Bright",
+      "display_name": "Baseman Bright",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 3,
+          "failure": {
+            "model": "Baseman Bright",
+            "group": "AMP",
+            "id": 10,
+            "phase": "process",
+            "block": 3,
+            "pc": 0,
+            "sp": 553674624,
+            "lr": 41475,
+            "address": 0,
+            "access": "execute",
+            "size": 4,
+            "registers": {
+              "r0": 4294967285,
+              "r1": 48768,
+              "r2": 0,
+              "r3": 48768,
+              "r4": 0,
+              "r5": 100,
+              "r6": 553648560,
+              "r7": 128,
+              "r8": 553648896,
+              "r9": 536982780,
+              "r10": 536982876,
+              "r11": 536982636,
+              "r12": 536982764,
+              "fpscr": 536870928,
+              "xpsr": 2147483648
+            },
+            "instruction": null,
+            "reason": "unclassified_address",
+            "indirect_source": null
+          },
+          "sdram_attempt": false,
+          "with_sdram": {
+            "blocks": 3,
+            "failure": {
+              "model": "Baseman Bright",
+              "group": "AMP",
+              "id": 10,
+              "phase": "process",
+              "block": 3,
+              "pc": 0,
+              "sp": 553674624,
+              "lr": 41475,
+              "address": 0,
+              "access": "execute",
+              "size": 4,
+              "registers": {
+                "r0": 4294967285,
+                "r1": 48768,
+                "r2": 0,
+                "r3": 48768,
+                "r4": 0,
+                "r5": 100,
+                "r6": 553648560,
+                "r7": 128,
+                "r8": 553648896,
+                "r9": 536982780,
+                "r10": 536982876,
+                "r11": 536982636,
+                "r12": 536982764,
+                "fpscr": 536870928,
+                "xpsr": 2147483648
+              },
+              "instruction": null,
+              "reason": "unclassified_address",
+              "indirect_source": null
+            }
+          },
+          "step": {
+            "blocks": 32,
+            "failure": null
+          },
+          "emulator_workaround": "single-instruction stepping"
+        }
+      },
+      "classification": "executed_without_sdram",
+      "emulator_workaround": true
+    },
+    {
+      "id": 11,
+      "name": "AMP_TYPE_Drive_Voxy_30HW_TB",
+      "display_name": "Voxy 30HW TB",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 12,
+      "name": "AMP_TYPE_Drive_Emperor_Drive",
+      "display_name": "Emperor Drive",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 13,
+      "name": "AMP_TYPE_Drive_Superstar_Drive",
+      "display_name": "Superstar Drive",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 14,
+      "name": "AMP_TYPE_Drive_Marshell_45",
+      "display_name": "Marshell 45",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 15,
+      "name": "AMP_TYPE_Drive_Marshell_45_Plus",
+      "display_name": "Marshell 45+",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 16,
+      "name": "AMP_TYPE_Drive_Marshell_45_Jump",
+      "display_name": "Marshell 45 Jump",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 17,
+      "name": "AMP_TYPE_Drive_Marshell_50",
+      "display_name": "Marshell 50",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 18,
+      "name": "AMP_TYPE_Drive_Marshell_50_Plus",
+      "display_name": "Marshell 50+",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 19,
+      "name": "AMP_TYPE_Drive_Marshell_50_Jump",
+      "display_name": "Marshell 50 Jump",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 20,
+      "name": "AMP_TYPE_Drive_Hot_Kitty_Drive",
+      "display_name": "Hot Kitty Drive",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 21,
+      "name": "AMP_TYPE_Drive_Messe_IIC_1",
+      "display_name": "Messe IIC+ 1",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 22,
+      "name": "AMP_TYPE_Drive_Messe_IIC_2",
+      "display_name": "Messe IIC+ 2",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 23,
+      "name": "AMP_TYPE_Drive_Messe_IIC_3",
+      "display_name": "Messe IIC+ 3",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 24,
+      "name": "AMP_TYPE_Drive_Soloist_100_Crunch",
+      "display_name": "Soloist 100 Crunch",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 0,
+          "failure": {
+            "model": "Soloist 100 Crunch",
+            "group": "AMP",
+            "id": 24,
+            "phase": "process",
+            "block": 0,
+            "pc": 37482,
+            "sp": 553674608,
+            "lr": 1048577,
+            "address": null,
+            "access": null,
+            "size": null,
+            "registers": {
+              "r0": 536982528,
+              "r1": 50,
+              "r2": 553648768,
+              "r3": 43700,
+              "r4": 0,
+              "r5": 0,
+              "r6": 128,
+              "r7": 553648896,
+              "r8": 536982528,
+              "r9": 0,
+              "r10": 0,
+              "r11": 0,
+              "r12": 42676,
+              "fpscr": 2147483664,
+              "xpsr": 2164317184
+            },
+            "instruction": "ble #0x927c",
+            "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+            "indirect_source": null
+          },
+          "sdram_attempt": false,
+          "with_sdram": {
+            "blocks": 0,
+            "failure": {
+              "model": "Soloist 100 Crunch",
+              "group": "AMP",
+              "id": 24,
+              "phase": "process",
+              "block": 0,
+              "pc": 37482,
+              "sp": 553674608,
+              "lr": 1048577,
+              "address": null,
+              "access": null,
+              "size": null,
+              "registers": {
+                "r0": 536982528,
+                "r1": 50,
+                "r2": 553648768,
+                "r3": 43700,
+                "r4": 0,
+                "r5": 0,
+                "r6": 128,
+                "r7": 553648896,
+                "r8": 536982528,
+                "r9": 0,
+                "r10": 0,
+                "r11": 0,
+                "r12": 42676,
+                "fpscr": 2147483664,
+                "xpsr": 2164317184
+              },
+              "instruction": "ble #0x927c",
+              "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+              "indirect_source": null
+            }
+          },
+          "step": {
+            "blocks": 6,
+            "failure": null
+          },
+          "emulator_workaround": "single-instruction stepping"
+        },
+        "parameters": {
+          "blocks": 0,
+          "failure": {
+            "model": "Soloist 100 Crunch",
+            "group": "AMP",
+            "id": 24,
+            "phase": "process",
+            "block": 0,
+            "pc": 37482,
+            "sp": 553674608,
+            "lr": 1048577,
+            "address": null,
+            "access": null,
+            "size": null,
+            "registers": {
+              "r0": 536982528,
+              "r1": 50,
+              "r2": 553648768,
+              "r3": 43700,
+              "r4": 0,
+              "r5": 0,
+              "r6": 128,
+              "r7": 553648896,
+              "r8": 536982528,
+              "r9": 0,
+              "r10": 0,
+              "r11": 0,
+              "r12": 42676,
+              "fpscr": 2147483664,
+              "xpsr": 2164317184
+            },
+            "instruction": "ble #0x927c",
+            "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+            "indirect_source": null
+          },
+          "sdram_attempt": false,
+          "with_sdram": {
+            "blocks": 0,
+            "failure": {
+              "model": "Soloist 100 Crunch",
+              "group": "AMP",
+              "id": 24,
+              "phase": "process",
+              "block": 0,
+              "pc": 37482,
+              "sp": 553674608,
+              "lr": 1048577,
+              "address": null,
+              "access": null,
+              "size": null,
+              "registers": {
+                "r0": 536982528,
+                "r1": 50,
+                "r2": 553648768,
+                "r3": 43700,
+                "r4": 0,
+                "r5": 0,
+                "r6": 128,
+                "r7": 553648896,
+                "r8": 536982528,
+                "r9": 0,
+                "r10": 0,
+                "r11": 0,
+                "r12": 42676,
+                "fpscr": 2147483664,
+                "xpsr": 2164317184
+              },
+              "instruction": "ble #0x927c",
+              "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+              "indirect_source": null
+            }
+          },
+          "step": {
+            "blocks": 13,
+            "failure": null
+          },
+          "emulator_workaround": "single-instruction stepping"
+        },
+        "continuous": {
+          "blocks": 0,
+          "failure": {
+            "model": "Soloist 100 Crunch",
+            "group": "AMP",
+            "id": 24,
+            "phase": "process",
+            "block": 0,
+            "pc": 37482,
+            "sp": 553674608,
+            "lr": 1048577,
+            "address": null,
+            "access": null,
+            "size": null,
+            "registers": {
+              "r0": 536982528,
+              "r1": 50,
+              "r2": 553648768,
+              "r3": 43700,
+              "r4": 0,
+              "r5": 0,
+              "r6": 128,
+              "r7": 553648896,
+              "r8": 536982528,
+              "r9": 0,
+              "r10": 0,
+              "r11": 0,
+              "r12": 42676,
+              "fpscr": 2147483664,
+              "xpsr": 2164317184
+            },
+            "instruction": "ble #0x927c",
+            "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+            "indirect_source": null
+          },
+          "sdram_attempt": false,
+          "with_sdram": {
+            "blocks": 0,
+            "failure": {
+              "model": "Soloist 100 Crunch",
+              "group": "AMP",
+              "id": 24,
+              "phase": "process",
+              "block": 0,
+              "pc": 37482,
+              "sp": 553674608,
+              "lr": 1048577,
+              "address": null,
+              "access": null,
+              "size": null,
+              "registers": {
+                "r0": 536982528,
+                "r1": 50,
+                "r2": 553648768,
+                "r3": 43700,
+                "r4": 0,
+                "r5": 0,
+                "r6": 128,
+                "r7": 553648896,
+                "r8": 536982528,
+                "r9": 0,
+                "r10": 0,
+                "r11": 0,
+                "r12": 42676,
+                "fpscr": 2147483664,
+                "xpsr": 2164317184
+              },
+              "instruction": "ble #0x927c",
+              "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)",
+              "indirect_source": null
+            }
+          },
+          "step": {
+            "blocks": 32,
+            "failure": null
+          },
+          "emulator_workaround": "single-instruction stepping"
+        }
+      },
+      "classification": "executed_without_sdram",
+      "emulator_workaround": true
+    },
+    {
+      "id": 25,
+      "name": "AMP_TYPE_Drive_Marshell_800",
+      "display_name": "Marshell 800",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 26,
+      "name": "AMP_TYPE_Drive_Fryman_B1",
+      "display_name": "Fryman B1",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 27,
+      "name": "AMP_TYPE_Drive_Fryman_B2",
+      "display_name": "Fryman B2",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 28,
+      "name": "AMP_TYPE_Drive_Glacian_Drive",
+      "display_name": "Glacian Drive",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 29,
+      "name": "AMP_TYPE_Hi_Gain_Marshell_900",
+      "display_name": "Marshell 900",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 30,
+      "name": "AMP_TYPE_Hi_Gain_Dizzle_VH_B",
+      "display_name": "Dizzle VH B",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 31,
+      "name": "AMP_TYPE_Hi_Gain_Dizzle_VH_S",
+      "display_name": "Dizzle VH S",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 32,
+      "name": "AMP_TYPE_Hi_Gain_Engle_Saga_1",
+      "display_name": "Engle Saga 1",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 33,
+      "name": "AMP_TYPE_Hi_Gain_Engle_Saga_2",
+      "display_name": "Engle Saga 2",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 34,
+      "name": "AMP_TYPE_Hi_Gain_Fryman_HB",
+      "display_name": "Fryman HB",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 35,
+      "name": "AMP_TYPE_Hi_Gain_Fryman_HB_Plus",
+      "display_name": "Fryman HB+",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 36,
+      "name": "AMP_TYPE_Hi_Gain_Eddie_51",
+      "display_name": "Eddie 51",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 37,
+      "name": "AMP_TYPE_Hi_Gain_Soloist_100_Lead",
+      "display_name": "Soloist 100 Lead",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 38,
+      "name": "AMP_TYPE_Hi_Gain_Messe_IV_Lead_1",
+      "display_name": "Messe IV Lead 1",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 39,
+      "name": "AMP_TYPE_Hi_Gain_Messe_IV_Lead_2",
+      "display_name": "Messe IV Lead 2",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 40,
+      "name": "AMP_TYPE_Hi_Gain_Messe_IV_Lead_3",
+      "display_name": "Messe IV Lead 3",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 41,
+      "name": "AMP_TYPE_Hi_Gain_Tangerine_R100",
+      "display_name": "Tangerine R100",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 11,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 42,
+      "name": "AMP_TYPE_Hi_Gain_Rector_Dual_V",
+      "display_name": "Rector Dual V",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 43,
+      "name": "AMP_TYPE_Hi_Gain_Rector_Dual_M",
+      "display_name": "Rector Dual M",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 44,
+      "name": "AMP_TYPE_Hi_Gain_Dizzle_VH_Plus_B",
+      "display_name": "Dizzle VH+ B",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 45,
+      "name": "AMP_TYPE_Hi_Gain_Dizzle_VH_Plus_S",
+      "display_name": "Dizzle VH+ S",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 46,
+      "name": "AMP_TYPE_Hi_Gain_Boger_XT_Red_M",
+      "display_name": "Boger XT Red M",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 47,
+      "name": "AMP_TYPE_Bass_Alchemy_Pre",
+      "display_name": "Alchemy Pre",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 11,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 48,
+      "name": "AMP_TYPE_Bass_Ampage_Classic",
+      "display_name": "Ampage Classic",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 49,
+      "name": "AMP_TYPE_Bass_Ampage_Flip",
+      "display_name": "Ampage Flip",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 7,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 50,
+      "name": "AMP_TYPE_Bass_Voxy_Bass",
+      "display_name": "Voxy Bass",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 7,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 51,
+      "name": "AMP_TYPE_Bass_Messe_Bass_400",
+      "display_name": "Messe Bass 400",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 11,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 52,
+      "name": "AMP_TYPE_Acoustic_Acoustic_Preamp_1",
+      "display_name": "Acoustic Preamp 1",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 53,
+      "name": "AMP_TYPE_Acoustic_Acoustic_Preamp_2",
+      "display_name": "Acoustic Preamp 2",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 13,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    },
+    {
+      "id": 54,
+      "name": "AMP_TYPE_Match_30_Clean",
+      "display_name": "Match 30 Clean",
+      "scenarios": {
+        "amplitudes": {
+          "blocks": 6,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "parameters": {
+          "blocks": 11,
+          "failure": null,
+          "sdram_attempt": false
+        },
+        "continuous": {
+          "blocks": 32,
+          "failure": null,
+          "sdram_attempt": false
+        }
+      },
+      "classification": "executed_without_sdram"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from runtime import DSPFault, FRAMES, Instance, SAMPLES, Store
+from runtime.cab import CabStage
 from runtime.instance import FLOATS
 from runtime.signal_chain import Chain
 from runtime.parameters import presentation
@@ -74,6 +75,8 @@ def main():
     cli.add_argument("--amp", type=int)
     cli.add_argument("--nr", type=int)
     cli.add_argument("--cab", type=int)
+    cli.add_argument("--cab-backend", choices=("original", "portable"), default="original")
+    cli.add_argument("--cab-params", help="comma-separated raw CAB knobs (mic,gain,bass,mid,treble,lowcut,hicut)")
     cli.add_argument("--model", type=spec)
     cli.add_argument("--list-amps", action="store_true")
     cli.add_argument("--list-cabs", action="store_true")
@@ -101,31 +104,45 @@ def main():
                 if group in groups:
                     print(f"{group}:{number}  {model['display_name'] or model['symbol']}")
             return 0
-        if args.cab is not None:
-            raise ValueError("CAB rendering blocked by original CMSIS complex-buffer bounds; "
-                             "see dsp-lab/docs/M01_CAB_INTEGRATION.md")
         if args.input is None or args.output is None or args.input.resolve() == args.output.resolve():
             raise ValueError("distinct input and output paths are required")
-        if args.model and (args.nr is not None or args.amp is not None):
-            raise ValueError("use --model alone or --nr/--amp")
+        if args.model and (args.nr is not None or args.amp is not None or args.cab is not None):
+            raise ValueError("use --model alone or --nr/--amp/--cab")
         selected = [args.model] if args.model else [(g, i) for g, i in
                     (("NR", args.nr), ("AMP", args.amp)) if i is not None]
-        if not selected:
-            raise ValueError("select --amp, --nr or --model")
+        if not selected and args.cab is None:
+            raise ValueError("select --amp, --nr, --cab or --model")
         if args.output.exists() and args.output.samefile(args.input):
             raise ValueError("input and output refer to the same file")
         input_bytes = args.input.read_bytes()
         samples, input_channels = decode(input_bytes)
         stages = [(group, Instance(store, group, number, budget=args.budget))
                   for group, number in selected]
-        primary = stages[-1][1]
+        if args.cab is not None:
+            model = store.describe("CAB", args.cab)
+            if model["implementation"] != "source_cabinet":
+                raise ValueError(f"CAB:{args.cab} has no source implementation")
+            raw = [int(value) for value in args.cab_params.split(",")] if args.cab_params else None
+            stages.append(("CAB", CabStage(model, backend=args.cab_backend, raw=raw)))
+        parameter_stage = next((stage for _, stage in reversed(stages)
+                                if isinstance(stage, Instance)), None)
+        primary = parameter_stage or stages[-1][1]
         for _, stage in stages:
             stage.update(tempo=args.tempo)
         if args.params or args.initial_parameters:
-            primary.update(raw=[int(value) for value in args.params.split(",")] if args.params else None,
-                           friendly=dict(args.initial_parameters or []))
-        config = {group: dict(id=stage.model["id"], params=stage.values,
-                              overlay_sha256=stage.overlay.descriptor["sha256"]) for group, stage in stages}
+            if parameter_stage is None:
+                raise ValueError("--params/--set apply to NR/AMP, not to the CAB stage")
+            parameter_stage.update(
+                raw=[int(value) for value in args.params.split(",")] if args.params else None,
+                friendly=dict(args.initial_parameters or []))
+        config = {}
+        for group, stage in stages:
+            if isinstance(stage, Instance):
+                config[group] = dict(id=stage.model["id"], params=stage.values,
+                                     overlay_sha256=stage.overlay.descriptor["sha256"])
+            else:
+                config[group] = dict(id=stage.model["id"], params=stage.values,
+                                     **stage.describe())
         automation = events(args.automation, {g for g, _ in stages},
                             (len(samples) + SAMPLES - 1) // SAMPLES)
         for _, stage in stages:
@@ -134,9 +151,13 @@ def main():
                         automation, args.input_gain, args.output_gain)
         payload, clipping = encode(output, args.format)
         args.output.write_bytes(payload)
+        peak = max((abs(value) for value in output), default=0.0)
+        energy = sum(value * value for value in output)
         print(json.dumps(dict(input_channels=input_channels, output_channels=2,
                               frames=len(output) // 2, blocks=primary.block, format=args.format,
                               clipped_scalars=clipping, stages=config, automation=automation,
+                              peak=peak, rms=math.sqrt(energy / len(output)) if output else 0.0,
+                              duration_s=len(output) / 2 / 44100,
                               input_gain=args.input_gain, output_gain=args.output_gain, tempo=args.tempo,
                               input_sha256=hashlib.sha256(input_bytes).hexdigest(),
                               output_sha256=hashlib.sha256(payload).hexdigest(),

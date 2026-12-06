@@ -1,0 +1,303 @@
+{
+  "schema": "ampero-render-reference/1",
+  "input": "dsp-lab/build/guitar_di.wav",
+  "chains": [
+    {
+      "name": "amp_isolated",
+      "options": [
+        "--amp",
+        "0"
+      ],
+      "frames": 44100,
+      "blocks": 690,
+      "format": "float32",
+      "peak": 0.04958345368504524,
+      "rms": 0.011935430914785662,
+      "duration_s": 1.0,
+      "clipped_scalars": 0,
+      "stages": {
+        "AMP": {
+          "id": 0,
+          "params": [
+            33,
+            60,
+            50
+          ],
+          "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+        }
+      },
+      "input_gain": 1,
+      "output_gain": 1,
+      "input_sha256": "0737b8fd835c3363bf616909e2480f7cfa6a0fa42d0ba88dd83904a6440cd1c9",
+      "output_sha256": "c68c24af18b04cc97cab5cd5e0c915188d6f30abc3f8865419f082f7fdae464e",
+      "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+      "repeat_bit_exact": true,
+      "output": "dsp-lab/build/renders/amp_isolated.wav"
+    },
+    {
+      "name": "cab_isolated",
+      "options": [
+        "--cab",
+        "0"
+      ],
+      "frames": 44100,
+      "blocks": 690,
+      "format": "float32",
+      "peak": 0.7951639294624329,
+      "rms": 0.18103732754099994,
+      "duration_s": 1.0,
+      "clipped_scalars": 0,
+      "stages": {
+        "CAB": {
+          "id": 0,
+          "params": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "backend": "original",
+          "ir_resource": {
+            "path": "Tools/Bin/SysWavIR.bin",
+            "offset": 0,
+            "size": 4128,
+            "display_name": "Super Zep 1x6",
+            "sample_offset": 32,
+            "samples": 1024,
+            "encoding": "signed Q23 in LE int32"
+          },
+          "ir_sha256": "fa729048067a846803c1bdc8ace092d1b7a4ee46828b5bee0f13314871c5b417",
+          "ir_name": "Super Zep 1x6",
+          "raw_parameters": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "experimental_variant": true,
+          "note": "corrected host copy of the original algorithm; not bit-identical to the commercial firmware"
+        }
+      },
+      "input_gain": 1,
+      "output_gain": 1,
+      "input_sha256": "0737b8fd835c3363bf616909e2480f7cfa6a0fa42d0ba88dd83904a6440cd1c9",
+      "output_sha256": "bfd8ef80b66edb30f7d88a8bd457cc30e1f363b1bebd056de2db5e81cb4e235e",
+      "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+      "repeat_bit_exact": true,
+      "output": "dsp-lab/build/renders/cab_isolated.wav"
+    },
+    {
+      "name": "cab_portable",
+      "options": [
+        "--cab",
+        "0",
+        "--cab-backend",
+        "portable"
+      ],
+      "frames": 44100,
+      "blocks": 690,
+      "format": "float32",
+      "peak": 3.7549400329589844,
+      "rms": 0.8548983778547714,
+      "duration_s": 1.0,
+      "clipped_scalars": 0,
+      "stages": {
+        "CAB": {
+          "id": 0,
+          "params": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "backend": "portable",
+          "ir_resource": {
+            "path": "Tools/Bin/SysWavIR.bin",
+            "offset": 0,
+            "size": 4128,
+            "display_name": "Super Zep 1x6",
+            "sample_offset": 32,
+            "samples": 1024,
+            "encoding": "signed Q23 in LE int32"
+          },
+          "ir_sha256": "fa729048067a846803c1bdc8ace092d1b7a4ee46828b5bee0f13314871c5b417",
+          "ir_name": "Super Zep 1x6",
+          "raw_parameters": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "experimental_variant": false,
+          "note": "independent portable reference, not the Hotone cabinet"
+        }
+      },
+      "input_gain": 1,
+      "output_gain": 1,
+      "input_sha256": "0737b8fd835c3363bf616909e2480f7cfa6a0fa42d0ba88dd83904a6440cd1c9",
+      "output_sha256": "eea304ca7efad63aac3f1683f4e88b32e104b3dabbb00472aea285fca1de6fc9",
+      "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+      "repeat_bit_exact": true,
+      "output": "dsp-lab/build/renders/cab_portable.wav"
+    },
+    {
+      "name": "amp_cab",
+      "options": [
+        "--amp",
+        "0",
+        "--cab",
+        "0"
+      ],
+      "frames": 44100,
+      "blocks": 690,
+      "format": "float32",
+      "peak": 0.10123338550329208,
+      "rms": 0.02514773604433502,
+      "duration_s": 1.0,
+      "clipped_scalars": 0,
+      "stages": {
+        "AMP": {
+          "id": 0,
+          "params": [
+            33,
+            60,
+            50
+          ],
+          "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+        },
+        "CAB": {
+          "id": 0,
+          "params": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "backend": "original",
+          "ir_resource": {
+            "path": "Tools/Bin/SysWavIR.bin",
+            "offset": 0,
+            "size": 4128,
+            "display_name": "Super Zep 1x6",
+            "sample_offset": 32,
+            "samples": 1024,
+            "encoding": "signed Q23 in LE int32"
+          },
+          "ir_sha256": "fa729048067a846803c1bdc8ace092d1b7a4ee46828b5bee0f13314871c5b417",
+          "ir_name": "Super Zep 1x6",
+          "raw_parameters": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "experimental_variant": true,
+          "note": "corrected host copy of the original algorithm; not bit-identical to the commercial firmware"
+        }
+      },
+      "input_gain": 1,
+      "output_gain": 1,
+      "input_sha256": "0737b8fd835c3363bf616909e2480f7cfa6a0fa42d0ba88dd83904a6440cd1c9",
+      "output_sha256": "6e988b369aa71adc31e53d11c9c0b5ee3948ca753824b327aacd566a3bb2cca7",
+      "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+      "repeat_bit_exact": true,
+      "output": "dsp-lab/build/renders/amp_cab.wav"
+    },
+    {
+      "name": "nr_amp_cab",
+      "options": [
+        "--nr",
+        "0",
+        "--amp",
+        "0",
+        "--cab",
+        "0"
+      ],
+      "frames": 44100,
+      "blocks": 690,
+      "format": "float32",
+      "peak": 0.09498608112335205,
+      "rms": 0.02498128667630549,
+      "duration_s": 1.0,
+      "clipped_scalars": 0,
+      "stages": {
+        "NR": {
+          "id": 0,
+          "params": [
+            20
+          ],
+          "overlay_sha256": "8ff41ea5774308e8c9d3d188ba82175786e604b524cea93e577414d516840ed0"
+        },
+        "AMP": {
+          "id": 0,
+          "params": [
+            33,
+            60,
+            50
+          ],
+          "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+        },
+        "CAB": {
+          "id": 0,
+          "params": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "backend": "original",
+          "ir_resource": {
+            "path": "Tools/Bin/SysWavIR.bin",
+            "offset": 0,
+            "size": 4128,
+            "display_name": "Super Zep 1x6",
+            "sample_offset": 32,
+            "samples": 1024,
+            "encoding": "signed Q23 in LE int32"
+          },
+          "ir_sha256": "fa729048067a846803c1bdc8ace092d1b7a4ee46828b5bee0f13314871c5b417",
+          "ir_name": "Super Zep 1x6",
+          "raw_parameters": [
+            0,
+            200,
+            0,
+            0,
+            0,
+            0,
+            65535
+          ],
+          "experimental_variant": true,
+          "note": "corrected host copy of the original algorithm; not bit-identical to the commercial firmware"
+        }
+      },
+      "input_gain": 1,
+      "output_gain": 1,
+      "input_sha256": "0737b8fd835c3363bf616909e2480f7cfa6a0fa42d0ba88dd83904a6440cd1c9",
+      "output_sha256": "7b686a426c8c219f529f44d500681c3e27eb79d8ce688ba1869ef74101c10cdc",
+      "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+      "repeat_bit_exact": true,
+      "output": "dsp-lab/build/renders/nr_amp_cab.wav"
+    }
+  ]
+}

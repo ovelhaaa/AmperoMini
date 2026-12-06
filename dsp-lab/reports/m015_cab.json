@@ -1,0 +1,1005 @@
+{
+  "milestone": "M015",
+  "title": "CAB host harness, two bounds corrections, portable reference",
+  "generated_at_utc": "2026-12-06T22:03:50+00:00",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.14.0",
+    "numpy": "2.4.1",
+    "gcc": "gcc.EXE (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 14.2.0",
+    "unicorn": "2.1.4"
+  },
+  "sources": {
+    "cabinet_ir_c": {
+      "path": "Components/Effects/cabinet_ir.c",
+      "sha256": "c9f19c5b88fe5c2f8cba8668312d2f24b27be65e0a5b5b57380a7e20140db9ff",
+      "modified": false
+    },
+    "host_copy": {
+      "path": "dsp-lab/cab/cabinet_ir_host.c",
+      "sha256": "291de9f96a3f74b5dfe37289c5121d47ccf33543b2e35577e8e79163bab5ca74",
+      "generator": "dsp-lab/tools/cab_generate.py"
+    },
+    "cmsis_archive": {
+      "path": "SDK/CMSIS/Lib/ARM/arm_cortexM7lfsp_math.lib",
+      "sha256": "51e3dfd1bb9a6c7e0d21c844b25ede36a345635da5ec409e639a5f606a15be74",
+      "bytes": 13728760
+    },
+    "factory_ir_bank": {
+      "path": "Tools/Bin/SysWavIR.bin",
+      "sha256": "8e2f02c7d5e92832e6763e12ad751e0c5bf118f318c68c3fb1e28c35f7719120",
+      "bytes": 247680,
+      "records": 60,
+      "record_bytes": 4128
+    }
+  },
+  "build_variants": {
+    "p00": {
+      "complex_count_patch": 0,
+      "disable_bounds_patch": 0,
+      "dll": "dsp-lab/cab/build/cab_p00.dll",
+      "bounds_probe": "dsp-lab/cab/build/cab_bounds_p00.exe"
+    },
+    "p10": {
+      "complex_count_patch": 1,
+      "disable_bounds_patch": 0,
+      "dll": "dsp-lab/cab/build/cab_p10.dll",
+      "bounds_probe": "dsp-lab/cab/build/cab_bounds_p10.exe"
+    },
+    "p01": {
+      "complex_count_patch": 0,
+      "disable_bounds_patch": 1,
+      "dll": "dsp-lab/cab/build/cab_p01.dll",
+      "bounds_probe": "dsp-lab/cab/build/cab_bounds_p01.exe"
+    },
+    "p11": {
+      "complex_count_patch": 1,
+      "disable_bounds_patch": 1,
+      "dll": "dsp-lab/cab/build/cab_p11.dll",
+      "bounds_probe": "dsp-lab/cab/build/cab_bounds_p11.exe"
+    }
+  },
+  "patches": {
+    "complex_count": {
+      "macro": "CAB_PATCH_COMPLEX_COUNT",
+      "before": "arm_cmplx_mult_cmplx_f32(tmpConv, tmpRef, tmp_mul_add, CABINET_IR_FFT_BUFFER_FLOATS);",
+      "after": "arm_cmplx_mult_cmplx_f32(tmpConv, tmpRef, tmp_mul_add, CABINET_IR_FFT_BUFFER_FLOATS / 2);",
+      "before_meaning": "256 is passed as a complex-sample count; the function touches 512 floats per buffer while each buffer holds 256 floats.",
+      "after_meaning": "256 floats / 2 floats per complex sample = 128 complex samples, exactly the buffer size."
+    },
+    "disable_bounds": {
+      "macro": "CAB_PATCH_DISABLE_BOUNDS",
+      "before": "for (size_t i = 0; i < frameSize; i++) { data[2*i] = data[2*i]; data[2*i+1] = data[2*i+1]; }",
+      "after": "for (size_t i = 0; i < frameSize; i++) { data[i] = data[i]; }",
+      "before_meaning": "frameSize counts scalars (128); the loop indexes up to 2*127+1 = 255, beyond the 128-scalar block.",
+      "after_meaning": "one in-bounds access per scalar; the disabled path is a true no-op."
+    }
+  },
+  "fault_reproduction": {
+    "complex_count_unicorn": {
+      "member": "arm_cmplx_mult_cmplx_f32.o",
+      "member_sha256": "84f5f39850f7464a4156bfea5c63e16b6d6852db772fba9113ab85bb2e1ef376",
+      "function_offset": 1,
+      "cases_128_complex": [
+        {
+          "kind": "grid",
+          "bit_exact_fraction": 1.0,
+          "max_abs_error": 0.0,
+          "max_ulp": 0,
+          "mean_ulp": 0.0,
+          "first_violation": null
+        },
+        {
+          "kind": "normal",
+          "bit_exact_fraction": 1.0,
+          "max_abs_error": 0.0,
+          "max_ulp": 0,
+          "mean_ulp": 0.0,
+          "first_violation": null
+        },
+        {
+          "kind": "scaled",
+          "bit_exact_fraction": 1.0,
+          "max_abs_error": 0.0,
+          "max_ulp": 0,
+          "mean_ulp": 0.0,
+          "first_violation": null
+        }
+      ],
+      "case_256_complex": {
+        "first_violation": {
+          "access": "read",
+          "address": 553653248,
+          "address_hex": "0x21001400",
+          "size": 4,
+          "pc": 65544,
+          "pc_hex": "0x00010008"
+        }
+      }
+    },
+    "complex_count_host_canaries": {
+      "p00": [
+        {
+          "buffer": "tmp_mul_add",
+          "changed_bytes": 128
+        }
+      ],
+      "p10": [],
+      "p01": [
+        {
+          "buffer": "tmp_mul_add",
+          "changed_bytes": 128
+        }
+      ],
+      "p11": []
+    },
+    "disable_branch_host_guard_page": {
+      "p00": {
+        "module_switch_0": {
+          "exit_code": 42,
+          "fault_reported": true,
+          "stderr_first_line": "cab_bounds_probe: read access at 0x216bf922000 (first scalar beyond 128)"
+        },
+        "module_switch_1": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        }
+      },
+      "p10": {
+        "module_switch_0": {
+          "exit_code": 42,
+          "fault_reported": true,
+          "stderr_first_line": "cab_bounds_probe: read access at 0x1fbe7ea2000 (first scalar beyond 128)"
+        },
+        "module_switch_1": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        }
+      },
+      "p01": {
+        "module_switch_0": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        },
+        "module_switch_1": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        }
+      },
+      "p11": {
+        "module_switch_0": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        },
+        "module_switch_1": {
+          "exit_code": 0,
+          "fault_reported": false,
+          "stderr_first_line": ""
+        }
+      }
+    }
+  },
+  "bounds": {
+    "guard_count": 32,
+    "buffers_guarded": [
+      "convolution_add_array",
+      "ir_fft",
+      "tmp_store",
+      "tmp_mul_add",
+      "tmp_ir_store",
+      "tmp_add_store",
+      "ref_old",
+      "ref_frame",
+      "MIC_output",
+      "xMicPhone",
+      "yMicPhone",
+      "numBass",
+      "denBass",
+      "xBass",
+      "yBass",
+      "numMiddle",
+      "denMiddle",
+      "xMiddle",
+      "yMiddle",
+      "numTreble",
+      "denTreble",
+      "xTreble",
+      "yTreble",
+      "numLP",
+      "denLP",
+      "xLP",
+      "yLP",
+      "numHP",
+      "denHP",
+      "xHP",
+      "yHP",
+      "IR_wav_data"
+    ],
+    "variants": {
+      "p00": {
+        "patches": {
+          "complex_count": 0,
+          "disable_bounds": 0
+        },
+        "guard_count": 32,
+        "canary_words_per_side": 32,
+        "enabled_path_canary_damage": [
+          {
+            "buffer": "tmp_mul_add",
+            "changed_bytes": 128
+          }
+        ],
+        "disabled_path_canary_damage": [],
+        "guard_page_probe": {
+          "module_switch_0": {
+            "exit_code": 42,
+            "fault_reported": true,
+            "stderr_first_line": "cab_bounds_probe: read access at 0x216bf922000 (first scalar beyond 128)"
+          },
+          "module_switch_1": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          }
+        }
+      },
+      "p10": {
+        "patches": {
+          "complex_count": 1,
+          "disable_bounds": 0
+        },
+        "guard_count": 32,
+        "canary_words_per_side": 32,
+        "enabled_path_canary_damage": [],
+        "disabled_path_canary_damage": [],
+        "guard_page_probe": {
+          "module_switch_0": {
+            "exit_code": 42,
+            "fault_reported": true,
+            "stderr_first_line": "cab_bounds_probe: read access at 0x1fbe7ea2000 (first scalar beyond 128)"
+          },
+          "module_switch_1": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          }
+        }
+      },
+      "p01": {
+        "patches": {
+          "complex_count": 0,
+          "disable_bounds": 1
+        },
+        "guard_count": 32,
+        "canary_words_per_side": 32,
+        "enabled_path_canary_damage": [
+          {
+            "buffer": "tmp_mul_add",
+            "changed_bytes": 128
+          }
+        ],
+        "disabled_path_canary_damage": [],
+        "guard_page_probe": {
+          "module_switch_0": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          },
+          "module_switch_1": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          }
+        }
+      },
+      "p11": {
+        "patches": {
+          "complex_count": 1,
+          "disable_bounds": 1
+        },
+        "guard_count": 32,
+        "canary_words_per_side": 32,
+        "enabled_path_canary_damage": [],
+        "disabled_path_canary_damage": [],
+        "guard_page_probe": {
+          "module_switch_0": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          },
+          "module_switch_1": {
+            "exit_code": 0,
+            "fault_reported": false,
+            "stderr_first_line": ""
+          }
+        }
+      }
+    },
+    "note": "The unfixed disabled branch stores the value it just read, so a value canary cannot observe it. The guard-page probe places the 128-scalar block against an inaccessible page; exit code 42 means a read or write beyond the block."
+  },
+  "convolution": {
+    "isolation": {
+      "mic_type": 0,
+      "bass": 0,
+      "middle": 0,
+      "treble": 0,
+      "low_cut": 0,
+      "high_cut": 65535,
+      "gain": 255,
+      "remaining_gain": 0.27,
+      "limiter": 2.7549
+    },
+    "synthetic_ir": {
+      "impulse": {
+        "max_abs_error": 5.364418020903372e-09,
+        "rmse": 3.3323511805672724e-10,
+        "max_rel_error": 2414.688449192681,
+        "samples": 1024,
+        "reference_peak": 0.135,
+        "finite": true,
+        "lr_identical": true,
+        "output_finite": true
+      },
+      "step": {
+        "max_abs_error": 5.261972550393845e-10,
+        "rmse": 3.2675248589083417e-10,
+        "max_rel_error": 1.0394019697746854e-07,
+        "samples": 1024,
+        "reference_peak": 0.006800624650726088,
+        "finite": true,
+        "lr_identical": true,
+        "output_finite": true
+      },
+      "multitone": {
+        "max_abs_error": 1.0282654528195878e-09,
+        "rmse": 3.30706655168431e-10,
+        "max_rel_error": 188.59283579253372,
+        "samples": 1024,
+        "reference_peak": 0.004237632340459454,
+        "finite": true,
+        "lr_identical": true,
+        "output_finite": true
+      },
+      "noise": {
+        "max_abs_error": 4.339739973630019e-09,
+        "rmse": 1.0448977376418562e-09,
+        "max_rel_error": 3.449558141620242e-05,
+        "samples": 1024,
+        "reference_peak": 0.03303474468443067,
+        "finite": true,
+        "lr_identical": true,
+        "output_finite": true
+      },
+      "silence": {
+        "max_abs_error": 0.0,
+        "rmse": 0.0,
+        "max_rel_error": 0.0,
+        "samples": 1024,
+        "reference_peak": 0.0,
+        "finite": true,
+        "lr_identical": true,
+        "output_finite": true
+      }
+    },
+    "latency_samples_by_ir_tap": {
+      "0": 0,
+      "1": 1,
+      "63": 63,
+      "64": 64,
+      "65": 65,
+      "1000": 1000,
+      "1023": 1023
+    },
+    "latency_note": "The measured impulse peak position equals the IR tap index for every tested tap (0, 1, 63, 64, 65, 1000, 1023). This function adds no block delay: the current block is the upper half of the 128-sample window and the retained inverse-FFT half starts at the current sample. A 64-sample delay, if present in the instrument, comes from the surrounding audio path, which this harness does not model.",
+    "q23_one_lsb": {
+      "expected": 3.218650817871094e-08,
+      "measured": 3.218650945768786e-08,
+      "relative_error": 3.973642978446942e-08
+    },
+    "factory_ir_bank": {
+      "records": 60,
+      "record_bytes": 4128,
+      "taps": 1024,
+      "all_finite": true,
+      "all_lr_identical": true,
+      "max_abs_error": 1.3872853359131465e-08,
+      "mean_max_abs_error": 4.243319270578419e-09,
+      "max_rmse": 3.727196280235686e-09,
+      "mean_rmse": 1.1914477240948776e-09,
+      "max_reference_peak": 0.08094246336024898,
+      "per_ir": [
+        {
+          "index": 0,
+          "max_abs_error": 2.6694341397721574e-09,
+          "rmse": 8.579543196897787e-10,
+          "reference_peak": 0.015602856324037089,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 1,
+          "max_abs_error": 3.0505222809590338e-09,
+          "rmse": 9.404502833767841e-10,
+          "reference_peak": 0.019423761193217818,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 2,
+          "max_abs_error": 2.9010185865954025e-09,
+          "rmse": 9.14841731423366e-10,
+          "reference_peak": 0.024170055180955607,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 3,
+          "max_abs_error": 3.815580566779442e-09,
+          "rmse": 1.0447554329320667e-09,
+          "reference_peak": 0.01940218365413779,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 4,
+          "max_abs_error": 3.4813886825441065e-09,
+          "rmse": 1.0889728415561636e-09,
+          "reference_peak": 0.019321826764021374,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 5,
+          "max_abs_error": 3.325574580471946e-09,
+          "rmse": 9.803892592129194e-10,
+          "reference_peak": 0.01914746905472211,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 6,
+          "max_abs_error": 3.962160358486622e-09,
+          "rmse": 9.452876386130553e-10,
+          "reference_peak": 0.02167292239559324,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 7,
+          "max_abs_error": 3.2007973632675046e-09,
+          "rmse": 9.384276650662165e-10,
+          "reference_peak": 0.018734139651125747,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 8,
+          "max_abs_error": 2.4388759839802376e-09,
+          "rmse": 7.875534914899522e-10,
+          "reference_peak": 0.01479245776207137,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 9,
+          "max_abs_error": 2.967789769145468e-09,
+          "rmse": 8.57296226692883e-10,
+          "reference_peak": 0.016029361213380822,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 10,
+          "max_abs_error": 3.446219982994325e-09,
+          "rmse": 8.511291703353026e-10,
+          "reference_peak": 0.017746213544486585,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 11,
+          "max_abs_error": 2.762899558444998e-09,
+          "rmse": 8.755070629873349e-10,
+          "reference_peak": 0.014277411826691235,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 12,
+          "max_abs_error": 3.240813801889432e-09,
+          "rmse": 9.263128072513411e-10,
+          "reference_peak": 0.01843121908136513,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 13,
+          "max_abs_error": 2.8215433492233266e-09,
+          "rmse": 8.623046576514376e-10,
+          "reference_peak": 0.015475836517173658,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 14,
+          "max_abs_error": 2.897515060296032e-09,
+          "rmse": 9.074651165050447e-10,
+          "reference_peak": 0.014398353709933375,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 15,
+          "max_abs_error": 3.2993736701070198e-09,
+          "rmse": 1.005363182958742e-09,
+          "reference_peak": 0.01970899457875827,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 16,
+          "max_abs_error": 3.513213237688051e-09,
+          "rmse": 1.0833148303266243e-09,
+          "reference_peak": 0.01705562478565967,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 17,
+          "max_abs_error": 4.1681541430166336e-09,
+          "rmse": 9.132976217510137e-10,
+          "reference_peak": 0.016615334130386857,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 18,
+          "max_abs_error": 3.979771708365054e-09,
+          "rmse": 8.890560187811552e-10,
+          "reference_peak": 0.021720467139024657,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 19,
+          "max_abs_error": 5.053605332816513e-09,
+          "rmse": 1.0998070408882526e-09,
+          "reference_peak": 0.016573537391567736,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 20,
+          "max_abs_error": 2.6374365399983724e-09,
+          "rmse": 8.044055375251202e-10,
+          "reference_peak": 0.015592061962113355,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 21,
+          "max_abs_error": 3.976695077401171e-09,
+          "rmse": 9.946084485306918e-10,
+          "reference_peak": 0.019742584076273533,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 22,
+          "max_abs_error": 3.7340454461104455e-09,
+          "rmse": 1.0090616634285288e-09,
+          "reference_peak": 0.021658447950330447,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 23,
+          "max_abs_error": 3.043657799753352e-09,
+          "rmse": 8.856187251727602e-10,
+          "reference_peak": 0.019180146616649126,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 24,
+          "max_abs_error": 3.866392442319899e-09,
+          "rmse": 9.789519321391227e-10,
+          "reference_peak": 0.016761131618128304,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 25,
+          "max_abs_error": 3.5204486218548547e-09,
+          "rmse": 1.061492318254322e-09,
+          "reference_peak": 0.015392336964955322,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 26,
+          "max_abs_error": 2.9457392757697987e-09,
+          "rmse": 8.639715637572416e-10,
+          "reference_peak": 0.019579484433588305,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 27,
+          "max_abs_error": 3.982791595656676e-09,
+          "rmse": 1.1389065652061184e-09,
+          "reference_peak": 0.021277327491121573,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 28,
+          "max_abs_error": 3.400733760566821e-09,
+          "rmse": 9.473547433589158e-10,
+          "reference_peak": 0.01595875385740591,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 29,
+          "max_abs_error": 2.811472244249047e-09,
+          "rmse": 9.43277117997858e-10,
+          "reference_peak": 0.016784111318451343,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 30,
+          "max_abs_error": 2.7975914631758747e-09,
+          "rmse": 9.578193609838329e-10,
+          "reference_peak": 0.01392404991942563,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 31,
+          "max_abs_error": 3.5323836668210706e-09,
+          "rmse": 9.770066560944177e-10,
+          "reference_peak": 0.017440137486609813,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 32,
+          "max_abs_error": 2.3640815806705295e-09,
+          "rmse": 7.526366504599775e-10,
+          "reference_peak": 0.016395656548584537,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 33,
+          "max_abs_error": 3.7018242750666563e-09,
+          "rmse": 1.0752594050670504e-09,
+          "reference_peak": 0.02044392322204125,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 34,
+          "max_abs_error": 3.606005312059568e-09,
+          "rmse": 1.0075011523561678e-09,
+          "reference_peak": 0.021941275202714727,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 35,
+          "max_abs_error": 3.190636208363906e-09,
+          "rmse": 8.307935492672623e-10,
+          "reference_peak": 0.01909683743970157,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 36,
+          "max_abs_error": 3.342594616026484e-09,
+          "rmse": 9.457793026294546e-10,
+          "reference_peak": 0.01639047398705778,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 37,
+          "max_abs_error": 3.0661753596186725e-09,
+          "rmse": 9.064902230895768e-10,
+          "reference_peak": 0.0179519294461281,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 38,
+          "max_abs_error": 3.5604355332063964e-09,
+          "rmse": 8.669734436668447e-10,
+          "reference_peak": 0.015525142147829967,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 39,
+          "max_abs_error": 2.3122553958337955e-09,
+          "rmse": 7.755621332659211e-10,
+          "reference_peak": 0.019170406312641643,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 40,
+          "max_abs_error": 4.736917108560945e-09,
+          "rmse": 1.2212358670921787e-09,
+          "reference_peak": 0.020483918199623807,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 41,
+          "max_abs_error": 5.850007039551186e-09,
+          "rmse": 1.6085040505980673e-09,
+          "reference_peak": 0.028083079176184206,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 42,
+          "max_abs_error": 4.743488123126749e-09,
+          "rmse": 1.3973826131016577e-09,
+          "reference_peak": 0.021281858524055598,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 43,
+          "max_abs_error": 3.966777054401072e-09,
+          "rmse": 1.072753917536003e-09,
+          "reference_peak": 0.018370727974192064,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 44,
+          "max_abs_error": 3.3405011193180303e-09,
+          "rmse": 1.1583754983980393e-09,
+          "reference_peak": 0.018842786386269253,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 45,
+          "max_abs_error": 3.2322482095351046e-09,
+          "rmse": 8.525537473398322e-10,
+          "reference_peak": 0.016194235951523802,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 46,
+          "max_abs_error": 2.8586124977553196e-09,
+          "rmse": 9.228902122642315e-10,
+          "reference_peak": 0.018294043958172024,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 47,
+          "max_abs_error": 3.386372487979017e-09,
+          "rmse": 1.0617195305310273e-09,
+          "reference_peak": 0.01925310770702474,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 48,
+          "max_abs_error": 3.650333698507202e-09,
+          "rmse": 9.266024212763963e-10,
+          "reference_peak": 0.017278248519156162,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 49,
+          "max_abs_error": 2.7500671991378955e-09,
+          "rmse": 9.213756812235706e-10,
+          "reference_peak": 0.015908617556644803,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 50,
+          "max_abs_error": 7.199490073550585e-09,
+          "rmse": 1.904500333818942e-09,
+          "reference_peak": 0.04405589004083872,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 51,
+          "max_abs_error": 5.53841391671972e-09,
+          "rmse": 1.7455049320386485e-09,
+          "reference_peak": 0.039877381486665704,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 52,
+          "max_abs_error": 1.0505345329758775e-08,
+          "rmse": 2.186647768713253e-09,
+          "reference_peak": 0.04445761300571907,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 53,
+          "max_abs_error": 8.883174789503512e-09,
+          "rmse": 2.497097293728926e-09,
+          "reference_peak": 0.04692093749320516,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 54,
+          "max_abs_error": 9.896673442560955e-09,
+          "rmse": 2.7077788344220495e-09,
+          "reference_peak": 0.0673339082844956,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 55,
+          "max_abs_error": 5.357468739475291e-09,
+          "rmse": 1.6656040079510715e-09,
+          "reference_peak": 0.03249371865561786,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 56,
+          "max_abs_error": 4.475681162491307e-09,
+          "rmse": 1.1639189450202525e-09,
+          "reference_peak": 0.026676949398025063,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 57,
+          "max_abs_error": 9.89457499999324e-09,
+          "rmse": 2.7517667206446166e-09,
+          "reference_peak": 0.053877691718197875,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 58,
+          "max_abs_error": 8.070507512281111e-09,
+          "rmse": 2.50049789801758e-09,
+          "reference_peak": 0.052075484516955706,
+          "finite": true,
+          "lr_identical": true
+        },
+        {
+          "index": 59,
+          "max_abs_error": 1.3872853359131465e-08,
+          "rmse": 3.727196280235686e-09,
+          "reference_peak": 0.08094246336024898,
+          "finite": true,
+          "lr_identical": true
+        }
+      ]
+    },
+    "patch_effect_enabled_path": {
+      "enabled_path_max_abs_difference_vs_p11": {
+        "p00": 0.0,
+        "p10": 0.0,
+        "p01": 0.0
+      },
+      "enabled_path_bit_identical_to_p11": {
+        "p00": true,
+        "p10": true,
+        "p01": true
+      }
+    }
+  },
+  "gain_smoothing": {
+    "silent_output_peak": 0.0,
+    "first_block_amplitude": 0.0001503063103882596,
+    "amplitude_after_80_blocks": 0.01191743090748787,
+    "blocks_to_95_percent_gain": 448,
+    "monotonic_rising": true,
+    "first_increment": 0.0001503063103882596
+  },
+  "portable_cab": {
+    "state_bytes": 43284,
+    "init_ok": true,
+    "init_rejects_small_memory": true,
+    "init_ok_after_rejection": true,
+    "set_ir_ok": true,
+    "convolution": {
+      "max_abs_error": 1.538998709027517e-08,
+      "rmse": 3.474399815565919e-09,
+      "max_rel_error": 0.00046509881388697035,
+      "samples": 1024,
+      "reference_peak": 0.052423823381393994
+    },
+    "lr_identical": true,
+    "canaries_intact": true,
+    "impulse_peak_index": 0,
+    "impulse_peak_value": 0.5,
+    "process_rejects_partial_block": true
+  },
+  "cmsis_reference": {
+    "forward_max_abs_error_vs_numpy_float64": 3.7800164003457538e-06,
+    "roundtrip_max_abs_error": 4.938539383071509e-07
+  },
+  "vendor_probe": {
+    "archive": "SDK/CMSIS/Lib/ARM/arm_cortexM7lfsp_math.lib",
+    "archive_sha256": "51e3dfd1bb9a6c7e0d21c844b25ede36a345635da5ec409e639a5f606a15be74",
+    "member": "arm_cmplx_mult_cmplx_f32.o",
+    "member_sha256": "84f5f39850f7464a4156bfea5c63e16b6d6852db772fba9113ab85bb2e1ef376",
+    "function_offset": 1,
+    "function_size": 250,
+    "unicorn_version": "2.1.4",
+    "cases_128_complex": [
+      {
+        "kind": "grid",
+        "bit_exact_fraction": 1.0,
+        "max_abs_error": 0.0,
+        "max_ulp": 0,
+        "mean_ulp": 0.0,
+        "first_violation": null
+      },
+      {
+        "kind": "normal",
+        "bit_exact_fraction": 1.0,
+        "max_abs_error": 0.0,
+        "max_ulp": 0,
+        "mean_ulp": 0.0,
+        "first_violation": null
+      },
+      {
+        "kind": "scaled",
+        "bit_exact_fraction": 1.0,
+        "max_abs_error": 0.0,
+        "max_ulp": 0,
+        "mean_ulp": 0.0,
+        "first_violation": null
+      }
+    ],
+    "case_256_complex": {
+      "first_violation": {
+        "access": "read",
+        "address": 553653248,
+        "address_hex": "0x21001400",
+        "size": 4,
+        "pc": 65544,
+        "pc_hex": "0x00010008"
+      }
+    },
+    "note": "The reference is portable C compiled with -ffp-contract=off; the vendor object was built by ARM Compiler and may use fused multiply-add. Bit-exactness is not assumed."
+  },
+  "commands": [
+    "python -B dsp-lab/tools/cab_generate.py",
+    "python -B dsp-lab/tools/cab_build.py",
+    "python -B dsp-lab/tools/cab_cmsis_probe.py",
+    "python -B dsp-lab/tools/cab_report.py",
+    "python -B -m unittest discover -s dsp-lab/tests -p test_cab.py -v"
+  ],
+  "limitations": [
+    "The host copy of the algorithm is a build of generated source, not the firmware image.",
+    "The portable CMSIS reference FFT is a radix-2 implementation with runtime cos/sin twiddles; it is not bit-identical to the vendor CMSIS object. End-to-end convolution error against direct float64 convolution is measured instead.",
+    "The vendor arm_cmplx_mult_cmplx_f32 member matched the portable reference bit-for-bit on the tested vectors under Unicorn, but this does not extend to other CMSIS members or to the ARM Compiler build as a whole.",
+    "The algorithm copy is compiled at -O0 so the unfixed self-assignment loop is not eliminated; the firmware was built optimised, so instruction-level behaviour and timing are not comparable.",
+    "Bounds results cover host x86-64 memory. They reproduce the source-level overruns, not the ARM memory map or cache/MPU behaviour.",
+    "No hardware validation was performed and no claim of equivalence with the commercial Hotone cabinet is made.",
+    "The portable CAB is an independent experimental reference. It has no Hotone gain, microphone, tone or limiter stages, is a singleton and swaps IRs without crossfade.",
+    "The convolution isolation uses neutral knob values (mic type 0, 0 dB tone controls, LowCut < 20, HiCut > 20000, gain 255); the fixed 0.27 output gain and the 2.7549 limiter remain in the path. Signals are kept below the limiter."
+  ]
+}

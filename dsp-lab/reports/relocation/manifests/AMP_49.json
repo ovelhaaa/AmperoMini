@@ -1,0 +1,3236 @@
+{
+  "schema": "ampero-relocation-manifest/1",
+  "group": "AMP",
+  "id": 49,
+  "name": "AMP_TYPE_Bass_Ampage_Flip",
+  "display_name": "Ampage Flip",
+  "origin": {
+    "base": 196608,
+    "size": 4652,
+    "sha256": "32498bac7fc73da1341bb628c8b934006062ce5a53a3abba87f48b1a69fcc76a",
+    "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431"
+  },
+  "descriptor": {
+    "base": 196608,
+    "size": 4652,
+    "name": 201136,
+    "init": 197849,
+    "process": 198249,
+    "crc_word": 1431677610,
+    "next_pointer": 0
+  },
+  "entry_points": {
+    "init": 197849,
+    "process": 198249,
+    "startup": 196628
+  },
+  "functions": 67,
+  "instructions": 948,
+  "code_ranges": [
+    [
+      200896,
+      200970
+    ]
+  ],
+  "data_ranges": [
+    [
+      196608,
+      196628
+    ],
+    [
+      197120,
+      197124
+    ],
+    [
+      197260,
+      197264
+    ],
+    [
+      197276,
+      197280
+    ],
+    [
+      197748,
+      197800
+    ],
+    [
+      198180,
+      198248
+    ],
+    [
+      199280,
+      199344
+    ],
+    [
+      199516,
+      199528
+    ],
+    [
+      200552,
+      200896
+    ],
+    [
+      201196,
+      201228
+    ]
+  ],
+  "literal_pools": [
+    [
+      197120,
+      197124
+    ],
+    [
+      197260,
+      197264
+    ],
+    [
+      197276,
+      197280
+    ],
+    [
+      197748,
+      197800
+    ],
+    [
+      198180,
+      198248
+    ],
+    [
+      199280,
+      199344
+    ],
+    [
+      199516,
+      199528
+    ],
+    [
+      200552,
+      200896
+    ]
+  ],
+  "scatter_tables": [
+    [
+      {
+        "offset": 4588,
+        "source": 201228,
+        "destination": 536982528,
+        "length": 32,
+        "function": 196688
+      },
+      {
+        "offset": 4604,
+        "source": 201260,
+        "destination": 536982560,
+        "length": 432,
+        "function": 196716
+      }
+    ]
+  ],
+  "indirect_sites": [
+    {
+      "address": 200902,
+      "mnemonic": "bx",
+      "operands": "lr"
+    },
+    {
+      "address": 196878,
+      "mnemonic": "bxeq",
+      "operands": "lr"
+    },
+    {
+      "address": 197078,
+      "mnemonic": "bxeq",
+      "operands": "lr"
+    },
+    {
+      "address": 196966,
+      "mnemonic": "bxeq",
+      "operands": "lr"
+    },
+    {
+      "address": 196984,
+      "mnemonic": "bx",
+      "operands": "lr"
+    },
+    {
+      "address": 196678,
+      "mnemonic": "bx",
+      "operands": "r3"
+    },
+    {
+      "address": 200968,
+      "mnemonic": "bx",
+      "operands": "lr"
+    },
+    {
+      "address": 197196,
+      "mnemonic": "bx",
+      "operands": "lr"
+    },
+    {
+      "address": 197118,
+      "mnemonic": "bx",
+      "operands": "lr"
+    }
+  ],
+  "references": [
+    {
+      "offset": 0,
+      "address": 196608,
+      "value": 201136,
+      "kind": "descriptor_name",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "descriptor",
+          "field": "name"
+        }
+      ]
+    },
+    {
+      "offset": 4,
+      "address": 196612,
+      "value": 197849,
+      "kind": "descriptor_init",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "descriptor",
+          "field": "init"
+        }
+      ]
+    },
+    {
+      "offset": 8,
+      "address": 196616,
+      "value": 198249,
+      "kind": "descriptor_process",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "descriptor",
+          "field": "process"
+        }
+      ]
+    },
+    {
+      "offset": 512,
+      "address": 197120,
+      "value": 536982896,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "high",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x301fc",
+          "load": "ldr r0, [pc, #0]"
+        },
+        {
+          "type": "use",
+          "classification": "unknown",
+          "instruction": null
+        },
+        {
+          "type": "dynamic_read",
+          "observed": false
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 652,
+      "address": 197260,
+      "value": 0,
+      "kind": "constant",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30276",
+          "load": "ldreq r0, [pc, #0x14]"
+        },
+        {
+          "type": "use",
+          "classification": "overwritten",
+          "instruction": "addeq r0, r0, #7"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": false
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        }
+      ]
+    },
+    {
+      "offset": 668,
+      "address": 197276,
+      "value": 131110,
+      "kind": "constant",
+      "action": "preserve",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30294",
+          "load": "ldr r1, [pc, #4]"
+        },
+        {
+          "type": "use",
+          "classification": "unknown",
+          "instruction": null
+        },
+        {
+          "type": "dynamic_read",
+          "observed": false
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        }
+      ]
+    },
+    {
+      "offset": 1140,
+      "address": 197748,
+      "value": 508559360,
+      "kind": "constant",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x302d2",
+          "load": "ldr r1, [pc, #0x1a0]"
+        },
+        {
+          "type": "use",
+          "classification": "overwritten",
+          "instruction": "and r1, r0, #3"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        }
+      ]
+    },
+    {
+      "offset": 1144,
+      "address": 197752,
+      "value": 1085844027,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x302e2",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1148,
+      "address": 197756,
+      "value": 1043427328,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3030c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1152,
+      "address": 197760,
+      "value": 923139572,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30314",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1156,
+      "address": 197764,
+      "value": 1026210578,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3031c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1160,
+      "address": 197768,
+      "value": 1042987794,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30320",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1164,
+      "address": 197772,
+      "value": 1056964607,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30328",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1168,
+      "address": 197776,
+      "value": 1065353215,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30330",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1172,
+      "address": 197780,
+      "value": 3718,
+      "kind": "pc_relative_offset",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30334",
+          "load": "ldr r3, [pc, #0x15c]"
+        },
+        {
+          "type": "use",
+          "classification": "pc_offset",
+          "instruction": "add r3, pc"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        },
+        {
+          "type": "pc_offset_target",
+          "target": "0x311ca",
+          "inside_overlay": true
+        }
+      ]
+    },
+    {
+      "offset": 1176,
+      "address": 197784,
+      "value": 3722,
+      "kind": "pc_relative_offset",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3034c",
+          "load": "ldr r3, [pc, #0x148]"
+        },
+        {
+          "type": "use",
+          "classification": "pc_offset",
+          "instruction": "add r3, pc"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        },
+        {
+          "type": "pc_offset_target",
+          "target": "0x311da",
+          "inside_overlay": true
+        }
+      ]
+    },
+    {
+      "offset": 1180,
+      "address": 197788,
+      "value": 3674,
+      "kind": "pc_relative_offset",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30358",
+          "load": "ldr r3, [pc, #0x140]"
+        },
+        {
+          "type": "use",
+          "classification": "pc_offset",
+          "instruction": "add r3, pc"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": false
+        },
+        {
+          "type": "pc_offset_target",
+          "target": "0x311ba",
+          "inside_overlay": true
+        }
+      ]
+    },
+    {
+      "offset": 1184,
+      "address": 197792,
+      "value": 1258291200,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30378",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1188,
+      "address": 197796,
+      "value": 1316880384,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3037c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1572,
+      "address": 198180,
+      "value": 200972,
+      "kind": "self_pointer_literal",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x304dc",
+          "load": "ldr r1, [pc, #0x144]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vldr s1, [r1]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 1576,
+      "address": 198184,
+      "value": 536982528,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x304e2",
+          "load": "ldr r4, [pc, #0x144]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s0, [r4, #0xc]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 1580,
+      "address": 198188,
+      "value": 0,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30508",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1584,
+      "address": 198192,
+      "value": 536982560,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3056c",
+          "load": "ldr r0, [pc, #0xc0]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s0, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 1588,
+      "address": 198196,
+      "value": 1098218572,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3056e",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1592,
+      "address": 198200,
+      "value": 1097224588,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30572",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1596,
+      "address": 198204,
+      "value": 1073376521,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30576",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1600,
+      "address": 198208,
+      "value": 1061954429,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3058a",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1604,
+      "address": 198212,
+      "value": 1021946881,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30592",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1608,
+      "address": 198216,
+      "value": 1065372241,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305aa",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1612,
+      "address": 198220,
+      "value": 1065315172,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305ae",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1616,
+      "address": 198224,
+      "value": 1065343705,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305ba",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1620,
+      "address": 198228,
+      "value": 1065357972,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305d2",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1624,
+      "address": 198232,
+      "value": 993646602,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305ec",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1628,
+      "address": 198236,
+      "value": 908888192,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305f0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1632,
+      "address": 198240,
+      "value": 993635560,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305f4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 1636,
+      "address": 198244,
+      "value": 536982688,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x305ea",
+          "load": "ldr r0, [pc, #0x78]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s4, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2672,
+      "address": 199280,
+      "value": 200972,
+      "kind": "self_pointer_literal",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30670",
+          "load": "ldr r1, [pc, #0x3fc]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vldr s1, [r1]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2676,
+      "address": 199284,
+      "value": 0,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3067a",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2680,
+      "address": 199288,
+      "value": 536982528,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x306e6",
+          "load": "ldr r4, [pc, #0x390]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vldr s0, [r4, #0xc]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2684,
+      "address": 199292,
+      "value": 953267991,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x306ce",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2688,
+      "address": 199296,
+      "value": 1065372241,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x306d2",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2692,
+      "address": 199300,
+      "value": 1065315172,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x306da",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2696,
+      "address": 199304,
+      "value": 1065343705,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x306de",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2700,
+      "address": 199308,
+      "value": 1065357972,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x307ec",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2704,
+      "address": 199312,
+      "value": 993646602,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x307f0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2708,
+      "address": 199316,
+      "value": 908888192,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x307f4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2712,
+      "address": 199320,
+      "value": 993635560,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x307f8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2716,
+      "address": 199324,
+      "value": 536982688,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "high",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30800",
+          "load": "ldr r0, [pc, #0x298]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s7, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": false
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2720,
+      "address": 199328,
+      "value": 536982584,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3084e",
+          "load": "ldr r0, [pc, #0x250]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s18, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2724,
+      "address": 199332,
+      "value": 1109393408,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30876",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2728,
+      "address": 199336,
+      "value": 3256877056,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x3087a",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2732,
+      "address": 199340,
+      "value": 1045220557,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x308f0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 2908,
+      "address": 199516,
+      "value": 536982736,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ad0",
+          "load": "ldr r1, [pc, #0x88]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s0, [r4, #0xc]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2912,
+      "address": 199520,
+      "value": 200976,
+      "kind": "self_pointer_literal",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ae6",
+          "load": "ldr r1, [pc, #0x78]"
+        },
+        {
+          "type": "use",
+          "classification": "overwritten",
+          "instruction": "add r1, r2"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 2916,
+      "address": 199524,
+      "value": 536982528,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b30",
+          "load": "ldr r0, [pc, #0x30]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vldr s1, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 3944,
+      "address": 200552,
+      "value": 536982528,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b6e",
+          "load": "ldr r0, [pc, #0x3f8]"
+        },
+        {
+          "type": "use",
+          "classification": "unknown",
+          "instruction": null
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 3948,
+      "address": 200556,
+      "value": 1059891732,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b70",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3952,
+      "address": 200560,
+      "value": 3223875303,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b74",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3956,
+      "address": 200564,
+      "value": 1081494940,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b78",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3960,
+      "address": 200568,
+      "value": 3223320720,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b7c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3964,
+      "address": 200572,
+      "value": 1058782564,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b80",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3968,
+      "address": 200576,
+      "value": 1090512881,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b84",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3972,
+      "address": 200580,
+      "value": 3254333069,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b88",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3976,
+      "address": 200584,
+      "value": 1110826387,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b8c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3980,
+      "address": 200588,
+      "value": 3253457550,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b90",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3984,
+      "address": 200592,
+      "value": 1088761832,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b94",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3988,
+      "address": 200596,
+      "value": 1065185410,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b98",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3992,
+      "address": 200600,
+      "value": 1081225356,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30b9c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 3996,
+      "address": 200604,
+      "value": 1085109162,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ba0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4000,
+      "address": 200608,
+      "value": 1079815558,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ba4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4004,
+      "address": 200612,
+      "value": 1062365815,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ba8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4008,
+      "address": 200616,
+      "value": 1090971102,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bac",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4012,
+      "address": 200620,
+      "value": 1107280648,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bb0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4016,
+      "address": 200624,
+      "value": 1110814506,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bb4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4020,
+      "address": 200628,
+      "value": 1105542675,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bb8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4024,
+      "address": 200632,
+      "value": 1087946592,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bbc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4028,
+      "address": 200636,
+      "value": 1002729891,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bc0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4032,
+      "address": 200640,
+      "value": 982185534,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bc4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4036,
+      "address": 200644,
+      "value": 1000453138,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bc8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4040,
+      "address": 200648,
+      "value": 1051883115,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bcc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4044,
+      "address": 200652,
+      "value": 1067104120,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bd0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4048,
+      "address": 200656,
+      "value": 1070074174,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bd4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4052,
+      "address": 200660,
+      "value": 1063545645,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bd8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4056,
+      "address": 200664,
+      "value": 1044526054,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30bdc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4060,
+      "address": 200668,
+      "value": 1060007827,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30be0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4064,
+      "address": 200672,
+      "value": 1009924977,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d04",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4068,
+      "address": 200676,
+      "value": 1076446559,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d0c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4072,
+      "address": 200680,
+      "value": 1081491795,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d10",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4076,
+      "address": 200684,
+      "value": 1075782168,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d14",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4080,
+      "address": 200688,
+      "value": 1058679045,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d18",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4084,
+      "address": 200692,
+      "value": 1090597333,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d1c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4088,
+      "address": 200696,
+      "value": 1106930507,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d20",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4092,
+      "address": 200700,
+      "value": 1110826243,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d24",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4096,
+      "address": 200704,
+      "value": 1105892816,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d28",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4100,
+      "address": 200708,
+      "value": 1088600240,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d30",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4104,
+      "address": 200712,
+      "value": 1081302569,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d74",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4108,
+      "address": 200716,
+      "value": 1085105987,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d78",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4112,
+      "address": 200720,
+      "value": 1079738345,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d7c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4116,
+      "address": 200724,
+      "value": 1062223403,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d80",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4120,
+      "address": 200728,
+      "value": 1091056891,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d84",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4124,
+      "address": 200732,
+      "value": 1107328985,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d88",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4128,
+      "address": 200736,
+      "value": 1110812163,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d8c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4132,
+      "address": 200740,
+      "value": 1105461610,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30d90",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4136,
+      "address": 200744,
+      "value": 1087793770,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30da0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4140,
+      "address": 200748,
+      "value": 1002859967,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30dc4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4144,
+      "address": 200752,
+      "value": 1009914079,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30de8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4148,
+      "address": 200756,
+      "value": 983134283,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30dec",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4152,
+      "address": 200760,
+      "value": 1009915249,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30df0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4156,
+      "address": 200764,
+      "value": 1000343687,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30df4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4160,
+      "address": 200768,
+      "value": 1051996613,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30df8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4164,
+      "address": 200772,
+      "value": 1067148546,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30dfc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4168,
+      "address": 200776,
+      "value": 1070062916,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e00",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4172,
+      "address": 200780,
+      "value": 1063456778,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e08",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4176,
+      "address": 200784,
+      "value": 1044389132,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e14",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4180,
+      "address": 200788,
+      "value": 985572193,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e18",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4184,
+      "address": 200792,
+      "value": 1015858609,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e38",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4188,
+      "address": 200796,
+      "value": 977325240,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e3c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4192,
+      "address": 200800,
+      "value": 931812579,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e40",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4196,
+      "address": 200804,
+      "value": 977041937,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e44",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4200,
+      "address": 200808,
+      "value": 1008009809,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e48",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4204,
+      "address": 200812,
+      "value": 981715458,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e4c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4208,
+      "address": 200816,
+      "value": 1006930193,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e58",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4212,
+      "address": 200820,
+      "value": 990267859,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e60",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4216,
+      "address": 200824,
+      "value": 1015829312,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e80",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4220,
+      "address": 200828,
+      "value": 982447982,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e84",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4224,
+      "address": 200832,
+      "value": 956889364,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e88",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4228,
+      "address": 200836,
+      "value": 981184658,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e8c",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4232,
+      "address": 200840,
+      "value": 1008539849,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e90",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4236,
+      "address": 200844,
+      "value": 989727307,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e94",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4240,
+      "address": 200848,
+      "value": 1006284542,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30e98",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4244,
+      "address": 200852,
+      "value": 920493795,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ea8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4248,
+      "address": 200856,
+      "value": 895804356,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30eac",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4252,
+      "address": 200860,
+      "value": 927931677,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ecc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4256,
+      "address": 200864,
+      "value": 895382310,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ed0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4260,
+      "address": 200868,
+      "value": 918645109,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ed4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4264,
+      "address": 200872,
+      "value": 969853920,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ed8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4268,
+      "address": 200876,
+      "value": 974656624,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30edc",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4272,
+      "address": 200880,
+      "value": 960092276,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ee0",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4276,
+      "address": 200884,
+      "value": 974681754,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ee4",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4280,
+      "address": 200888,
+      "value": 962737825,
+      "kind": "constant_fp",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30ee8",
+          "load": "vldr"
+        }
+      ]
+    },
+    {
+      "offset": 4284,
+      "address": 200892,
+      "value": 536982608,
+      "kind": "state_pointer",
+      "action": "preserve",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "literal_pool",
+          "site": "0x30f04",
+          "load": "ldr r0, [pc, #0x1b4]"
+        },
+        {
+          "type": "use",
+          "classification": "address",
+          "instruction": "vstr s2, [r0]"
+        },
+        {
+          "type": "dynamic_read",
+          "observed": true
+        },
+        {
+          "type": "dynamic_use_as_address",
+          "observed": true
+        }
+      ]
+    },
+    {
+      "offset": 4588,
+      "address": 201196,
+      "value": 201228,
+      "kind": "scatter_source",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "scatter_table",
+          "table": "-0x2ee14",
+          "source": "0x3120c",
+          "destination": "0x2001b400",
+          "length": 32
+        }
+      ]
+    },
+    {
+      "offset": 4600,
+      "address": 201208,
+      "value": 196688,
+      "kind": "scatter_function",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "scatter_table",
+          "table": "-0x2ee14",
+          "helper": "0x30050"
+        }
+      ]
+    },
+    {
+      "offset": 4604,
+      "address": 201212,
+      "value": 201260,
+      "kind": "scatter_source",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "scatter_table",
+          "table": "-0x2ee14",
+          "source": "0x3122c",
+          "destination": "0x2001b420",
+          "length": 432
+        }
+      ]
+    },
+    {
+      "offset": 4616,
+      "address": 201224,
+      "value": 196716,
+      "kind": "scatter_function",
+      "action": "relocate",
+      "confidence": "confirmed",
+      "evidence": [
+        {
+          "type": "scatter_table",
+          "table": "-0x2ee14",
+          "helper": "0x3006c"
+        }
+      ]
+    }
+  ],
+  "external_dependencies": {
+    "dtcm_state_refs": 11,
+    "pc_relative_refs": 3,
+    "unresolved_external": 0,
+    "sdram_refs": 0,
+    "flash_refs": 0,
+    "peripheral_refs": 0
+  },
+  "unresolved": [],
+  "unresolved_critical": [],
+  "observed": {
+    "blocks": 6,
+    "failure": null,
+    "read_count": 373,
+    "write_count": 261,
+    "executed_count": 44,
+    "read_ranges": [
+      [
+        197748,
+        197800
+      ],
+      [
+        198180,
+        198248
+      ],
+      [
+        199280,
+        199308
+      ],
+      [
+        199328,
+        199344
+      ],
+      [
+        199516,
+        199528
+      ],
+      [
+        200552,
+        200896
+      ],
+      [
+        200972,
+        201136
+      ],
+      [
+        201148,
+        201196
+      ],
+      [
+        536982528,
+        536982584
+      ],
+      [
+        536982588,
+        536982596
+      ],
+      [
+        536982600,
+        536982648
+      ],
+      [
+        536982652,
+        536982668
+      ],
+      [
+        536982672,
+        536982712
+      ],
+      [
+        536982716,
+        536982724
+      ],
+      [
+        536982728,
+        536982896
+      ],
+      [
+        553648160,
+        553648164
+      ],
+      [
+        553648168,
+        553648172
+      ],
+      [
+        553648176,
+        553648180
+      ],
+      [
+        553648184,
+        553648188
+      ],
+      [
+        553648192,
+        553648196
+      ],
+      [
+        553648200,
+        553648204
+      ],
+      [
+        553648208,
+        553648212
+      ],
+      [
+        553648216,
+        553648220
+      ],
+      [
+        553648224,
+        553648228
+      ],
+      [
+        553648232,
+        553648236
+      ],
+      [
+        553648240,
+        553648244
+      ],
+      [
+        553648248,
+        553648252
+      ],
+      [
+        553648256,
+        553648260
+      ],
+      [
+        553648264,
+        553648268
+      ],
+      [
+        553648272,
+        553648276
+      ],
+      [
+        553648280,
+        553648284
+      ],
+      [
+        553648288,
+        553648292
+      ],
+      [
+        553648296,
+        553648300
+      ],
+      [
+        553648304,
+        553648308
+      ],
+      [
+        553648312,
+        553648316
+      ],
+      [
+        553648320,
+        553648324
+      ],
+      [
+        553648328,
+        553648332
+      ],
+      [
+        553648336,
+        553648340
+      ],
+      [
+        553648344,
+        553648348
+      ],
+      [
+        553648352,
+        553648356
+      ],
+      [
+        553648360,
+        553648364
+      ],
+      [
+        553648368,
+        553648372
+      ],
+      [
+        553648376,
+        553648380
+      ],
+      [
+        553648384,
+        553648388
+      ],
+      [
+        553648392,
+        553648396
+      ],
+      [
+        553648400,
+        553648404
+      ],
+      [
+        553648408,
+        553648412
+      ],
+      [
+        553648416,
+        553648420
+      ],
+      [
+        553648424,
+        553648428
+      ],
+      [
+        553648432,
+        553648436
+      ],
+      [
+        553648440,
+        553648444
+      ],
+      [
+        553648448,
+        553648452
+      ],
+      [
+        553648456,
+        553648460
+      ],
+      [
+        553648464,
+        553648468
+      ],
+      [
+        553648472,
+        553648476
+      ],
+      [
+        553648480,
+        553648484
+      ],
+      [
+        553648488,
+        553648492
+      ],
+      [
+        553648496,
+        553648500
+      ],
+      [
+        553648504,
+        553648508
+      ],
+      [
+        553648512,
+        553648516
+      ],
+      [
+        553648520,
+        553648524
+      ],
+      [
+        553648528,
+        553648532
+      ],
+      [
+        553648536,
+        553648540
+      ],
+      [
+        553648544,
+        553648548
+      ],
+      [
+        553648552,
+        553648556
+      ],
+      [
+        553648560,
+        553648564
+      ],
+      [
+        553648568,
+        553648572
+      ],
+      [
+        553648576,
+        553648580
+      ],
+      [
+        553648584,
+        553648588
+      ],
+      [
+        553648592,
+        553648596
+      ],
+      [
+        553648600,
+        553648604
+      ],
+      [
+        553648608,
+        553648612
+      ],
+      [
+        553648616,
+        553648620
+      ],
+      [
+        553648624,
+        553648628
+      ],
+      [
+        553648632,
+        553648636
+      ],
+      [
+        553648640,
+        553648644
+      ],
+      [
+        553648648,
+        553648652
+      ],
+      [
+        553648656,
+        553648660
+      ],
+      [
+        553648664,
+        553648668
+      ],
+      [
+        553648768,
+        553648772
+      ],
+      [
+        553648770,
+        553648774
+      ],
+      [
+        553648772,
+        553648776
+      ],
+      [
+        553648896,
+        553648900
+      ],
+      [
+        553674568,
+        553674572
+      ],
+      [
+        553674576,
+        553674616
+      ],
+      [
+        553674620,
+        553674624
+      ],
+      [
+        553674628,
+        553674632
+      ],
+      [
+        553674636,
+        553674640
+      ],
+      [
+        553674644,
+        553674648
+      ],
+      [
+        553674652,
+        553674692
+      ],
+      [
+        553674696,
+        553674740
+      ]
+    ],
+    "write_ranges": [
+      [
+        536982528,
+        536982912
+      ],
+      [
+        536982910,
+        536982914
+      ],
+      [
+        553648160,
+        553648672
+      ],
+      [
+        553674568,
+        553674572
+      ],
+      [
+        553674576,
+        553674616
+      ],
+      [
+        553674620,
+        553674624
+      ],
+      [
+        553674628,
+        553674632
+      ],
+      [
+        553674636,
+        553674640
+      ],
+      [
+        553674644,
+        553674648
+      ],
+      [
+        553674652,
+        553674736
+      ]
+    ],
+    "executed_ranges": [
+      [
+        196786,
+        196790
+      ],
+      [
+        196796,
+        196800
+      ],
+      [
+        196824,
+        196828
+      ],
+      [
+        196830,
+        196834
+      ],
+      [
+        196832,
+        196836
+      ],
+      [
+        196846,
+        196850
+      ],
+      [
+        196908,
+        196912
+      ],
+      [
+        196922,
+        196926
+      ],
+      [
+        196940,
+        196944
+      ],
+      [
+        196968,
+        196972
+      ],
+      [
+        197320,
+        197324
+      ],
+      [
+        197346,
+        197350
+      ],
+      [
+        197488,
+        197492
+      ],
+      [
+        197522,
+        197526
+      ],
+      [
+        197530,
+        197534
+      ],
+      [
+        197848,
+        197852
+      ],
+      [
+        197996,
+        198000
+      ],
+      [
+        198054,
+        198058
+      ],
+      [
+        198248,
+        198252
+      ],
+      [
+        198350,
+        198354
+      ],
+      [
+        198374,
+        198378
+      ],
+      [
+        198434,
+        198438
+      ],
+      [
+        198500,
+        198504
+      ],
+      [
+        198566,
+        198570
+      ],
+      [
+        198584,
+        198588
+      ],
+      [
+        198616,
+        198620
+      ],
+      [
+        198734,
+        198738
+      ],
+      [
+        199200,
+        199204
+      ],
+      [
+        199238,
+        199242
+      ],
+      [
+        199254,
+        199258
+      ],
+      [
+        199272,
+        199280
+      ],
+      [
+        199344,
+        199348
+      ],
+      [
+        199354,
+        199362
+      ],
+      [
+        199366,
+        199370
+      ],
+      [
+        199376,
+        199380
+      ],
+      [
+        199394,
+        199398
+      ],
+      [
+        199432,
+        199436
+      ],
+      [
+        199472,
+        199476
+      ],
+      [
+        199502,
+        199506
+      ],
+      [
+        199528,
+        199532
+      ],
+      [
+        199680,
+        199684
+      ],
+      [
+        200896,
+        200900
+      ]
+    ]
+  },
+  "strategy_fit": {
+    "itcm": {
+      "base": 32768,
+      "capacity": 32768,
+      "fits": true
+    },
+    "axi": {
+      "base": 603979776,
+      "capacity": 524288,
+      "fits": true
+    }
+  }
+}

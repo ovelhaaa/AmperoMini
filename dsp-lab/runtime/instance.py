@@ -11,20 +11,34 @@ FLOATS = struct.Struct(f"<{SAMPLES}f")
 
 
 class Instance:
-    def __init__(self, store, group, model_id, *, trace="reduced", budget=250000, fpscr=0):
+    def __init__(self, store, group, model_id, *, trace="reduced", budget=250000, fpscr=0,
+                 sdram=True, step=False):
         self.store = store
-        self.settings = dict(trace=trace, budget=budget, fpscr=fpscr)
+        self.settings = dict(trace=trace, budget=budget, fpscr=fpscr, sdram=sdram, step=step)
         self.destroyed = False
         self.change_model(group, model_id)
 
     def change_model(self, group, model_id):
         self._open()
-        overlay = self.store.overlay(group, model_id)
+        self._adopt(self.store.overlay(group, model_id))
+
+    def _adopt(self, overlay):
         values = knobs(overlay.model)
         machine = Machine(overlay, **self.settings)
         self.overlay, self.values, self.machine = overlay, values, machine
         self.enabled, self.bypass, self.tempo = 1, 0, 500
         self.ready, self.block = False, 0
+
+    @classmethod
+    def from_overlay(cls, overlay, *, trace="reduced", budget=250000, fpscr=0, sdram=True,
+                     step=False):
+        """Run an explicit overlay (for example a relocated payload)."""
+        instance = cls.__new__(cls)
+        instance.store = None
+        instance.settings = dict(trace=trace, budget=budget, fpscr=fpscr, sdram=sdram, step=step)
+        instance.destroyed = False
+        instance._adopt(overlay)
+        return instance
 
     @property
     def model(self):

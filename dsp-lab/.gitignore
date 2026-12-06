@@ -1,3 +1,10 @@
 __pycache__/
 
 /local/
+/build/
+
+# Locally generated relocated payloads are never published.
+/build/overlays/
+/cab/build/
+/targets/stm32h743/build/
+/targets/stm32h743/assets/
