@@ -1,0 +1,89 @@
+{
+  "tweed": {
+    "input_channels": 2,
+    "output_channels": 2,
+    "frames": 88217,
+    "blocks": 1379,
+    "format": "float32",
+    "clipped_scalars": 0,
+    "stages": {
+      "AMP": {
+        "id": 0,
+        "params": [
+          33,
+          60,
+          50
+        ],
+        "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+      }
+    },
+    "automation": {},
+    "input_gain": 1,
+    "output_gain": 1,
+    "tempo": 500,
+    "input_sha256": "c808c85403e4bdc1ea659c6d90a5d6ff509e790b0c3463b2613fb82aa9fb9fb3",
+    "output_sha256": "990b1f1310751140047ea527c5cd35e29b56e6f6f2a224ecefedbb175bc5f13a",
+    "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431"
+  },
+  "repeated": {
+    "input_channels": 2,
+    "output_channels": 2,
+    "frames": 88217,
+    "blocks": 1379,
+    "format": "float32",
+    "clipped_scalars": 0,
+    "stages": {
+      "AMP": {
+        "id": 0,
+        "params": [
+          33,
+          60,
+          50
+        ],
+        "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+      }
+    },
+    "automation": {},
+    "input_gain": 1,
+    "output_gain": 1,
+    "tempo": 500,
+    "input_sha256": "c808c85403e4bdc1ea659c6d90a5d6ff509e790b0c3463b2613fb82aa9fb9fb3",
+    "output_sha256": "990b1f1310751140047ea527c5cd35e29b56e6f6f2a224ecefedbb175bc5f13a",
+    "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431"
+  },
+  "nr_amp": {
+    "input_channels": 2,
+    "output_channels": 2,
+    "frames": 88217,
+    "blocks": 1379,
+    "format": "float32",
+    "clipped_scalars": 0,
+    "stages": {
+      "NR": {
+        "id": 0,
+        "params": [
+          20
+        ],
+        "overlay_sha256": "8ff41ea5774308e8c9d3d188ba82175786e604b524cea93e577414d516840ed0"
+      },
+      "AMP": {
+        "id": 0,
+        "params": [
+          33,
+          60,
+          50
+        ],
+        "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0"
+      }
+    },
+    "automation": {},
+    "input_gain": 1,
+    "output_gain": 1,
+    "tempo": 500,
+    "input_sha256": "c808c85403e4bdc1ea659c6d90a5d6ff509e790b0c3463b2613fb82aa9fb9fb3",
+    "output_sha256": "f8c1564d3babbff1cf2aac5b1ec46fa6503b64838900c1f3ff1a2f1106f93468",
+    "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431"
+  },
+  "repeat_max_abs_error": 0.0,
+  "repeat_bit_exact": true
+}

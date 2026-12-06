@@ -1,0 +1,255 @@
+{
+  "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+  "firmware_buffer_bytes": 8192,
+  "groups": {
+    "FX1": {
+      "ids": [
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "distinct_hashes": [
+        "bdd919d9073906b032bb93a757a42539bde647fa3fc12d91d1860da60343e232"
+      ],
+      "init": 152561,
+      "process": 152981,
+      "size": 15960,
+      "embedded_name": "SoundClone_FX1",
+      "vtsi_byte_offsets": [],
+      "init_prefix": [
+        {
+          "address": "0x253f0",
+          "mnemonic": "push",
+          "operands": "{r4, r5, r6, lr}"
+        },
+        {
+          "address": "0x253f2",
+          "mnemonic": "ldr",
+          "operands": "r2, [pc, #0x17c]"
+        },
+        {
+          "address": "0x253f4",
+          "mnemonic": "movs",
+          "operands": "r5, #0"
+        },
+        {
+          "address": "0x253f6",
+          "mnemonic": "vpush",
+          "operands": "{d8}"
+        },
+        {
+          "address": "0x253fa",
+          "mnemonic": "sub",
+          "operands": "sp, #8"
+        },
+        {
+          "address": "0x253fc",
+          "mnemonic": "vldr",
+          "operands": "s1, [pc, #0x174]"
+        },
+        {
+          "address": "0x25400",
+          "mnemonic": "mov",
+          "operands": "r6, r1"
+        },
+        {
+          "address": "0x25402",
+          "mnemonic": "ldr",
+          "operands": "r3, [pc, #0x174]"
+        },
+        {
+          "address": "0x25404",
+          "mnemonic": "str",
+          "operands": "r5, [sp]"
+        },
+        {
+          "address": "0x25406",
+          "mnemonic": "ldrh",
+          "operands": "r1, [r0]"
+        },
+        {
+          "address": "0x25408",
+          "mnemonic": "vldr",
+          "operands": "s5, [r2]"
+        },
+        {
+          "address": "0x2540c",
+          "mnemonic": "vmov",
+          "operands": "s3, r1"
+        }
+      ]
+    },
+    "FX2": {
+      "ids": [
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "distinct_hashes": [
+        "867e5cb65ed3cdd3c8402b7680f117ba83f5b87d3b06b31738324815ad0b2b79"
+      ],
+      "init": 178161,
+      "process": 178581,
+      "size": 15960,
+      "embedded_name": "SoundClone_FX2",
+      "vtsi_byte_offsets": [],
+      "init_prefix": [
+        {
+          "address": "0x2b7f0",
+          "mnemonic": "push",
+          "operands": "{r4, r5, r6, lr}"
+        },
+        {
+          "address": "0x2b7f2",
+          "mnemonic": "ldr",
+          "operands": "r2, [pc, #0x17c]"
+        },
+        {
+          "address": "0x2b7f4",
+          "mnemonic": "movs",
+          "operands": "r5, #0"
+        },
+        {
+          "address": "0x2b7f6",
+          "mnemonic": "vpush",
+          "operands": "{d8}"
+        },
+        {
+          "address": "0x2b7fa",
+          "mnemonic": "sub",
+          "operands": "sp, #8"
+        },
+        {
+          "address": "0x2b7fc",
+          "mnemonic": "vldr",
+          "operands": "s1, [pc, #0x174]"
+        },
+        {
+          "address": "0x2b800",
+          "mnemonic": "mov",
+          "operands": "r6, r1"
+        },
+        {
+          "address": "0x2b802",
+          "mnemonic": "ldr",
+          "operands": "r3, [pc, #0x174]"
+        },
+        {
+          "address": "0x2b804",
+          "mnemonic": "str",
+          "operands": "r5, [sp]"
+        },
+        {
+          "address": "0x2b806",
+          "mnemonic": "ldrh",
+          "operands": "r1, [r0]"
+        },
+        {
+          "address": "0x2b808",
+          "mnemonic": "vldr",
+          "operands": "s5, [r2]"
+        },
+        {
+          "address": "0x2b80c",
+          "mnemonic": "vmov",
+          "operands": "s3, r1"
+        }
+      ]
+    },
+    "AMP": {
+      "ids": [
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "distinct_hashes": [
+        "480c581806626f61add0dd7f6c2350c922553de5476e7569e95b5aecd574bbb9"
+      ],
+      "init": 203761,
+      "process": 204181,
+      "size": 15960,
+      "embedded_name": "SoundClone_AMP",
+      "vtsi_byte_offsets": [],
+      "init_prefix": [
+        {
+          "address": "0x31bf0",
+          "mnemonic": "push",
+          "operands": "{r4, r5, r6, lr}"
+        },
+        {
+          "address": "0x31bf2",
+          "mnemonic": "ldr",
+          "operands": "r2, [pc, #0x17c]"
+        },
+        {
+          "address": "0x31bf4",
+          "mnemonic": "movs",
+          "operands": "r5, #0"
+        },
+        {
+          "address": "0x31bf6",
+          "mnemonic": "vpush",
+          "operands": "{d8}"
+        },
+        {
+          "address": "0x31bfa",
+          "mnemonic": "sub",
+          "operands": "sp, #8"
+        },
+        {
+          "address": "0x31bfc",
+          "mnemonic": "vldr",
+          "operands": "s1, [pc, #0x174]"
+        },
+        {
+          "address": "0x31c00",
+          "mnemonic": "mov",
+          "operands": "r6, r1"
+        },
+        {
+          "address": "0x31c02",
+          "mnemonic": "ldr",
+          "operands": "r3, [pc, #0x174]"
+        },
+        {
+          "address": "0x31c04",
+          "mnemonic": "str",
+          "operands": "r5, [sp]"
+        },
+        {
+          "address": "0x31c06",
+          "mnemonic": "ldrh",
+          "operands": "r1, [r0]"
+        },
+        {
+          "address": "0x31c08",
+          "mnemonic": "vldr",
+          "operands": "s5, [r2]"
+        },
+        {
+          "address": "0x31c0c",
+          "mnemonic": "vmov",
+          "operands": "s3, r1"
+        }
+      ]
+    }
+  },
+  "embedded_array": {
+    "size": 8840,
+    "sha256": "52852559e4d5fcd23937905cd87cc41af8004a8dcb83a4e7cf258c1f87bbe933",
+    "magic_offsets": [
+      0
+    ],
+    "header_words": [
+      "0x49535456",
+      "0x1288",
+      "0x96f6"
+    ]
+  }
+}

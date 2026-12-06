@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "51e3dfd1bb9a6c7e0d21c844b25ede36a345635da5ec409e639a5f606a15be74",
+  "member_sha256": "84f5f39850f7464a4156bfea5c63e16b6d6852db772fba9113ab85bb2e1ef376",
+  "function": "arm_cmplx_mult_cmplx_f32",
+  "cases": [
+    {
+      "complex_count": 128,
+      "floats_per_buffer": 256,
+      "first_violation": null,
+      "output_matches_control": true
+    },
+    {
+      "complex_count": 256,
+      "floats_per_buffer": 256,
+      "first_violation": {
+        "access": "read",
+        "address": "0x21001400",
+        "size": 4,
+        "pc": "0x10008"
+      },
+      "output_matches_control": null
+    }
+  ]
+}

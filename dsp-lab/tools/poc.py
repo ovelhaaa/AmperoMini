@@ -9,9 +9,10 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
-from audit import parse, read_array, source
+from audit import source
 
 
 SENTINEL = 0x00100000
@@ -140,77 +141,37 @@ void fp64_probe(double *value) { *value = *value / 2.0 + 0.25; }
                     and dsp == 0xFF90FFFF and fp64 == 1.75)
 
 
-def trial(root, group, index, label, state_kib, knobs, sdram=None):
-    """Probe an overlay with the original slot and only declared state regions."""
-    import unicorn as uc
-    from unicorn import arm_const as reg
+def trial(store, group, index):
+    """Run the M0 vectors through the guarded overlay runtime."""
+    from runtime import DSPFault, Instance
+    from runtime.memory_map import SDRAM, STATE_KIB
 
-    data = read_array(root / "Components/Effects/ADSP_Algor.c")
-    entry = next(row for row in parse(data) if (row["group"], row["id"]) == (group, index))
-    engine = cpu()
-    start = entry["offset"]
-    load_code(engine, entry["base"], data[start:start + entry["size"]])
-    state = 0x20000000 + state_kib * 1024
-    state_length = entry["slot_state_capacity"]
-    page = state & ~0xFFF
-    span = ((state - page + state_length + 0xFFF) // 0x1000) * 0x1000
-    engine.mem_map(page, span, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
-    if sdram is not None:
-        engine.mem_map(sdram, entry["layout_sdram_capacity"], uc.UC_PROT_READ | uc.UC_PROT_WRITE)
-    faults = []
-    touches = {}
-    spans = {
-        "DTCM": (state, state + state_length),
-        "lab": (WORK, STACK),
-        "overlay": (entry["base"], entry["base"] + entry["size"]),
-    }
-    if sdram is not None:
-        spans["SDRAM"] = (sdram, sdram + entry["layout_sdram_capacity"])
-
-    def observe(engine, access, address, size, value, user_data):
-        region = next((name for name, (lo, hi) in spans.items()
-                       if lo <= address and address + size <= hi), "mapped_padding")
-        mode = "write" if access == uc.UC_MEM_WRITE else "read"
-        bounds = touches.setdefault(region, {}).setdefault(mode, [address, address + size])
-        bounds[0] = min(bounds[0], address)
-        bounds[1] = max(bounds[1], address + size)
-
-    engine.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, observe)
-    engine.hook_add(uc.UC_HOOK_MEM_INVALID,
-                    lambda _, access, address, size, value, __:
-                    faults.append(dict(access=access, address=hex(address), size=size)) or False)
-    knob, bypass, enabled, tempo, ext = (WORK + i for i in (0x400, 0x440, 0x441, 0x444, 0x480))
-    engine.mem_write(knob, struct.pack("<15H", *knobs, *[0] * (15 - len(knobs))))
-    engine.mem_write(enabled, b"\x01")
-    engine.mem_write(tempo, struct.pack("<H", 500))
-    result = {"module": f"{group}[{index}] {label}", "init_entry": hex(entry["init"]),
-              "process_entry": hex(entry["process"]), "state_base": hex(state), "sdram_base": hex(sdram) if sdram else None,
-              "knobs": knobs, "runs": [], "faults": faults}
-    phase = "init"
+    instance = Instance(store, group, index, trace="full")
+    entry = instance.overlay.descriptor
+    result = {"module": f"{group}[{index}] {instance.model['display_name']}",
+              "init_entry": hex(entry["init"]), "process_entry": hex(entry["process"]),
+              "state_base": hex(0x20000000 + STATE_KIB[group] * 1024),
+              "sdram_base": hex(SDRAM[group]) if group in SDRAM else None,
+              "knobs": instance.values, "runs": [], "faults": []}
     try:
-        call(engine, entry["init"], knob, tempo)
+        instance.init()
         result["init_returned"] = True
         for name, values in signals().items():
-            phase = name
-            engine.mem_write(state, bytes(state_length))
-            if sdram is not None:
-                engine.mem_write(sdram, bytes(entry["layout_sdram_capacity"]))
-            call(engine, entry["init"], knob, tempo)
+            instance.reset()
             before = struct.pack("<128f", *values)
-            engine.mem_write(WORK, before)
-            call(engine, entry["process"], WORK, 128, knob, bypass, enabled, tempo, ext)
-            after = bytes(engine.mem_read(WORK, 512))
+            after = instance.process_bytes(before)
             output = struct.unpack("<128f", after)
             result["runs"].append(dict(signal=name, finite=all(map(math.isfinite, output)),
                                        modified=before != after, peak=max(map(abs, output)),
                                        sha256=hashlib.sha256(after).hexdigest()))
-    except (uc.UcError, RuntimeError) as error:
-        result.update(phase=phase, error=str(error), pc=hex(engine.reg_read(reg.UC_ARM_REG_PC)),
-                      faults=faults)
-    result["touched_data_span_exclusive"] = {
-        region: {mode: list(map(hex, bounds)) for mode, bounds in modes.items()}
-        for region, modes in touches.items()
-    }
+    except DSPFault as error:
+        result.update(error=str(error), faults=[error.report])
+    spans = instance.machine.stats()["data_spans"]
+    result["touched_data_span_exclusive"] = {}
+    for key, bounds in spans.items():
+        region, mode = key.split(":")
+        result["touched_data_span_exclusive"].setdefault(region, {})[
+            "read" if mode == "r" else "write"] = list(map(hex, bounds))
     return result
 
 
@@ -228,16 +189,11 @@ def main():
     result["native_compiler"] = subprocess.check_output(
         [os.environ.get("CC", "cc"), "--version"], text=True).splitlines()[0]
     if args.overlays:
-        from catalog import catalog
+        sys.path.insert(0, str(root / "dsp-lab"))
+        from runtime import Store
 
-        data = read_array(root / "Components/Effects/ADSP_Algor.c")
-        models = catalog(root, data, parse(data))["algorithms"]
-        result["proprietary"] = []
-        for group, state_kib, sdram in (("NR", 115, None), ("AMP", 109, 0x81FC0000)):
-            model = next(row for row in models if (row["group"], row["id"]) == (group, 0))
-            knobs = [param["default"] for param in model["parameters"]]
-            result["proprietary"].append(trial(root, group, 0, model["display_name"],
-                                                  state_kib, knobs, sdram))
+        store = Store(root)
+        result["proprietary"] = [trial(store, group, 0) for group in ("NR", "AMP")]
     print(json.dumps(result, indent=2))
     overlays_passed = all(
         len(module["runs"]) == len(signals())

@@ -10,3 +10,12 @@
 6. **Investigar clones e cobertura.** Obter um fixture Sound Clone com autorização e proveniência claras. Rastrear o buffer de 8 KiB pelo init, localizar formato, validar limites antes de execução e correlacionar com `VTSI` somente se houver evidência. Depois testar outros AMP e um delay, com manifesto das dependências por módulo. Registrar lacunas por ID e manter a publicação livre de materiais binários de terceiros até confirmar os termos aplicáveis.
 
 Critérios de saída. Deve ser possível repetir uma renderização multi-bloco de AMP[0] com as mesmas opções e obter o mesmo hash, executar reset e uma transição de parâmetros, detectar falhas com fase e PC, e consultar resultados de referência ou a lacuna explícita de validação externa. O alvo de tempo real é 1,451 ms por bloco a 44,1 kHz e serve como referência para medições, sem ser condição do renderizador offline. GUI, WASM, execução STM32 e emulação da unidade inteira ficam depois do baseline offline.
+
+## M2 — Baseline físico e audição no PC
+
+A M1 fechou a renderização offline de AMP e NR → AMP, a validação dos guardas, o benchmark e o teste contínuo dos seis modelos. CAB tem uma falha na fronteira da CMSIS, e AMP:24 tem uma falha de instrução reproduzível. [Relatório M1](M01_FINAL_REPORT.md)
+
+1. Executar o protocolo físico com Tweed Lux e passagem, congelar fixtures e tolerâncias e acrescentar regressão por faixa de nível.
+2. Comparar o caminho de AMP:24 em outra implementação Cortex-M7 e reduzir a divergência a uma sequência de instruções verificável. Obter correção CAB ou variante com origem conhecida e validar por impulso protegido e hardware.
+3. Medir efeito de batching, custo por chamada, latência total e jitter p99 sob carga. Só iniciar audição em tempo real no PC após obter margem com guardas e baseline estável para os primeiros modelos.
+4. Expandir FX, EQ, DLY e REVB por classe de dependência. Avaliar WASM e execução nativa só após medir dependências e fidelidade.

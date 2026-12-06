@@ -1,0 +1,28 @@
+{
+  "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+  "model": "Tweed Lux",
+  "initial_knobs": [
+    33,
+    60,
+    50
+  ],
+  "blocks": 128,
+  "repeated_with_other_instance_bit_exact": true,
+  "max_abs_error": 0.0,
+  "baseline_sha256": "25acebf114ac27dff1edaccc169c4ae9543b9dd69270bd79a988c5d8f886b673",
+  "repeated_sha256": "25acebf114ac27dff1edaccc169c4ae9543b9dd69270bd79a988c5d8f886b673",
+  "volume_change": {
+    "block": 32,
+    "volume": 70,
+    "max_abs_delta": 0.13949525728821754,
+    "prefix_bit_exact": true
+  },
+  "enable_false_passthrough": true,
+  "reenabled_with_bypass_byte_1_processes": true,
+  "silence": {
+    "blocks": 3446,
+    "audio_s": 5.0009977324263035,
+    "peak": 0,
+    "sha256": "654f8139fd0831f41c2945b06ca2f709cb74728fce19f90db2f0ecc5c416ca16"
+  }
+}

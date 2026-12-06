@@ -1,0 +1,249 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "python": "3.12.14",
+    "unicorn": "2.1.4"
+  },
+  "extraction_catalog_ms": 665.82193,
+  "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+  "results": [
+    {
+      "id": 24,
+      "name": "Soloist 100 Crunch",
+      "trace": "full",
+      "init_ok": true,
+      "process_ok": false,
+      "blocks": 0,
+      "warmup_blocks": 2,
+      "load_ms": 20.353694,
+      "knobs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "overlay_sha256": "253ff04216bd86958cf074d69e8d57d42b34cd548e01744bd7d508e7b6e5d672",
+      "init_ms": 6.103161,
+      "failure": {
+        "model": "Soloist 100 Crunch",
+        "group": "AMP",
+        "id": 24,
+        "phase": "process",
+        "block": 0,
+        "pc": 201322,
+        "sp": 553674608,
+        "lr": 1048577,
+        "address": null,
+        "access": null,
+        "size": null,
+        "registers": {
+          "r0": 536982528,
+          "r1": 50,
+          "r2": 553648768,
+          "r3": 207540,
+          "r4": 0,
+          "r5": 0,
+          "r6": 128,
+          "r7": 553648896,
+          "r8": 536982528,
+          "r9": 0,
+          "r10": 0,
+          "r11": 0,
+          "r12": 206516,
+          "fpscr": 2147483664,
+          "xpsr": 2164317184
+        },
+        "instruction": "ble #0x3127c",
+        "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)"
+      },
+      "memory": {
+        "guard_backend": "python",
+        "mapped_bytes": 294912,
+        "instructions": 1099,
+        "stack_lowest_observed": 553674608,
+        "stack_bytes": 144,
+        "data_spans": {
+          "stack:w": [
+            553674648,
+            553674736
+          ],
+          "overlay:r": [
+            197600,
+            207984
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "DTCM:w": [
+            536982528,
+            536983051
+          ],
+          "stack:r": [
+            553674648,
+            553674740
+          ],
+          "DTCM:r": [
+            536982548,
+            536982732
+          ]
+        },
+        "indirect_targets": [
+          [
+            196984,
+            200756
+          ],
+          [
+            197548,
+            200930
+          ],
+          [
+            197548,
+            200960
+          ],
+          [
+            197548,
+            200996
+          ],
+          [
+            198352,
+            204150
+          ],
+          [
+            198352,
+            204166
+          ],
+          [
+            199548,
+            200914
+          ],
+          [
+            199814,
+            204182
+          ],
+          [
+            199814,
+            204198
+          ],
+          [
+            203764,
+            201020
+          ],
+          [
+            204370,
+            1048576
+          ]
+        ],
+        "external_targets": []
+      },
+      "audio_s": 0.0,
+      "timing": null,
+      "warmup": null,
+      "transfer_only": null,
+      "nonfinite": 0,
+      "peak": 0,
+      "rms": null,
+      "modified": false,
+      "output_sha256": null
+    },
+    {
+      "id": 24,
+      "name": "Soloist 100 Crunch",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": false,
+      "blocks": 0,
+      "warmup_blocks": 2,
+      "load_ms": 79.458797,
+      "knobs": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "overlay_sha256": "253ff04216bd86958cf074d69e8d57d42b34cd548e01744bd7d508e7b6e5d672",
+      "init_ms": 1.458069,
+      "failure": {
+        "model": "Soloist 100 Crunch",
+        "group": "AMP",
+        "id": 24,
+        "phase": "process",
+        "block": 0,
+        "pc": 201322,
+        "sp": 553674608,
+        "lr": 1048577,
+        "address": null,
+        "access": null,
+        "size": null,
+        "registers": {
+          "r0": 536982528,
+          "r1": 50,
+          "r2": 553648768,
+          "r3": 207540,
+          "r4": 0,
+          "r5": 0,
+          "r6": 128,
+          "r7": 553648896,
+          "r8": 536982528,
+          "r9": 0,
+          "r10": 0,
+          "r11": 0,
+          "r12": 206516,
+          "fpscr": 2147483664,
+          "xpsr": 2164317184
+        },
+        "instruction": "ble #0x3127c",
+        "reason": "unicorn: Invalid instruction (UC_ERR_INSN_INVALID)"
+      },
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 294912,
+        "instructions": null,
+        "stack_lowest_observed": 553674608,
+        "stack_bytes": 144,
+        "data_spans": {
+          "overlay:r": [
+            197600,
+            207984
+          ],
+          "DTCM:r": [
+            536982548,
+            536982732
+          ],
+          "DTCM:w": [
+            536982528,
+            536983051
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "stack:r": [
+            553674648,
+            553674740
+          ],
+          "stack:w": [
+            553674648,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 0.0,
+      "timing": null,
+      "warmup": null,
+      "transfer_only": null,
+      "nonfinite": 0,
+      "peak": 0,
+      "rms": null,
+      "modified": false,
+      "output_sha256": null
+    }
+  ]
+}

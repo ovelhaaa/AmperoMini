@@ -1,0 +1,560 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "python": "3.12.14",
+    "unicorn": "2.1.4"
+  },
+  "extraction_catalog_ms": 270.856139,
+  "package_sha256": "14f04b6c49a6b0cdfe6e6c93a2b7196cfd293a3ac16a9b61c94a7011f9b50431",
+  "results": [
+    {
+      "id": 0,
+      "name": "Tweed Lux",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 46.258381,
+      "knobs": [
+        33,
+        60,
+        50
+      ],
+      "overlay_sha256": "9e2616351739b79346812a1b197900f8c290373782d97e09a40de4426e1937a0",
+      "init_ms": 1.574164,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 299008,
+        "instructions": null,
+        "stack_lowest_observed": 553674560,
+        "stack_bytes": 192,
+        "data_spans": {
+          "overlay:r": [
+            198088,
+            209824
+          ],
+          "DTCM:r": [
+            536982528,
+            536982988
+          ],
+          "DTCM:w": [
+            536982528,
+            536983003
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648774
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674560,
+            553674740
+          ],
+          "stack:w": [
+            553674560,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 3.090870038361068,
+        "median_ms": 2.844888,
+        "p95_ms": 3.193507,
+        "p99_ms": 5.130527,
+        "max_ms": 43.757136,
+        "total_s": 63.894465433,
+        "realtime_factor": 2.1298026358081734
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.0013633359375,
+        "median_ms": 0.001242,
+        "p95_ms": 0.001302,
+        "p99_ms": 0.002865,
+        "max_ms": 0.027781,
+        "total_s": 0.000698028,
+        "realtime_factor": 0.0009394236694335936
+      },
+      "nonfinite": 0,
+      "peak": 0.07695983350276947,
+      "rms": 0.026962430629341113,
+      "modified": true,
+      "output_sha256": "523b7b24efdac8370d4404207b2c43805a4a09130ff287783e20163cfa1dd101"
+    },
+    {
+      "id": 2,
+      "name": "Black Twin",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 9.59067,
+      "knobs": [
+        35,
+        50,
+        60,
+        33,
+        70,
+        0
+      ],
+      "overlay_sha256": "833a2c9aa6012a3d0f3b42f2141f13ac2916cd3f859f62713c7309447466e858",
+      "init_ms": 1.33662,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 294912,
+        "instructions": null,
+        "stack_lowest_observed": 553674584,
+        "stack_bytes": 168,
+        "data_spans": {
+          "overlay:r": [
+            198088,
+            208528
+          ],
+          "DTCM:r": [
+            536982528,
+            536983104
+          ],
+          "DTCM:w": [
+            536982528,
+            536983119
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674584,
+            553674740
+          ],
+          "stack:w": [
+            553674584,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 3.522588991534443,
+        "median_ms": 2.835081,
+        "p95_ms": 3.875128,
+        "p99_ms": 35.487779,
+        "max_ms": 48.683691,
+        "total_s": 72.818959633,
+        "realtime_factor": 2.427283976979202
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.00129555859375,
+        "median_ms": 0.001242,
+        "p95_ms": 0.001382,
+        "p99_ms": 0.001522,
+        "max_ms": 0.01306,
+        "total_s": 0.000663326,
+        "realtime_factor": 0.0008927208435058594
+      },
+      "nonfinite": 0,
+      "peak": 0.2824516296386719,
+      "rms": 0.07938012253884773,
+      "modified": true,
+      "output_sha256": "2bf36e2b5d8af00f69e525849bf574dd4216871eeae2b5ebf45e1bd4fede8fe4"
+    },
+    {
+      "id": 25,
+      "name": "Marshell 800",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 41.773159,
+      "knobs": [
+        77,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "overlay_sha256": "9c805b9046fbc93629491d8a2a5e789a2b099df2cd78e8157478f2fa14688275",
+      "init_ms": 1.287542,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 294912,
+        "instructions": null,
+        "stack_lowest_observed": 553674544,
+        "stack_bytes": 208,
+        "data_spans": {
+          "overlay:r": [
+            197600,
+            205996
+          ],
+          "DTCM:r": [
+            536982532,
+            536983056
+          ],
+          "DTCM:w": [
+            536982528,
+            536983071
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674544,
+            553674740
+          ],
+          "stack:w": [
+            553674544,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 3.7310104437887,
+        "median_ms": 2.3777815,
+        "p95_ms": 4.076487,
+        "p99_ms": 38.847538,
+        "max_ms": 109.564781,
+        "total_s": 77.127447894,
+        "realtime_factor": 2.570899383923151
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.001249384765625,
+        "median_ms": 0.001232,
+        "p95_ms": 0.001272,
+        "p99_ms": 0.001332,
+        "max_ms": 0.005398,
+        "total_s": 0.000639685,
+        "realtime_factor": 0.0008609041900634765
+      },
+      "nonfinite": 0,
+      "peak": 0.16609370708465576,
+      "rms": 0.08499149054634875,
+      "modified": true,
+      "output_sha256": "539820a19b26a8176f35d0969ebedbe54910567c8d1b4c660198e27910e4cda5"
+    },
+    {
+      "id": 36,
+      "name": "Eddie 51",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 3.749693,
+      "knobs": [
+        50,
+        60,
+        50,
+        40,
+        33,
+        60
+      ],
+      "overlay_sha256": "af677dd10c7b2293c893fddccd327ebdc8c9ef2577280078de37ceb85208a207",
+      "init_ms": 1.641231,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 294912,
+        "instructions": null,
+        "stack_lowest_observed": 553674576,
+        "stack_bytes": 176,
+        "data_spans": {
+          "overlay:r": [
+            197600,
+            208428
+          ],
+          "DTCM:r": [
+            536982532,
+            536983212
+          ],
+          "DTCM:w": [
+            536982528,
+            536983227
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674576,
+            553674740
+          ],
+          "stack:w": [
+            553674576,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 4.040890567289087,
+        "median_ms": 3.6144325,
+        "p95_ms": 4.060921,
+        "p99_ms": 35.981147,
+        "max_ms": 44.554485,
+        "total_s": 83.533289807,
+        "realtime_factor": 2.7844261565226365
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.0012822109375,
+        "median_ms": 0.001232,
+        "p95_ms": 0.001352,
+        "p99_ms": 0.001522,
+        "max_ms": 0.012889,
+        "total_s": 0.000656492,
+        "realtime_factor": 0.0008835234741210936
+      },
+      "nonfinite": 0,
+      "peak": 0.1491227000951767,
+      "rms": 0.040974908578052555,
+      "modified": true,
+      "output_sha256": "aea92c07e60ea2bcb2ec8737013782dea86d39cffc8c319c094c4dc3f9e5644e"
+    },
+    {
+      "id": 47,
+      "name": "Alchemy Pre",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 10.687037,
+      "knobs": [
+        50,
+        1,
+        50,
+        30,
+        60
+      ],
+      "overlay_sha256": "6cf708b6cdbbe27e892474ac3832b7908a01f11e4c3aedbad0d617a9ae82176a",
+      "init_ms": 0.724416,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 290816,
+        "instructions": null,
+        "stack_lowest_observed": 553674672,
+        "stack_bytes": 80,
+        "data_spans": {
+          "overlay:r": [
+            197488,
+            200516
+          ],
+          "DTCM:r": [
+            536982528,
+            536982896
+          ],
+          "DTCM:w": [
+            536982528,
+            536982896
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648778
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674664,
+            553674740
+          ],
+          "stack:w": [
+            553674664,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 1.0225438761609906,
+        "median_ms": 1.0053205,
+        "p95_ms": 1.155872,
+        "p99_ms": 1.58261,
+        "max_ms": 4.51182,
+        "total_s": 21.138027008,
+        "realtime_factor": 0.7045966396671827
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.001352564453125,
+        "median_ms": 0.001222,
+        "p95_ms": 0.001352,
+        "p99_ms": 0.001513,
+        "max_ms": 0.040882,
+        "total_s": 0.000692513,
+        "realtime_factor": 0.0009320014434814453
+      },
+      "nonfinite": 0,
+      "peak": 1.3650712966918945,
+      "rms": 0.21404851784318601,
+      "modified": true,
+      "output_sha256": "1a2e542b0378a0ec0b8fadf6d8914554f69a2f9b0144587b8c23bed756999947"
+    },
+    {
+      "id": 52,
+      "name": "Acoustic Preamp 1",
+      "trace": "reduced",
+      "init_ok": true,
+      "process_ok": true,
+      "blocks": 20672,
+      "warmup_blocks": 0,
+      "load_ms": 10.512004,
+      "knobs": [
+        80,
+        70,
+        55,
+        50,
+        50,
+        50
+      ],
+      "overlay_sha256": "74cc09dfe4a2d76eeb809bf7609fecce54dffb40cff265ea4b1452d6e42cfb84",
+      "init_ms": 1.418284,
+      "memory": {
+        "guard_backend": "native",
+        "mapped_bytes": 299008,
+        "instructions": null,
+        "stack_lowest_observed": 553674568,
+        "stack_bytes": 184,
+        "data_spans": {
+          "overlay:r": [
+            197256,
+            211272
+          ],
+          "DTCM:r": [
+            536982528,
+            536982780
+          ],
+          "DTCM:w": [
+            536982528,
+            536982780
+          ],
+          "audio:r": [
+            553648160,
+            553648668
+          ],
+          "audio:w": [
+            553648160,
+            553648672
+          ],
+          "knobs:r": [
+            553648768,
+            553648780
+          ],
+          "enable:r": [
+            553648896,
+            553648897
+          ],
+          "stack:r": [
+            553674568,
+            553674740
+          ],
+          "stack:w": [
+            553674568,
+            553674736
+          ]
+        },
+        "indirect_targets": [],
+        "external_targets": []
+      },
+      "audio_s": 30.00018140589569,
+      "timing": {
+        "mean_ms": 1.3241544264222136,
+        "median_ms": 1.3060215,
+        "p95_ms": 1.427439,
+        "p99_ms": 1.650673,
+        "max_ms": 6.999218,
+        "total_s": 27.372920303,
+        "realtime_factor": 0.9124251594565566
+      },
+      "warmup": null,
+      "transfer_only": {
+        "mean_ms": 0.0012960390625,
+        "median_ms": 0.001242,
+        "p95_ms": 0.001392,
+        "p99_ms": 0.001532,
+        "max_ms": 0.020721,
+        "total_s": 0.000663572,
+        "realtime_factor": 0.0008930519165039061
+      },
+      "nonfinite": 0,
+      "peak": 0.6532222032546997,
+      "rms": 0.23792935674579577,
+      "modified": true,
+      "output_sha256": "c1b0619a592dbbd55e1b0e9d3e4090c0e7c729bb07745b0b519fa86d5a8a6744"
+    }
+  ]
+}
