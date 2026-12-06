@@ -1,0 +1,155 @@
+{
+  "reference": {
+    "silence": {
+      "bit_exact": true,
+      "max_abs_error": 0.0,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    "impulse": {
+      "bit_exact": true,
+      "max_abs_error": 0.0,
+      "sha256": "dd9b6b7c84a0126dc1301d622ee3f0b2974ba1fe229a4f6a77caaaccb15a828f"
+    },
+    "periodic_dyadic": {
+      "bit_exact": true,
+      "max_abs_error": 0.0,
+      "sha256": "48c41b1d51297744e2e0b355b381f10b842a74db607836f468f64e00153426d7"
+    }
+  },
+  "uqadd8": "0xff90ffff",
+  "fp64": 1.75,
+  "passed": true,
+  "unicorn": "2.1.4",
+  "zig": "0.15.2",
+  "native_compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "proprietary": [
+    {
+      "module": "NR[0] Smart Gate",
+      "init_entry": "0x38c85",
+      "process_entry": "0x38dad",
+      "state_base": "0x2001cc00",
+      "sdram_base": null,
+      "knobs": [
+        20
+      ],
+      "runs": [
+        {
+          "signal": "silence",
+          "finite": true,
+          "modified": false,
+          "peak": 0.0,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "signal": "impulse",
+          "finite": true,
+          "modified": true,
+          "peak": 0.0,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "signal": "periodic_dyadic",
+          "finite": true,
+          "modified": true,
+          "peak": 0.291765034198761,
+          "sha256": "39e8a6a0ea88359fdde9854ee377a5c6d1e6f6c4aabb699b174e71dd5924eb01"
+        }
+      ],
+      "faults": [],
+      "init_returned": true,
+      "touched_data_span_exclusive": {
+        "lab": {
+          "write": [
+            "0x21000000",
+            "0x21007f00"
+          ],
+          "read": [
+            "0x21000000",
+            "0x21007f04"
+          ]
+        },
+        "overlay": {
+          "read": [
+            "0x382b4",
+            "0x39118"
+          ]
+        },
+        "DTCM": {
+          "write": [
+            "0x2001cc00",
+            "0x2001cc60"
+          ],
+          "read": [
+            "0x2001cc00",
+            "0x2001cc60"
+          ]
+        }
+      }
+    },
+    {
+      "module": "AMP[0] Tweed Lux",
+      "init_entry": "0x31729",
+      "process_entry": "0x31a91",
+      "state_base": "0x2001b400",
+      "sdram_base": "0x81fc0000",
+      "knobs": [
+        33,
+        60,
+        50
+      ],
+      "runs": [
+        {
+          "signal": "silence",
+          "finite": true,
+          "modified": false,
+          "peak": 0.0,
+          "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+        },
+        {
+          "signal": "impulse",
+          "finite": true,
+          "modified": true,
+          "peak": 0.018117807805538177,
+          "sha256": "f66d7d7e9b4aeaec0a83211003343a06fbef306300bf32a12ea3141fe891156d"
+        },
+        {
+          "signal": "periodic_dyadic",
+          "finite": true,
+          "modified": true,
+          "peak": 0.030085818842053413,
+          "sha256": "5c31e05abef23aaccba7280382324454ffd878cbebb1783d6791ef64c9831cc0"
+        }
+      ],
+      "faults": [],
+      "init_returned": true,
+      "touched_data_span_exclusive": {
+        "lab": {
+          "write": [
+            "0x21000000",
+            "0x21007f00"
+          ],
+          "read": [
+            "0x21000000",
+            "0x21007f04"
+          ]
+        },
+        "overlay": {
+          "read": [
+            "0x305c8",
+            "0x333a0"
+          ]
+        },
+        "DTCM": {
+          "write": [
+            "0x2001b400",
+            "0x2001b5db"
+          ],
+          "read": [
+            "0x2001b400",
+            "0x2001b5cc"
+          ]
+        }
+      }
+    }
+  ]
+}

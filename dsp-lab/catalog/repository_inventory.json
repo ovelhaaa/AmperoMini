@@ -1,0 +1,136 @@
+{
+  "revision": "8c5de8a7c950a4073cf9920bac74971353f2c95c",
+  "tracked_files": 673,
+  "counts": {
+    ".gitattributes": 1,
+    ".gitignore": 1,
+    "Components/Drum": 5,
+    "Components/Effects": 4,
+    "Components/MIDI": 10,
+    "Components/Tuner": 3,
+    "Components/USB": 12,
+    "DISCLAIMER_CN.md": 1,
+    "DISCLAIMER_EN.md": 1,
+    "Docs": 1,
+    "Drivers/ADC": 2,
+    "Drivers/Codec": 8,
+    "Drivers/Display": 2,
+    "Drivers/Flash": 4,
+    "Drivers/FlexSPI": 2,
+    "Drivers/GPIO": 2,
+    "Drivers/I2C": 3,
+    "Drivers/Process": 2,
+    "Drivers/SAI": 6,
+    "Drivers/SPI": 12,
+    "Drivers/Touch": 7,
+    "Drivers/UART": 2,
+    "LICENSE": 1,
+    "MainDSP/Audio": 17,
+    "MainDSP/Board": 8,
+    "MainDSP/Config": 2,
+    "MainDSP/Core": 10,
+    "MainDSP/Project": 8,
+    "MainDSP/State": 4,
+    "MainMCU/Audio": 36,
+    "MainMCU/Board": 8,
+    "MainMCU/Config": 2,
+    "MainMCU/Core": 10,
+    "MainMCU/GUI": 209,
+    "MainMCU/Input": 14,
+    "MainMCU/Project": 8,
+    "README.md": 1,
+    "SDK/Audio": 28,
+    "SDK/CMSIS": 11,
+    "SDK/devices": 62,
+    "SDK/middleware": 133,
+    "Tools": 3,
+    "Tools/Bin": 4,
+    "Tools/Output": 2,
+    "Tools/tests": 1
+  },
+  "binary_files": [
+    {
+      "path": "Components/Tuner/tunerlib3.lib",
+      "size": 52274,
+      "sha256": "4400b7d44c912c87f4c0b4971594385148163853a3003248cdf7e36c12cf3c57",
+      "format": "ar"
+    },
+    {
+      "path": "SDK/CMSIS/Lib/ARM/arm_cortexM7lfsp_math.lib",
+      "size": 13728760,
+      "sha256": "51e3dfd1bb9a6c7e0d21c844b25ede36a345635da5ec409e639a5f606a15be74",
+      "format": "ar"
+    },
+    {
+      "path": "SDK/middleware/emwin/emWin_library/emWin_M4F.lib",
+      "size": 6313238,
+      "sha256": "8775ff2ae296e400bcb17a3fa2676e18399c2dccb886dc00f5dd195b5e82d3c5",
+      "format": "ar"
+    },
+    {
+      "path": "Tools/Bin/MainDSP.bin",
+      "size": 2101252,
+      "sha256": "9d0ef67890d43f17e5213dbfea7930f1b568d367b05e5a009c633cd4c56d64e9",
+      "format": "application",
+      "rom_flash_address": 524316,
+      "rom_size": 50020,
+      "sdram_flash_address": 574336,
+      "sdram_size": 2051204,
+      "verified": true
+    },
+    {
+      "path": "Tools/Bin/MainMCU.bin",
+      "size": 4757572,
+      "sha256": "72fb7b829f885c6e37f7617d805735bdb5915ec452f786b19acd9ee32aab6ab2",
+      "format": "application",
+      "rom_flash_address": 524316,
+      "rom_size": 311816,
+      "sdram_flash_address": 836132,
+      "sdram_size": 4445728,
+      "verified": true
+    },
+    {
+      "path": "Tools/Bin/SysBank.bin",
+      "size": 491520,
+      "sha256": "a044ee212e767de4c2d8c4c29a39927e5c57172f43200504f4dcd2d5cec1bd73",
+      "format": "raw_or_custom"
+    },
+    {
+      "path": "Tools/Bin/SysWavIR.bin",
+      "size": 247680,
+      "sha256": "8e2f02c7d5e92832e6763e12ad751e0c5bf118f318c68c3fb1e28c35f7719120",
+      "format": "raw_or_custom"
+    },
+    {
+      "path": "Tools/Output/Ampero_Mini_firmware_V2.2_20261130.bin",
+      "size": 7602168,
+      "sha256": "c3aa6673e24b931dd392aba2ac2d7120944c680eb64933bac3ef034e4b6721a7",
+      "format": "FRMW",
+      "payload_size": 7602120,
+      "checksum": 91,
+      "verified": true,
+      "segments": [
+        {
+          "kind": "MCU",
+          "offset": 80,
+          "size": 4757572
+        },
+        {
+          "kind": "DSP",
+          "offset": 4757652,
+          "size": 2105316
+        },
+        {
+          "kind": "IR",
+          "offset": 6862968,
+          "size": 247680
+        },
+        {
+          "kind": "bank",
+          "offset": 7110648,
+          "size": 491520
+        }
+      ]
+    }
+  ]
+}
