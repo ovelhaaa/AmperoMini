@@ -52,7 +52,8 @@ Branch: `m1.6-runtime-hardening`.
   (40 blocos) e `standard` (16 blocos); os 6 prioritários têm ainda 128 blocos
   contínuos e full trace de 6 blocos.
 - **3** (AMP:3, 10, 24) executam em instrução única, com subconjuntos de 8
-  blocos para `m16`/`repeated`/`bypass`/`standard`, por uma limitação do
+  blocos para `m16`/`repeated`/`standard` e 20 blocos para `bypass` (alcança a
+  transição no bloco 8 e a reativação no bloco 16), por uma limitação do
   tradutor do Unicorn 2.1.4; não é uma falha do binário. O full trace de 6
   blocos não é executado nesses 3.
 - Continuidade: 3 parâmetros por modelo (Volume/Gain/Master, Bass, Middle/

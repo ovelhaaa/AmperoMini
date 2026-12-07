@@ -81,7 +81,9 @@ def differential_suite(store, model_id, manifest, *, quick=False, step=False,
         sequences = {
             "m16": subset(m16_sequence(sweep=2), 8),
             "repeated": subset(repeated_params_sequence(model, 8), 8),
-            "bypass": subset(bypass_sequence(model), 8),
+            # 20 blocks reach the bypass event at block 8 and reactivation at
+            # block 16; an 8-block subset would silently miss both.
+            "bypass": subset(bypass_sequence(model), 20),
             "standard": subset(standard_sequence(4), 8),
         }
     else:
@@ -229,7 +231,7 @@ def continuity_suite(store, model_id, manifest, *, quick=False, step=False,
                                       (_parameter_values(model["parameters"][0]) or [0])[-1]}}}
     transient = _run_case(relocated, guitar_blocks, guitar_events, step=step)
 
-    bypass_sequence_obj = subset(bypass_sequence(model), 8 if (quick or step) else 40)
+    bypass_sequence_obj = subset(bypass_sequence(model), 20 if (quick or step) else 40)
     bypass = _run_case(relocated, bypass_sequence_obj.blocks,
                        bypass_sequence_obj.events, step=step)
 
