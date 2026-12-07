@@ -1,0 +1,2205 @@
+{
+  "schema": "ampero-m16-benchmark/1",
+  "physical_execution": false,
+  "note": "Host Unicorn instruction counts and host wall-clock timings are preliminary indicators, not measured Cortex-M7 performance. DWT cycle counts are produced only by the firmware on hardware.",
+  "native_block": {
+    "frames": 64,
+    "scalars": 128,
+    "supported_block_sizes": [
+      64
+    ],
+    "aggregate_block_sizes": [
+      128,
+      256
+    ],
+    "unsupported_block_sizes": [
+      32
+    ],
+    "explanation": "The recovered ABI processes 64 frames per call; 128/256 are 2/4 native calls and 32 would need an ABI change."
+  },
+  "block_sizes": {
+    "32": "unsupported",
+    "64": "native",
+    "128": "aggregate",
+    "256": "aggregate"
+  },
+  "models": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54
+  ],
+  "rows": [
+    {
+      "id": 0,
+      "name": "Tweed Lux",
+      "step_mode": false,
+      "instructions": {
+        "init": 2995,
+        "per_block": [
+          49617,
+          49826
+        ],
+        "mean": 49721.5
+      },
+      "wall": {
+        "init_seconds": 0.0027018999971915036,
+        "per_block": [
+          0.005402399983722717,
+          0.0041250999784097075,
+          0.004128800006583333,
+          0.004052400006912649,
+          0.004035399993881583,
+          0.004025100002763793,
+          0.004074500000569969,
+          0.004044400004204363
+        ],
+        "mean": 0.004236012497131014,
+        "median": 0.004063450003741309,
+        "maximum": 0.005402399983722717
+      },
+      "instructions_per_sample": 388.44921875,
+      "instructions_per_block_native": 49721.5,
+      "host_ns_per_sample": 31745.703154228977,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0032313000119756907,
+        "seconds_per_update": 6.462600023951382e-06,
+        "updates_per_second": 154736.48319466584
+      }
+    },
+    {
+      "id": 1,
+      "name": "Baseman Norm",
+      "step_mode": false,
+      "instructions": {
+        "init": 3098,
+        "per_block": [
+          50795,
+          50869
+        ],
+        "mean": 50832.0
+      },
+      "wall": {
+        "init_seconds": 0.004746099992189556,
+        "per_block": [
+          0.005471699987538159,
+          0.0038985999999567866,
+          0.003690900019137189,
+          0.004640099999960512,
+          0.0052973999991081655,
+          0.003838400007225573,
+          0.003423199988901615,
+          0.003572899993741885
+        ],
+        "mean": 0.004229149999446236,
+        "median": 0.00386850000359118,
+        "maximum": 0.005471699987538159
+      },
+      "instructions_per_sample": 397.125,
+      "instructions_per_block_native": 50832.0,
+      "host_ns_per_sample": 30222.656278056093,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004398600023705512,
+        "seconds_per_update": 8.797200047411025e-06,
+        "updates_per_second": 113672.53155670768
+      }
+    },
+    {
+      "id": 2,
+      "name": "Black Twin",
+      "step_mode": false,
+      "instructions": {
+        "init": 2705,
+        "per_block": [
+          53671,
+          53785
+        ],
+        "mean": 53728.0
+      },
+      "wall": {
+        "init_seconds": 0.002230999991297722,
+        "per_block": [
+          0.005513200012501329,
+          0.004494900000281632,
+          0.0040957999881356955,
+          0.004102500010048971,
+          0.004145599988987669,
+          0.004317799990531057,
+          0.00412180001148954,
+          0.004746699996758252
+        ],
+        "mean": 0.004442287499841768,
+        "median": 0.004231699989759363,
+        "maximum": 0.005513200012501329
+      },
+      "instructions_per_sample": 419.75,
+      "instructions_per_block_native": 53728.0,
+      "host_ns_per_sample": 33060.156169995025,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034585999965202063,
+        "seconds_per_update": 6.917199993040413e-06,
+        "updates_per_second": 144567.16605073263
+      }
+    },
+    {
+      "id": 3,
+      "name": "Voxy 30HW Norm",
+      "step_mode": true,
+      "instructions": {
+        "init": 3368,
+        "per_block": [
+          54490,
+          54568
+        ],
+        "mean": 54529.0
+      },
+      "wall": {
+        "init_seconds": 0.06010600001900457,
+        "per_block": [
+          0.3521251000056509,
+          0.38037500000791624,
+          0.3022369999962393,
+          0.24332629999844357,
+          0.24996810001903214,
+          0.2508527000027243,
+          0.2654670000192709,
+          0.2482746000168845
+        ],
+        "mean": 0.28657822500827024,
+        "median": 0.2581598500109976,
+        "maximum": 0.38037500000791624
+      },
+      "instructions_per_sample": 426.0078125,
+      "instructions_per_block_native": 54529.0,
+      "host_ns_per_sample": 2016873.828210919,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003729100018972531,
+        "seconds_per_update": 7.458200037945062e-06,
+        "updates_per_second": 134080.60858012698
+      }
+    },
+    {
+      "id": 4,
+      "name": "Jazz Clean",
+      "step_mode": false,
+      "instructions": {
+        "init": 3081,
+        "per_block": [
+          61717,
+          63290
+        ],
+        "mean": 62503.5
+      },
+      "wall": {
+        "init_seconds": 0.0017423999961465597,
+        "per_block": [
+          0.0029999999969732016,
+          0.0018604999931994826,
+          0.0016456999874208122,
+          0.0016386999923270196,
+          0.0016055000014603138,
+          0.0016509999986737967,
+          0.0018297999922651798,
+          0.0016926999960560352
+        ],
+        "mean": 0.0018654874947969802,
+        "median": 0.001671849997364916,
+        "maximum": 0.0029999999969732016
+      },
+      "instructions_per_sample": 488.30859375,
+      "instructions_per_block_native": 62503.5,
+      "host_ns_per_sample": 13061.328104413406,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004079499980434775,
+        "seconds_per_update": 8.15899996086955e-06,
+        "updates_per_second": 122564.04029856429
+      }
+    },
+    {
+      "id": 5,
+      "name": "Emperor Clean",
+      "step_mode": false,
+      "instructions": {
+        "init": 289,
+        "per_block": [
+          38793,
+          38793
+        ],
+        "mean": 38793.0
+      },
+      "wall": {
+        "init_seconds": 0.000907899986486882,
+        "per_block": [
+          0.005751899996539578,
+          0.004337899998063222,
+          0.004664000007323921,
+          0.004446100007044151,
+          0.004421699995873496,
+          0.004352499992819503,
+          0.004390099988086149,
+          0.004300700005842373
+        ],
+        "mean": 0.004583112498949049,
+        "median": 0.0044058999919798225,
+        "maximum": 0.005751899996539578
+      },
+      "instructions_per_sample": 303.0703125,
+      "instructions_per_block_native": 38793.0,
+      "host_ns_per_sample": 34421.09368734236,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004104500025277957,
+        "seconds_per_update": 8.209000050555914e-06,
+        "updates_per_second": 121817.51660877136
+      }
+    },
+    {
+      "id": 6,
+      "name": "Superstar Clean",
+      "step_mode": false,
+      "instructions": {
+        "init": 2732,
+        "per_block": [
+          55208,
+          55325
+        ],
+        "mean": 55266.5
+      },
+      "wall": {
+        "init_seconds": 0.004344299988588318,
+        "per_block": [
+          0.011394500004826114,
+          0.008465299993986264,
+          0.007921199983684346,
+          0.007539499987615272,
+          0.007777200022246689,
+          0.00974609999684617,
+          0.0059775999980047345,
+          0.004874699981883168
+        ],
+        "mean": 0.007962012496136595,
+        "median": 0.007849200002965517,
+        "maximum": 0.011394500004826114
+      },
+      "instructions_per_sample": 431.76953125,
+      "instructions_per_block_native": 55266.5,
+      "host_ns_per_sample": 61321.875023168104,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0036225999938324094,
+        "seconds_per_update": 7.245199987664819e-06,
+        "updates_per_second": 138022.41507515757
+      }
+    },
+    {
+      "id": 7,
+      "name": "Glacian Clean",
+      "step_mode": false,
+      "instructions": {
+        "init": 3102,
+        "per_block": [
+          59751,
+          59728
+        ],
+        "mean": 59739.5
+      },
+      "wall": {
+        "init_seconds": 0.003022700024303049,
+        "per_block": [
+          0.0062408000230789185,
+          0.004749800020363182,
+          0.004719499993370846,
+          0.004684499988798052,
+          0.004675400006817654,
+          0.0046876999840606,
+          0.0046824000019114465,
+          0.004685599997173995
+        ],
+        "mean": 0.004890712501946837,
+        "median": 0.004686649990617298,
+        "maximum": 0.0062408000230789185
+      },
+      "instructions_per_sample": 466.71484375,
+      "instructions_per_block_native": 59739.5,
+      "host_ns_per_sample": 36614.45305169764,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004421399993589148,
+        "seconds_per_update": 8.842799987178296e-06,
+        "updates_per_second": 113086.35290292212
+      }
+    },
+    {
+      "id": 8,
+      "name": "Tweed Prince",
+      "step_mode": false,
+      "instructions": {
+        "init": 272,
+        "per_block": [
+          54200,
+          53862
+        ],
+        "mean": 54031.0
+      },
+      "wall": {
+        "init_seconds": 0.0009154999861493707,
+        "per_block": [
+          0.007485599984647706,
+          0.006345300003886223,
+          0.005937100009759888,
+          0.006135600007837638,
+          0.006063399981940165,
+          0.005930000013904646,
+          0.0061261999944690615,
+          0.00614569999743253
+        ],
+        "mean": 0.006271112499234732,
+        "median": 0.00613090000115335,
+        "maximum": 0.007485599984647706
+      },
+      "instructions_per_sample": 422.1171875,
+      "instructions_per_block_native": 54031.0,
+      "host_ns_per_sample": 47897.656259010546,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0030451999919023365,
+        "seconds_per_update": 6.090399983804673e-06,
+        "updates_per_second": 164192.82849388488
+      }
+    },
+    {
+      "id": 9,
+      "name": "Black Prince",
+      "step_mode": false,
+      "instructions": {
+        "init": 442,
+        "per_block": [
+          69473,
+          69570
+        ],
+        "mean": 69521.5
+      },
+      "wall": {
+        "init_seconds": 0.002543599985074252,
+        "per_block": [
+          0.017895800003316253,
+          0.01514790000510402,
+          0.014684599998872727,
+          0.012293199979467317,
+          0.012230399996042252,
+          0.01797939999960363,
+          0.010955999983707443,
+          0.01080240000737831
+        ],
+        "mean": 0.013998712496686494,
+        "median": 0.013488899989170022,
+        "maximum": 0.01797939999960363
+      },
+      "instructions_per_sample": 543.13671875,
+      "instructions_per_block_native": 69521.5,
+      "host_ns_per_sample": 105382.0311653908,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0031572000007145107,
+        "seconds_per_update": 6.314400001429022e-06,
+        "updates_per_second": 158368.17429584576
+      }
+    },
+    {
+      "id": 10,
+      "name": "Baseman Bright",
+      "step_mode": true,
+      "instructions": {
+        "init": 3093,
+        "per_block": [
+          51180,
+          51227
+        ],
+        "mean": 51203.5
+      },
+      "wall": {
+        "init_seconds": 0.05798369998228736,
+        "per_block": [
+          0.2762728999950923,
+          0.1950420000066515,
+          0.2585994999972172,
+          0.2595782999997027,
+          0.2295082999917213,
+          0.20575699998880737,
+          0.20040220001828857,
+          0.19863040000200272
+        ],
+        "mean": 0.22797382499993546,
+        "median": 0.21763264999026433,
+        "maximum": 0.2762728999950923
+      },
+      "instructions_per_sample": 400.02734375,
+      "instructions_per_block_native": 51203.5,
+      "host_ns_per_sample": 1700255.07804894,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034100000048056245,
+        "seconds_per_update": 6.820000009611249e-06,
+        "updates_per_second": 146627.56577576627
+      }
+    },
+    {
+      "id": 11,
+      "name": "Voxy 30HW TB",
+      "step_mode": false,
+      "instructions": {
+        "init": 3499,
+        "per_block": [
+          61710,
+          61772
+        ],
+        "mean": 61741.0
+      },
+      "wall": {
+        "init_seconds": 0.00370850000763312,
+        "per_block": [
+          0.009582099999533966,
+          0.007285900006536394,
+          0.00785560000804253,
+          0.00759029999608174,
+          0.009920000011334196,
+          0.008988299989141524,
+          0.008603399997809902,
+          0.00812060001771897
+        ],
+        "mean": 0.008493275003274903,
+        "median": 0.008362000007764436,
+        "maximum": 0.009920000011334196
+      },
+      "instructions_per_sample": 482.3515625,
+      "instructions_per_block_native": 61741.0,
+      "host_ns_per_sample": 65328.12506065966,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003438599989749491,
+        "seconds_per_update": 6.877199979498982e-06,
+        "updates_per_second": 145408.0153232438
+      }
+    },
+    {
+      "id": 12,
+      "name": "Emperor Drive",
+      "step_mode": false,
+      "instructions": {
+        "init": 292,
+        "per_block": [
+          38796,
+          38796
+        ],
+        "mean": 38796.0
+      },
+      "wall": {
+        "init_seconds": 0.0009640000062063336,
+        "per_block": [
+          0.006204800010891631,
+          0.004350500006694347,
+          0.004067100002430379,
+          0.004052700009196997,
+          0.004189599974779412,
+          0.004196599998977035,
+          0.004066299996338785,
+          0.004065799992531538
+        ],
+        "mean": 0.0043991749989800155,
+        "median": 0.004128349988604896,
+        "maximum": 0.006204800010891631
+      },
+      "instructions_per_sample": 303.09375,
+      "instructions_per_block_native": 38796.0,
+      "host_ns_per_sample": 32252.73428597575,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003482500003883615,
+        "seconds_per_update": 6.9650000077672305e-06,
+        "updates_per_second": 143575.0177867652
+      }
+    },
+    {
+      "id": 13,
+      "name": "Superstar Drive",
+      "step_mode": false,
+      "instructions": {
+        "init": 2651,
+        "per_block": [
+          52334,
+          52279
+        ],
+        "mean": 52306.5
+      },
+      "wall": {
+        "init_seconds": 0.0023218999849632382,
+        "per_block": [
+          0.006018399988533929,
+          0.006162700010463595,
+          0.004907399998046458,
+          0.0049223999958485365,
+          0.004469100007554516,
+          0.004441700002644211,
+          0.004447599989362061,
+          0.004487300000619143
+        ],
+        "mean": 0.004982074999134056,
+        "median": 0.0046973499993328005,
+        "maximum": 0.006162700010463595
+      },
+      "instructions_per_sample": 408.64453125,
+      "instructions_per_block_native": 52306.5,
+      "host_ns_per_sample": 36698.046869787504,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003433099976973608,
+        "seconds_per_update": 6.866199953947216e-06,
+        "updates_per_second": 145640.96686772478
+      }
+    },
+    {
+      "id": 14,
+      "name": "Marshell 45",
+      "step_mode": false,
+      "instructions": {
+        "init": 926,
+        "per_block": [
+          93531,
+          93641
+        ],
+        "mean": 93586.0
+      },
+      "wall": {
+        "init_seconds": 0.0020782999927178025,
+        "per_block": [
+          0.012094800011254847,
+          0.013435800006845966,
+          0.009766000002855435,
+          0.010281399998348206,
+          0.01574970001820475,
+          0.014193000009981915,
+          0.010426599998027086,
+          0.01067210000474006
+        ],
+        "mean": 0.012077425006282283,
+        "median": 0.011383450007997453,
+        "maximum": 0.01574970001820475
+      },
+      "instructions_per_sample": 731.140625,
+      "instructions_per_block_native": 93586.0,
+      "host_ns_per_sample": 88933.2031874801,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003524600004311651,
+        "seconds_per_update": 7.049200008623302e-06,
+        "updates_per_second": 141860.06905417604
+      }
+    },
+    {
+      "id": 15,
+      "name": "Marshell 45+",
+      "step_mode": false,
+      "instructions": {
+        "init": 854,
+        "per_block": [
+          96044,
+          96152
+        ],
+        "mean": 96098.0
+      },
+      "wall": {
+        "init_seconds": 0.003983500006143004,
+        "per_block": [
+          0.01542490001884289,
+          0.008540500013623387,
+          0.009159800014458597,
+          0.009509800001978874,
+          0.008825199998682365,
+          0.008844299998600036,
+          0.00874440002371557,
+          0.00858580000931397
+        ],
+        "mean": 0.009704337509901961,
+        "median": 0.0088347499986412,
+        "maximum": 0.01542490001884289
+      },
+      "instructions_per_sample": 750.765625,
+      "instructions_per_block_native": 96098.0,
+      "host_ns_per_sample": 69021.48436438438,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0035456999903544784,
+        "seconds_per_update": 7.091399980708956e-06,
+        "updates_per_second": 141015.8787715181
+      }
+    },
+    {
+      "id": 16,
+      "name": "Marshell 45 Jump",
+      "step_mode": false,
+      "instructions": {
+        "init": 1024,
+        "per_block": [
+          98529,
+          98582
+        ],
+        "mean": 98555.5
+      },
+      "wall": {
+        "init_seconds": 0.003651600010925904,
+        "per_block": [
+          0.01441609999164939,
+          0.016016800014767796,
+          0.011998200003290549,
+          0.01345300002139993,
+          0.01083650000509806,
+          0.009566600027028471,
+          0.016009100014343858,
+          0.01569450000533834
+        ],
+        "mean": 0.01349885001036455,
+        "median": 0.01393455000652466,
+        "maximum": 0.016016800014767796
+      },
+      "instructions_per_sample": 769.96484375,
+      "instructions_per_block_native": 98555.5,
+      "host_ns_per_sample": 108863.6719259739,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034459999878890812,
+        "seconds_per_update": 6.891999975778162e-06,
+        "updates_per_second": 145095.76371365148
+      }
+    },
+    {
+      "id": 17,
+      "name": "Marshell 50",
+      "step_mode": false,
+      "instructions": {
+        "init": 945,
+        "per_block": [
+          95391,
+          95458
+        ],
+        "mean": 95424.5
+      },
+      "wall": {
+        "init_seconds": 0.0021072999807074666,
+        "per_block": [
+          0.01169879999361001,
+          0.007586899999296293,
+          0.0076704000239260495,
+          0.007506599999032915,
+          0.00885270000435412,
+          0.012141399987740442,
+          0.010096299985889345,
+          0.009076100017409772
+        ],
+        "mean": 0.009328650001407368,
+        "median": 0.008964400010881945,
+        "maximum": 0.012141399987740442
+      },
+      "instructions_per_sample": 745.50390625,
+      "instructions_per_block_native": 95424.5,
+      "host_ns_per_sample": 70034.3750850152,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.006126699998276308,
+        "seconds_per_update": 1.2253399996552617e-05,
+        "updates_per_second": 81610.00214482029
+      }
+    },
+    {
+      "id": 18,
+      "name": "Marshell 50+",
+      "step_mode": false,
+      "instructions": {
+        "init": 841,
+        "per_block": [
+          98093,
+          98038
+        ],
+        "mean": 98065.5
+      },
+      "wall": {
+        "init_seconds": 0.0020423999812919647,
+        "per_block": [
+          0.00980390000040643,
+          0.00796670001000166,
+          0.007825700013199821,
+          0.007945099991047755,
+          0.008126800006721169,
+          0.008215599984396249,
+          0.007827599998563528,
+          0.007938900002045557
+        ],
+        "mean": 0.008206287500797771,
+        "median": 0.007955900000524707,
+        "maximum": 0.00980390000040643
+      },
+      "instructions_per_sample": 766.13671875,
+      "instructions_per_block_native": 98065.5,
+      "host_ns_per_sample": 62155.468754099275,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003389700024854392,
+        "seconds_per_update": 6.779400049708784e-06,
+        "updates_per_second": 147505.6778870803
+      }
+    },
+    {
+      "id": 19,
+      "name": "Marshell 50 Jump",
+      "step_mode": false,
+      "instructions": {
+        "init": 1051,
+        "per_block": [
+          106210,
+          106051
+        ],
+        "mean": 106130.5
+      },
+      "wall": {
+        "init_seconds": 0.00437520002014935,
+        "per_block": [
+          0.020374500018078834,
+          0.013782499998342246,
+          0.014603699994040653,
+          0.013332000002264977,
+          0.014271299995016307,
+          0.013486799987731501,
+          0.01269140001386404,
+          0.012028700002701953
+        ],
+        "mean": 0.014321362501505064,
+        "median": 0.013634649993036874,
+        "maximum": 0.020374500018078834
+      },
+      "instructions_per_sample": 829.14453125,
+      "instructions_per_block_native": 106130.5,
+      "host_ns_per_sample": 106520.70307060058,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003531099995598197,
+        "seconds_per_update": 7.062199991196394e-06,
+        "updates_per_second": 141598.93535252206
+      }
+    },
+    {
+      "id": 20,
+      "name": "Hot Kitty Drive",
+      "step_mode": false,
+      "instructions": {
+        "init": 606,
+        "per_block": [
+          55608,
+          55608
+        ],
+        "mean": 55608.0
+      },
+      "wall": {
+        "init_seconds": 0.003973899991251528,
+        "per_block": [
+          0.01509749999968335,
+          0.013675599999260157,
+          0.008410600014030933,
+          0.010349999996833503,
+          0.010165899991989136,
+          0.015099599986569956,
+          0.0089919000165537,
+          0.01094010000815615
+        ],
+        "mean": 0.01159140000163461,
+        "median": 0.010645050002494827,
+        "maximum": 0.015099599986569956
+      },
+      "instructions_per_sample": 434.4375,
+      "instructions_per_block_native": 55608.0,
+      "host_ns_per_sample": 83164.45314449084,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0035173000069335103,
+        "seconds_per_update": 7.034600013867021e-06,
+        "updates_per_second": 142154.49322331627
+      }
+    },
+    {
+      "id": 21,
+      "name": "Messe IIC+ 1",
+      "step_mode": false,
+      "instructions": {
+        "init": 1090,
+        "per_block": [
+          53681,
+          53431
+        ],
+        "mean": 53556.0
+      },
+      "wall": {
+        "init_seconds": 0.0025132000155281276,
+        "per_block": [
+          0.00898460001917556,
+          0.011313900002278388,
+          0.009181800007354468,
+          0.0062516000180039555,
+          0.006967799999983981,
+          0.006651200004853308,
+          0.0062833999982103705,
+          0.006303600006503984
+        ],
+        "mean": 0.007742237507045502,
+        "median": 0.006809500002418645,
+        "maximum": 0.011313900002278388
+      },
+      "instructions_per_sample": 418.40625,
+      "instructions_per_block_native": 53556.0,
+      "host_ns_per_sample": 53199.21876889566,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0035044999967794865,
+        "seconds_per_update": 7.008999993558973e-06,
+        "updates_per_second": 142673.70536723715
+      }
+    },
+    {
+      "id": 22,
+      "name": "Messe IIC+ 2",
+      "step_mode": false,
+      "instructions": {
+        "init": 1090,
+        "per_block": [
+          51982,
+          51746
+        ],
+        "mean": 51864.0
+      },
+      "wall": {
+        "init_seconds": 0.0023726999934297055,
+        "per_block": [
+          0.007577899988973513,
+          0.005760200001532212,
+          0.006016999977873638,
+          0.005659099988406524,
+          0.005556400021305308,
+          0.007301200006622821,
+          0.005594799993559718,
+          0.00569230000837706
+        ],
+        "mean": 0.006144862498331349,
+        "median": 0.005726250004954636,
+        "maximum": 0.007577899988973513
+      },
+      "instructions_per_sample": 405.1875,
+      "instructions_per_block_native": 51864.0,
+      "host_ns_per_sample": 44736.328163708095,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003398599976208061,
+        "seconds_per_update": 6.797199952416122e-06,
+        "updates_per_second": 147119.40313666093
+      }
+    },
+    {
+      "id": 23,
+      "name": "Messe IIC+ 3",
+      "step_mode": false,
+      "instructions": {
+        "init": 1090,
+        "per_block": [
+          54262,
+          54262
+        ],
+        "mean": 54262.0
+      },
+      "wall": {
+        "init_seconds": 0.002353199990466237,
+        "per_block": [
+          0.00694580000708811,
+          0.005402999988291413,
+          0.005437999992864206,
+          0.005426599993370473,
+          0.005407399992691353,
+          0.005430799996247515,
+          0.0054281000047922134,
+          0.005468399991514161
+        ],
+        "mean": 0.005618512495857431,
+        "median": 0.005429450000519864,
+        "maximum": 0.00694580000708811
+      },
+      "instructions_per_sample": 423.921875,
+      "instructions_per_block_native": 54262.0,
+      "host_ns_per_sample": 42417.57812906144,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.005052499996963888,
+        "seconds_per_update": 1.0104999993927777e-05,
+        "updates_per_second": 98960.91049984292
+      }
+    },
+    {
+      "id": 24,
+      "name": "Soloist 100 Crunch",
+      "step_mode": true,
+      "instructions": {
+        "init": 1046,
+        "per_block": [
+          44906,
+          44662
+        ],
+        "mean": 44784.0
+      },
+      "wall": {
+        "init_seconds": 0.1505328999774065,
+        "per_block": [
+          0.20459839998511598,
+          0.1657818999956362,
+          0.1654796999937389,
+          0.1568050000059884,
+          0.16342219998477958,
+          0.17359880000003614,
+          0.15244549998897128,
+          0.15568979998352006
+        ],
+        "mean": 0.16722766249222332,
+        "median": 0.16445094998925924,
+        "maximum": 0.20459839998511598
+      },
+      "instructions_per_sample": 349.875,
+      "instructions_per_block_native": 44784.0,
+      "host_ns_per_sample": 1284773.0467910878,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003423399990424514,
+        "seconds_per_update": 6.8467999808490275e-06,
+        "updates_per_second": 146053.6313017861
+      }
+    },
+    {
+      "id": 25,
+      "name": "Marshell 800",
+      "step_mode": false,
+      "instructions": {
+        "init": 823,
+        "per_block": [
+          45735,
+          45518
+        ],
+        "mean": 45626.5
+      },
+      "wall": {
+        "init_seconds": 0.002618900005472824,
+        "per_block": [
+          0.004515799984801561,
+          0.003356300003360957,
+          0.0034016999998129904,
+          0.0033423999848309904,
+          0.0033441999985370785,
+          0.0033475999953225255,
+          0.003346100013004616,
+          0.0033266999816987664
+        ],
+        "mean": 0.0034975999951711856,
+        "median": 0.0033468500041635707,
+        "maximum": 0.004515799984801561
+      },
+      "instructions_per_sample": 356.45703125,
+      "instructions_per_block_native": 45626.5,
+      "host_ns_per_sample": 26147.265657527896,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.006139100005384535,
+        "seconds_per_update": 1.2278200010769069e-05,
+        "updates_per_second": 81445.16290033648
+      }
+    },
+    {
+      "id": 26,
+      "name": "Fryman B1",
+      "step_mode": false,
+      "instructions": {
+        "init": 1013,
+        "per_block": [
+          56698,
+          57354
+        ],
+        "mean": 57026.0
+      },
+      "wall": {
+        "init_seconds": 0.004684199986513704,
+        "per_block": [
+          0.011800200009020045,
+          0.006461400014813989,
+          0.006568099983269349,
+          0.006463300000177696,
+          0.006995599978836253,
+          0.006675300013739616,
+          0.008511700027156621,
+          0.006935599987627938
+        ],
+        "mean": 0.0075514000018301886,
+        "median": 0.006805450000683777,
+        "maximum": 0.011800200009020045
+      },
+      "instructions_per_sample": 445.515625,
+      "instructions_per_block_native": 57026.0,
+      "host_ns_per_sample": 53167.57813034201,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004029400006402284,
+        "seconds_per_update": 8.058800012804568e-06,
+        "updates_per_second": 124087.95334430777
+      }
+    },
+    {
+      "id": 27,
+      "name": "Fryman B2",
+      "step_mode": false,
+      "instructions": {
+        "init": 1014,
+        "per_block": [
+          58191,
+          57543
+        ],
+        "mean": 57867.0
+      },
+      "wall": {
+        "init_seconds": 0.002732199995080009,
+        "per_block": [
+          0.008792199980234727,
+          0.007057400012854487,
+          0.012078500003553927,
+          0.008145600004354492,
+          0.006810799997765571,
+          0.013438399997539818,
+          0.013756000000284985,
+          0.013914099981775507
+        ],
+        "mean": 0.01049912499729544,
+        "median": 0.010435349991894327,
+        "maximum": 0.013914099981775507
+      },
+      "instructions_per_sample": 452.0859375,
+      "instructions_per_block_native": 57867.0,
+      "host_ns_per_sample": 81526.17181167443,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.006744200014509261,
+        "seconds_per_update": 1.3488400029018522e-05,
+        "updates_per_second": 74137.7774864796
+      }
+    },
+    {
+      "id": 28,
+      "name": "Glacian Drive",
+      "step_mode": false,
+      "instructions": {
+        "init": 3361,
+        "per_block": [
+          60132,
+          60083
+        ],
+        "mean": 60107.5
+      },
+      "wall": {
+        "init_seconds": 0.0037106999952811748,
+        "per_block": [
+          0.007846900000004098,
+          0.00602409997372888,
+          0.006047300004865974,
+          0.006197699985932559,
+          0.005992699996568263,
+          0.0059748000057879835,
+          0.006140799989225343,
+          0.0068276999809313565
+        ],
+        "mean": 0.006381499992130557,
+        "median": 0.0060940499970456585,
+        "maximum": 0.007846900000004098
+      },
+      "instructions_per_sample": 469.58984375,
+      "instructions_per_block_native": 60107.5,
+      "host_ns_per_sample": 47609.76560191921,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0035761999897658825,
+        "seconds_per_update": 7.152399979531765e-06,
+        "updates_per_second": 139813.20995214608
+      }
+    },
+    {
+      "id": 29,
+      "name": "Marshell 900",
+      "step_mode": false,
+      "instructions": {
+        "init": 365,
+        "per_block": [
+          38275,
+          38275
+        ],
+        "mean": 38275.0
+      },
+      "wall": {
+        "init_seconds": 0.0016207000007852912,
+        "per_block": [
+          0.005047899991041049,
+          0.003225299995392561,
+          0.0034244999988004565,
+          0.0034194000181742013,
+          0.0036530999932438135,
+          0.0032829000265337527,
+          0.003324300021631643,
+          0.0033391000179108232
+        ],
+        "mean": 0.0035895625078410376,
+        "median": 0.0033792500180425122,
+        "maximum": 0.005047899991041049
+      },
+      "instructions_per_sample": 299.0234375,
+      "instructions_per_block_native": 38275.0,
+      "host_ns_per_sample": 26400.390765957127,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004550300014670938,
+        "seconds_per_update": 9.100600029341876e-06,
+        "updates_per_second": 109882.86451177181
+      }
+    },
+    {
+      "id": 30,
+      "name": "Dizzle VH B",
+      "step_mode": false,
+      "instructions": {
+        "init": 1190,
+        "per_block": [
+          78104,
+          78698
+        ],
+        "mean": 78401.0
+      },
+      "wall": {
+        "init_seconds": 0.0043784000154118985,
+        "per_block": [
+          0.009313899994594976,
+          0.006368899979861453,
+          0.006447399995522574,
+          0.006334899982903153,
+          0.006496500020148233,
+          0.006534300016937777,
+          0.008588400000007823,
+          0.006417700002202764
+        ],
+        "mean": 0.007062749999022344,
+        "median": 0.006471950007835403,
+        "maximum": 0.009313899994594976
+      },
+      "instructions_per_sample": 612.5078125,
+      "instructions_per_block_native": 78401.0,
+      "host_ns_per_sample": 50562.10943621409,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003475300007266924,
+        "seconds_per_update": 6.950600014533848e-06,
+        "updates_per_second": 143872.4711404741
+      }
+    },
+    {
+      "id": 31,
+      "name": "Dizzle VH S",
+      "step_mode": false,
+      "instructions": {
+        "init": 1158,
+        "per_block": [
+          50360,
+          50411
+        ],
+        "mean": 50385.5
+      },
+      "wall": {
+        "init_seconds": 0.004698500008089468,
+        "per_block": [
+          0.010901800007559359,
+          0.007967699988512322,
+          0.014106699993135408,
+          0.013939199998276308,
+          0.008114900003420189,
+          0.007330699998419732,
+          0.007359599985647947,
+          0.007386199984466657
+        ],
+        "mean": 0.00963834999492974,
+        "median": 0.008041299995966256,
+        "maximum": 0.014106699993135408
+      },
+      "instructions_per_sample": 393.63671875,
+      "instructions_per_block_native": 50385.5,
+      "host_ns_per_sample": 62822.65621848637,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.00354550001793541,
+        "seconds_per_update": 7.09100003587082e-06,
+        "updates_per_second": 141023.8323143928
+      }
+    },
+    {
+      "id": 32,
+      "name": "Engle Saga 1",
+      "step_mode": false,
+      "instructions": {
+        "init": 1012,
+        "per_block": [
+          46120,
+          46364
+        ],
+        "mean": 46242.0
+      },
+      "wall": {
+        "init_seconds": 0.002707200008444488,
+        "per_block": [
+          0.0069595999957527965,
+          0.00550420000217855,
+          0.00545669998973608,
+          0.005429700016975403,
+          0.005471099982969463,
+          0.006560999987414107,
+          0.005438199994387105,
+          0.008135100011713803
+        ],
+        "mean": 0.006119449997640913,
+        "median": 0.005487649992574006,
+        "maximum": 0.008135100011713803
+      },
+      "instructions_per_sample": 361.265625,
+      "instructions_per_block_native": 46242.0,
+      "host_ns_per_sample": 42872.265566984424,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003404200018849224,
+        "seconds_per_update": 6.808400037698448e-06,
+        "updates_per_second": 146877.38594426744
+      }
+    },
+    {
+      "id": 33,
+      "name": "Engle Saga 2",
+      "step_mode": false,
+      "instructions": {
+        "init": 1012,
+        "per_block": [
+          46376,
+          46620
+        ],
+        "mean": 46498.0
+      },
+      "wall": {
+        "init_seconds": 0.0027977999998256564,
+        "per_block": [
+          0.007135699997888878,
+          0.006096199998864904,
+          0.005736199993407354,
+          0.005709199991542846,
+          0.005519900005310774,
+          0.007418499997584149,
+          0.01036089999251999,
+          0.010538799979258329
+        ],
+        "mean": 0.007314424994547153,
+        "median": 0.006615949998376891,
+        "maximum": 0.010538799979258329
+      },
+      "instructions_per_sample": 363.265625,
+      "instructions_per_block_native": 46498.0,
+      "host_ns_per_sample": 51687.10936231946,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034666999999899417,
+        "seconds_per_update": 6.933399999979883e-06,
+        "updates_per_second": 144229.382410203
+      }
+    },
+    {
+      "id": 34,
+      "name": "Fryman HB",
+      "step_mode": false,
+      "instructions": {
+        "init": 1013,
+        "per_block": [
+          54281,
+          55132
+        ],
+        "mean": 54706.5
+      },
+      "wall": {
+        "init_seconds": 0.0025545999815221876,
+        "per_block": [
+          0.008093200012808666,
+          0.006122400023741648,
+          0.006010700017213821,
+          0.006086599983973429,
+          0.00601090001873672,
+          0.006172100023832172,
+          0.006067999987863004,
+          0.00599760000477545
+        ],
+        "mean": 0.006320187509118114,
+        "median": 0.006077299985918216,
+        "maximum": 0.008093200012808666
+      },
+      "instructions_per_sample": 427.39453125,
+      "instructions_per_block_native": 54706.5,
+      "host_ns_per_sample": 47478.906139986066,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0033912000071723014,
+        "seconds_per_update": 6.7824000143446026e-06,
+        "updates_per_second": 147440.43375280514
+      }
+    },
+    {
+      "id": 35,
+      "name": "Fryman HB+",
+      "step_mode": false,
+      "instructions": {
+        "init": 1014,
+        "per_block": [
+          54186,
+          56792
+        ],
+        "mean": 55489.0
+      },
+      "wall": {
+        "init_seconds": 0.00444630000856705,
+        "per_block": [
+          0.01212090000626631,
+          0.006704600004013628,
+          0.006343799992464483,
+          0.006630699994275346,
+          0.006488499988336116,
+          0.006378999998560175,
+          0.006691199989290908,
+          0.0063387000118382275
+        ],
+        "mean": 0.007212174998130649,
+        "median": 0.006559599991305731,
+        "maximum": 0.01212090000626631
+      },
+      "instructions_per_sample": 433.5078125,
+      "instructions_per_block_native": 55489.0,
+      "host_ns_per_sample": 51246.874932076025,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.00376920000417158,
+        "seconds_per_update": 7.53840000834316e-06,
+        "updates_per_second": 132654.14396864656
+      }
+    },
+    {
+      "id": 36,
+      "name": "Eddie 51",
+      "step_mode": false,
+      "instructions": {
+        "init": 1219,
+        "per_block": [
+          47208,
+          48198
+        ],
+        "mean": 47703.0
+      },
+      "wall": {
+        "init_seconds": 0.006285300012677908,
+        "per_block": [
+          0.008749500004341826,
+          0.007462899986421689,
+          0.005938899994362146,
+          0.0063421000086236745,
+          0.005756900005508214,
+          0.0049952999979723245,
+          0.0051330999995116144,
+          0.005065000004833564
+        ],
+        "mean": 0.006180462500196882,
+        "median": 0.00584789999993518,
+        "maximum": 0.008749500004341826
+      },
+      "instructions_per_sample": 372.6796875,
+      "instructions_per_block_native": 47703.0,
+      "host_ns_per_sample": 45686.71874949359,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.005303799989633262,
+        "seconds_per_update": 1.0607599979266524e-05,
+        "updates_per_second": 94272.03155799491
+      }
+    },
+    {
+      "id": 37,
+      "name": "Soloist 100 Lead",
+      "step_mode": false,
+      "instructions": {
+        "init": 1058,
+        "per_block": [
+          50292,
+          51155
+        ],
+        "mean": 50723.5
+      },
+      "wall": {
+        "init_seconds": 0.002064500004053116,
+        "per_block": [
+          0.007051900000078604,
+          0.005331599997589365,
+          0.0053010999981779605,
+          0.005319599993526936,
+          0.005276699987007305,
+          0.005352900014258921,
+          0.00864659997751005,
+          0.005236500001046807
+        ],
+        "mean": 0.005939612496149493,
+        "median": 0.00532559999555815,
+        "maximum": 0.00864659997751005
+      },
+      "instructions_per_sample": 396.27734375,
+      "instructions_per_block_native": 50723.5,
+      "host_ns_per_sample": 41606.24996529805,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003364300006069243,
+        "seconds_per_update": 6.7286000121384855e-06,
+        "updates_per_second": 148619.3261891012
+      }
+    },
+    {
+      "id": 38,
+      "name": "Messe IV Lead 1",
+      "step_mode": false,
+      "instructions": {
+        "init": 964,
+        "per_block": [
+          58059,
+          57651
+        ],
+        "mean": 57855.0
+      },
+      "wall": {
+        "init_seconds": 0.0024802999978419393,
+        "per_block": [
+          0.009440099995117635,
+          0.007569900015369058,
+          0.007593899994390085,
+          0.009364699973957613,
+          0.008105999993858859,
+          0.012336599989794195,
+          0.012296000000787899,
+          0.009423699986655265
+        ],
+        "mean": 0.009516362493741326,
+        "median": 0.009394199980306439,
+        "maximum": 0.012336599989794195
+      },
+      "instructions_per_sample": 451.9921875,
+      "instructions_per_block_native": 57855.0,
+      "host_ns_per_sample": 73392.18734614406,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0036145999911241233,
+        "seconds_per_update": 7.229199982248247e-06,
+        "updates_per_second": 138327.89277590366
+      }
+    },
+    {
+      "id": 39,
+      "name": "Messe IV Lead 2",
+      "step_mode": false,
+      "instructions": {
+        "init": 970,
+        "per_block": [
+          57225,
+          56759
+        ],
+        "mean": 56992.0
+      },
+      "wall": {
+        "init_seconds": 0.0024921000003814697,
+        "per_block": [
+          0.009840299986535683,
+          0.01068669999949634,
+          0.008024799986742437,
+          0.014653899997938424,
+          0.015082099998835474,
+          0.008855699998093769,
+          0.014582100004190579,
+          0.00828810001257807
+        ],
+        "mean": 0.011251712498051347,
+        "median": 0.010263499993016012,
+        "maximum": 0.015082099998835474
+      },
+      "instructions_per_sample": 445.25,
+      "instructions_per_block_native": 56992.0,
+      "host_ns_per_sample": 80183.5936954376,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.00354099998367019,
+        "seconds_per_update": 7.08199996734038e-06,
+        "updates_per_second": 141203.05063705705
+      }
+    },
+    {
+      "id": 40,
+      "name": "Messe IV Lead 3",
+      "step_mode": false,
+      "instructions": {
+        "init": 976,
+        "per_block": [
+          57211,
+          56759
+        ],
+        "mean": 56985.0
+      },
+      "wall": {
+        "init_seconds": 0.0048553999804425985,
+        "per_block": [
+          0.012158600002294406,
+          0.009507799986749887,
+          0.013745300006121397,
+          0.012898200016934425,
+          0.010411499999463558,
+          0.00833539999439381,
+          0.007742099987808615,
+          0.009167699987301603
+        ],
+        "mean": 0.010495824997633463,
+        "median": 0.009959649993106723,
+        "maximum": 0.013745300006121397
+      },
+      "instructions_per_sample": 445.1953125,
+      "instructions_per_block_native": 56985.0,
+      "host_ns_per_sample": 77809.76557114627,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.005747999995946884,
+        "seconds_per_update": 1.1495999991893769e-05,
+        "updates_per_second": 86986.77807107994
+      }
+    },
+    {
+      "id": 41,
+      "name": "Tangerine R100",
+      "step_mode": false,
+      "instructions": {
+        "init": 249,
+        "per_block": [
+          38766,
+          38766
+        ],
+        "mean": 38766.0
+      },
+      "wall": {
+        "init_seconds": 0.0008110999769996852,
+        "per_block": [
+          0.005760400003055111,
+          0.004194699984509498,
+          0.0041856000025291,
+          0.004202900017844513,
+          0.006408300017938018,
+          0.006513199972687289,
+          0.006725500017637387,
+          0.005466299975523725
+        ],
+        "mean": 0.00543211249896558,
+        "median": 0.005613349989289418,
+        "maximum": 0.006725500017637387
+      },
+      "instructions_per_sample": 302.859375,
+      "instructions_per_block_native": 38766.0,
+      "host_ns_per_sample": 43854.29679132358,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034297999809496105,
+        "seconds_per_update": 6.859599961899221e-06,
+        "updates_per_second": 145781.09591730908
+      }
+    },
+    {
+      "id": 42,
+      "name": "Rector Dual V",
+      "step_mode": false,
+      "instructions": {
+        "init": 1095,
+        "per_block": [
+          82266,
+          81847
+        ],
+        "mean": 82056.5
+      },
+      "wall": {
+        "init_seconds": 0.0020534999785013497,
+        "per_block": [
+          0.0080391000083182,
+          0.00787030000356026,
+          0.008927799994125962,
+          0.006392199982656166,
+          0.006290999997872859,
+          0.006373199983499944,
+          0.006294599996181205,
+          0.006266300013521686
+        ],
+        "mean": 0.007056812497467035,
+        "median": 0.006382699983078055,
+        "maximum": 0.008927799994125962
+      },
+      "instructions_per_sample": 641.06640625,
+      "instructions_per_block_native": 82056.5,
+      "host_ns_per_sample": 49864.843617797305,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0033928999910131097,
+        "seconds_per_update": 6.7857999820262195e-06,
+        "updates_per_second": 147366.5599706349
+      }
+    },
+    {
+      "id": 43,
+      "name": "Rector Dual M",
+      "step_mode": false,
+      "instructions": {
+        "init": 1093,
+        "per_block": [
+          81995,
+          81783
+        ],
+        "mean": 81889.0
+      },
+      "wall": {
+        "init_seconds": 0.0023535999935120344,
+        "per_block": [
+          0.008271400001831353,
+          0.008358799997949973,
+          0.008537299989257008,
+          0.009849899972323328,
+          0.009309899993240833,
+          0.007795699988491833,
+          0.006966599990846589,
+          0.006159799988381565
+        ],
+        "mean": 0.00815617499029031,
+        "median": 0.008315099999890663,
+        "maximum": 0.009849899972323328
+      },
+      "instructions_per_sample": 639.7578125,
+      "instructions_per_block_native": 81889.0,
+      "host_ns_per_sample": 64961.7187491458,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003367799974512309,
+        "seconds_per_update": 6.735599949024617e-06,
+        "updates_per_second": 148464.8743345884
+      }
+    },
+    {
+      "id": 44,
+      "name": "Dizzle VH+ B",
+      "step_mode": false,
+      "instructions": {
+        "init": 1190,
+        "per_block": [
+          78410,
+          78008
+        ],
+        "mean": 78209.0
+      },
+      "wall": {
+        "init_seconds": 0.002548199990997091,
+        "per_block": [
+          0.008213099994463846,
+          0.006608299998333678,
+          0.006361699983244762,
+          0.006349900009809062,
+          0.006314999976893887,
+          0.006343799992464483,
+          0.006450999993830919,
+          0.006353900011163205
+        ],
+        "mean": 0.00662458749502548,
+        "median": 0.006357799997203983,
+        "maximum": 0.008213099994463846
+      },
+      "instructions_per_sample": 611.0078125,
+      "instructions_per_block_native": 78209.0,
+      "host_ns_per_sample": 49670.31247815612,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0034690999891608953,
+        "seconds_per_update": 6.938199978321791e-06,
+        "updates_per_second": 144129.60178785157
+      }
+    },
+    {
+      "id": 45,
+      "name": "Dizzle VH+ S",
+      "step_mode": false,
+      "instructions": {
+        "init": 1158,
+        "per_block": [
+          50472,
+          50592
+        ],
+        "mean": 50532.0
+      },
+      "wall": {
+        "init_seconds": 0.0026091000181622803,
+        "per_block": [
+          0.008867699973052368,
+          0.00715459999628365,
+          0.007266200002050027,
+          0.007497999991755933,
+          0.007417899993015453,
+          0.007482399989385158,
+          0.007413599989376962,
+          0.007372299995040521
+        ],
+        "mean": 0.007559087491245009,
+        "median": 0.007415749991196208,
+        "maximum": 0.008867699973052368
+      },
+      "instructions_per_sample": 394.78125,
+      "instructions_per_block_native": 50532.0,
+      "host_ns_per_sample": 57935.54680622037,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003433999983826652,
+        "seconds_per_update": 6.867999967653304e-06,
+        "updates_per_second": 145602.7962594306
+      }
+    },
+    {
+      "id": 46,
+      "name": "Boger XT Red M",
+      "step_mode": false,
+      "instructions": {
+        "init": 1166,
+        "per_block": [
+          59175,
+          60606
+        ],
+        "mean": 59890.5
+      },
+      "wall": {
+        "init_seconds": 0.0025184999976772815,
+        "per_block": [
+          0.008975400007329881,
+          0.007075700006680563,
+          0.006966799992369488,
+          0.007036900002276525,
+          0.006986399996094406,
+          0.007047399994917214,
+          0.00697390001732856,
+          0.007020399993052706
+        ],
+        "mean": 0.007260362501256168,
+        "median": 0.0070286499976646155,
+        "maximum": 0.008975400007329881
+      },
+      "instructions_per_sample": 467.89453125,
+      "instructions_per_block_native": 59890.5,
+      "host_ns_per_sample": 54911.32810675481,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003392300015548244,
+        "seconds_per_update": 6.784600031096488e-06,
+        "updates_per_second": 147392.62379751305
+      }
+    },
+    {
+      "id": 47,
+      "name": "Alchemy Pre",
+      "step_mode": false,
+      "instructions": {
+        "init": 224,
+        "per_block": [
+          12063,
+          12063
+        ],
+        "mean": 12063.0
+      },
+      "wall": {
+        "init_seconds": 0.0007823000196367502,
+        "per_block": [
+          0.001999300002353266,
+          0.0014121000131126493,
+          0.0013974999892525375,
+          0.0014110000047367066,
+          0.0013990000006742775,
+          0.0013920999772381037,
+          0.0014059000241104513,
+          0.0013956000038888305
+        ],
+        "mean": 0.0014765625019208528,
+        "median": 0.0014024500123923644,
+        "maximum": 0.001999300002353266
+      },
+      "instructions_per_sample": 94.2421875,
+      "instructions_per_block_native": 12063.0,
+      "host_ns_per_sample": 10956.640721815347,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.004076399985933676,
+        "seconds_per_update": 8.152799971867353e-06,
+        "updates_per_second": 122657.2470133786
+      }
+    },
+    {
+      "id": 48,
+      "name": "Ampage Classic",
+      "step_mode": false,
+      "instructions": {
+        "init": 12737,
+        "per_block": [
+          9934,
+          9934
+        ],
+        "mean": 9934.0
+      },
+      "wall": {
+        "init_seconds": 0.003764599998248741,
+        "per_block": [
+          0.0019606999994721264,
+          0.0012027999910060316,
+          0.0012147999950684607,
+          0.0011947999882977456,
+          0.001189300004625693,
+          0.001184399996418506,
+          0.0011879999947268516,
+          0.0011860000086016953
+        ],
+        "mean": 0.0012900999972771388,
+        "median": 0.0011920499964617193,
+        "maximum": 0.0019606999994721264
+      },
+      "instructions_per_sample": 77.609375,
+      "instructions_per_block_native": 9934.0,
+      "host_ns_per_sample": 9312.890597357182,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.00336770000285469,
+        "seconds_per_update": 6.73540000570938e-06,
+        "updates_per_second": 148469.28157976252
+      }
+    },
+    {
+      "id": 49,
+      "name": "Ampage Flip",
+      "step_mode": false,
+      "instructions": {
+        "init": 402,
+        "per_block": [
+          50839,
+          50678
+        ],
+        "mean": 50758.5
+      },
+      "wall": {
+        "init_seconds": 0.0015789000026416034,
+        "per_block": [
+          0.004747800005134195,
+          0.004008399992017075,
+          0.0036533999955281615,
+          0.003643799980636686,
+          0.003626000019721687,
+          0.0036242999776732177,
+          0.003659900015918538,
+          0.0036426000006031245
+        ],
+        "mean": 0.0038257749984040856,
+        "median": 0.003648599988082424,
+        "maximum": 0.004747800005134195
+      },
+      "instructions_per_sample": 396.55078125,
+      "instructions_per_block_native": 50758.5,
+      "host_ns_per_sample": 28504.687406893936,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0030020999838598073,
+        "seconds_per_update": 6.004199967719614e-06,
+        "updates_per_second": 166550.08250496333
+      }
+    },
+    {
+      "id": 50,
+      "name": "Voxy Bass",
+      "step_mode": false,
+      "instructions": {
+        "init": 150,
+        "per_block": [
+          7100,
+          7100
+        ],
+        "mean": 7100.0
+      },
+      "wall": {
+        "init_seconds": 0.0005025999853387475,
+        "per_block": [
+          0.0014239000156521797,
+          0.0009345999860670418,
+          0.0009199999913107604,
+          0.0009195000166073442,
+          0.000915899989195168,
+          0.0009159999899566174,
+          0.0009441000001970679,
+          0.0009332000045105815
+        ],
+        "mean": 0.000988399999187095,
+        "median": 0.0009265999979106709,
+        "maximum": 0.0014239000156521797
+      },
+      "instructions_per_sample": 55.46875,
+      "instructions_per_block_native": 7100.0,
+      "host_ns_per_sample": 7239.062483677117,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003029999992577359,
+        "seconds_per_update": 6.059999985154718e-06,
+        "updates_per_second": 165016.50205440866
+      }
+    },
+    {
+      "id": 51,
+      "name": "Messe Bass 400",
+      "step_mode": false,
+      "instructions": {
+        "init": 341,
+        "per_block": [
+          57384,
+          57474
+        ],
+        "mean": 57429.0
+      },
+      "wall": {
+        "init_seconds": 0.0010062999790534377,
+        "per_block": [
+          0.007619200012413785,
+          0.005987999989883974,
+          0.005998799984809011,
+          0.005899200012208894,
+          0.005837300006533042,
+          0.005999399989377707,
+          0.005838799988850951,
+          0.005841100006364286
+        ],
+        "mean": 0.006127724998805206,
+        "median": 0.005943600001046434,
+        "maximum": 0.007619200012413785
+      },
+      "instructions_per_sample": 448.6640625,
+      "instructions_per_block_native": 57429.0,
+      "host_ns_per_sample": 46434.375008175266,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003300399985164404,
+        "seconds_per_update": 6.600799970328808e-06,
+        "updates_per_second": 151496.78894908045
+      }
+    },
+    {
+      "id": 52,
+      "name": "Acoustic Preamp 1",
+      "step_mode": false,
+      "instructions": {
+        "init": 3318,
+        "per_block": [
+          11763,
+          11763
+        ],
+        "mean": 11763.0
+      },
+      "wall": {
+        "init_seconds": 0.0024067999911494553,
+        "per_block": [
+          0.002435000002151355,
+          0.0017253999831154943,
+          0.001713800011202693,
+          0.0017371999856550246,
+          0.0017131000058725476,
+          0.0017117999959737062,
+          0.0017105999868363142,
+          0.001718100014841184
+        ],
+        "mean": 0.0018081249982060399,
+        "median": 0.0017159500130219385,
+        "maximum": 0.002435000002151355
+      },
+      "instructions_per_sample": 91.8984375,
+      "instructions_per_block_native": 11763.0,
+      "host_ns_per_sample": 13405.859476733895,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.0033528000058140606,
+        "seconds_per_update": 6.7056000116281215e-06,
+        "updates_per_second": 149129.08587835674
+      }
+    },
+    {
+      "id": 53,
+      "name": "Acoustic Preamp 2",
+      "step_mode": false,
+      "instructions": {
+        "init": 3316,
+        "per_block": [
+          11763,
+          11763
+        ],
+        "mean": 11763.0
+      },
+      "wall": {
+        "init_seconds": 0.0023228999925777316,
+        "per_block": [
+          0.0024744999827817082,
+          0.0017457999929320067,
+          0.0017359000048600137,
+          0.0017780000052880496,
+          0.0017651999951340258,
+          0.001734199991915375,
+          0.0017862000095192343,
+          0.0017426999984309077
+        ],
+        "mean": 0.0018453124976076651,
+        "median": 0.0017554999940330163,
+        "maximum": 0.0024744999827817082
+      },
+      "instructions_per_sample": 91.8984375,
+      "instructions_per_block_native": 11763.0,
+      "host_ns_per_sample": 13714.84370338294,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003465400019194931,
+        "seconds_per_update": 6.9308000383898614e-06,
+        "updates_per_second": 144283.4873984211
+      }
+    },
+    {
+      "id": 54,
+      "name": "Match 30 Clean",
+      "step_mode": false,
+      "instructions": {
+        "init": 777,
+        "per_block": [
+          73842,
+          73717
+        ],
+        "mean": 73779.5
+      },
+      "wall": {
+        "init_seconds": 0.002381099999183789,
+        "per_block": [
+          0.013405400008196011,
+          0.011187800002517179,
+          0.011047700012568384,
+          0.011054600006900728,
+          0.010967400012305006,
+          0.010966200003167614,
+          0.011102199991000816,
+          0.011170099984155968
+        ],
+        "mean": 0.011362675002601463,
+        "median": 0.011078399998950772,
+        "maximum": 0.013405400008196011
+      },
+      "instructions_per_sample": 576.40234375,
+      "instructions_per_block_native": 73779.5,
+      "host_ns_per_sample": 86549.9999918029,
+      "update": {
+        "iterations": 500,
+        "total_seconds": 0.003297200019005686,
+        "seconds_per_update": 6.594400038011372e-06,
+        "updates_per_second": 151643.81812383392
+      }
+    }
+  ],
+  "model_switching": {
+    "iterations": 8,
+    "mean_seconds": 0.008215099995140918,
+    "maximum": 0.00985999999102205
+  },
+  "cabinet": {
+    "available": true,
+    "model": "Super Zep 1x6",
+    "blocks": 24,
+    "median_seconds": 4.0049999370239675e-05,
+    "mean_seconds": 5.6437500461470336e-05,
+    "max_seconds": 0.00041420001070946455,
+    "seconds_per_sample": 3.1289062007999746e-07,
+    "backend": "original (corrected host copy)"
+  },
+  "amp_cab": {
+    "available": true,
+    "amp_model": "Tweed Lux",
+    "blocks": 8,
+    "median_seconds": 0.004196950001642108,
+    "max_seconds": 0.005579999997280538,
+    "seconds_per_sample": 3.278867188782897e-05
+  },
+  "summary": {
+    "models": 55,
+    "completed": 55,
+    "step_mode": 3,
+    "max_instructions_per_block": 106130.5,
+    "max_host_ns_per_block": 380375000.0079162
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema": "ampero-m16-continuity-render/1",
+  "physical_execution": false,
+  "input_file": "dsp-lab/build/continuity/input_guitar_gain_sweep.wav",
+  "rows": [
+    {
+      "id": 0,
+      "name": "Tweed Lux",
+      "parameter": "Volume",
+      "values": [
+        33,
+        49,
+        66,
+        83,
+        100,
+        83,
+        66,
+        49,
+        33
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 0.4045116901397705,
+        "rms": 0.11163218737152492,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp0_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 0.5356963872909546,
+        "rms": 0.13004989403743136,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp0_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    },
+    {
+      "id": 2,
+      "name": "Black Twin",
+      "parameter": "Gain",
+      "values": [
+        35,
+        51,
+        67,
+        83,
+        100,
+        83,
+        67,
+        51,
+        35
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 0.34397825598716736,
+        "rms": 0.09107275535909203,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp2_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 0.6562299728393555,
+        "rms": 0.11070771737232572,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp2_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    },
+    {
+      "id": 25,
+      "name": "Marshell 800",
+      "parameter": "Gain",
+      "values": [
+        77,
+        82,
+        88,
+        94,
+        100,
+        94,
+        88,
+        82,
+        77
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 0.2107364684343338,
+        "rms": 0.08611614318404023,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp25_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 0.17950637638568878,
+        "rms": 0.0822188142069747,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp25_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    },
+    {
+      "id": 36,
+      "name": "Eddie 51",
+      "parameter": "Gain",
+      "values": [
+        50,
+        62,
+        75,
+        87,
+        100,
+        87,
+        75,
+        62,
+        50
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 0.14950884878635406,
+        "rms": 0.043540338931093985,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp36_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 0.12816481292247772,
+        "rms": 0.04134514034846474,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp36_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    },
+    {
+      "id": 47,
+      "name": "Alchemy Pre",
+      "parameter": "Volume",
+      "values": [
+        50,
+        62,
+        75,
+        87,
+        100,
+        87,
+        75,
+        62,
+        50
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 1.0770542621612549,
+        "rms": 0.23701618395068974,
+        "clipped": 2,
+        "file": "dsp-lab\\build\\continuity\\amp47_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 1.0770542621612549,
+        "rms": 0.2273261940462277,
+        "clipped": 2,
+        "file": "dsp-lab\\build\\continuity\\amp47_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    },
+    {
+      "id": 52,
+      "name": "Acoustic Preamp 1",
+      "parameter": "Volume",
+      "values": [
+        80,
+        85,
+        90,
+        95,
+        100,
+        95,
+        90,
+        85,
+        80
+      ],
+      "input": {
+        "peak": 0.7711111307144165,
+        "rms": 0.17766788421514243,
+        "clipped": 0
+      },
+      "live": {
+        "peak": 0.5055025815963745,
+        "rms": 0.11308657438718892,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp52_gain_sweep_live.wav"
+      },
+      "reset": {
+        "peak": 0.45627936720848083,
+        "rms": 0.11305107356952293,
+        "clipped": 0,
+        "file": "dsp-lab\\build\\continuity\\amp52_gain_sweep_reset.wav"
+      },
+      "note": "generated guitar-like signal and gain sweep; the _reset file reproduces the old parameter+full-reset behaviour"
+    }
+  ]
+}

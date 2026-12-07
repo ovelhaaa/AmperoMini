@@ -79,17 +79,22 @@ cmake -S dsp-lab\targets\stm32h743 -B dsp-lab\targets\stm32h743\build -G Ninja ^
 cmake --build dsp-lab\targets\stm32h743\build
 ```
 
-At configure time CMake runs:
+At configure time CMake runs `prepare_firmware_assets.py` for the selected
+`AMP_ASSET_PROFILE` (default `priority`, 6 models). The generated
+`amp_assets.{c,h}` and `amp_assets_manifest.json` live inside the build
+directory, never in the source tree.
 
-```text
-python -B dsp-lab/tools/prepare_firmware_assets.py --models priority --allow-empty
-```
+| Profile | Content | Missing assets |
+|---|---|---|
+| `complete` | AMP 0…54 | configure **fails** unless 55 are present |
+| `priority` | AMP 0,2,25,36,47,52 | configure **fails** unless 6 are present |
+| `local` | explicit `AMP_ASSET_MODELS` | configure **fails** if missing |
+| `dev` | whatever exists | explicit opt-in to an empty allow-list |
+| `test` | synthetic overlay 0xFF00 | self-contained; no vendor data |
 
-which regenerates `assets/amp_assets.{c,h}` from the local payloads and
-manifests. If no payloads have been generated yet, the same command emits an
-empty allow-list (the firmware still builds and every `LOAD` is refused).
-If a payload exists but its manifest is missing, or a hash/size/descriptor
-check fails, the generator **refuses** and the configure step fails.
+Hash/size/descriptor mismatches always fail. `-DAMP_CLOCK_FORCE_CONSERVATIVE=ON`
+forces the 400 MHz plan; `-DAMP_ENABLE_IWDG=ON` enables the optional watchdog.
+See [M16_ASSET_REPRODUCIBILITY](../../docs/M16_ASSET_REPRODUCIBILITY.md).
 
 Clean rebuild:
 
@@ -189,9 +194,10 @@ The overlay's own frames grow down from `0x20020000`. The emulator measured
 192–208 bytes of overlay stack use for the priority models; 8 KiB is reserved.
 The 4 KiB fault-diagnostic stack is at `0x20000000`.
 
-`.amp_state` is `NOLOAD`; the overlay loader zeros all 1536 words before every
-`init`, before model changes, on `RESET`, and on `PARAMS` reinitialisation. It
-is preserved across `PROCESS` blocks.
+`.amp_state` is `NOLOAD`; the overlay loader zeros all 1536 words before
+`init`, before model changes and on `RESET`. **`PARAMS` does not touch it**: a
+live parameter update publishes a coherent double-buffered snapshot. The state
+is preserved across `PROCESS` blocks and across `PARAMS`.
 
 ---
 
@@ -199,32 +205,41 @@ is preserved across `PROCESS` blocks.
 
 ### Clock
 
-Target: **480 MHz CPU** from the 64 MHz HSI, PLL1:
+The target is the **WeActStudio MiniSTM32H7xx core board, STM32H743VIT6**
+(2 MiB flash, 1 MiB RAM, 8 MiB QSPI flash, 8 MiB SPI flash, no SDRAM). The
+official board repository defines `HSE_VALUE = 25000000`; this firmware uses the
+internal HSI and does not depend on the HSE crystal.
 
-* `M = 4` → 16 MHz reference
-* `N = 60` → 960 MHz VCO (wide range)
-* `P = 2` → 480 MHz CPU; `HPRE = /2` → 240 MHz HCLK; APB1/APB2/APB4 `/2`
-  → 120 MHz PCLK2
+Two valid PLL1 plans are implemented in `include/clock_plan.h`:
+
+| Plan | M | N | P | VCO | SYSCLK/HCLK | Flash | VOS | Revisions |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| 480 MHz | 4 | 30 | 1 | **480 MHz** | 480/240 MHz | 4 WS | VOS0 + ODEN | V (`0x2003`) or newer |
+| 400 MHz | 4 | 25 | 1 | **400 MHz** | 400/200 MHz | 3 WS | VOS1 | all |
+
+The M1.5 configuration used `N=60`, `P=2`, which produced a **960 MHz VCO**,
+outside the documented 192–836 MHz wide range. `P=1` keeps the VCO in range and
+still delivers 480 MHz.
 
 Sequence:
 
-1. HSI on, ready, `HSIDIV = /1`.
-2. Enable SYSCFG clock; require the internal LDO (`PWR_CR3.LDOEN`).
-3. VOS0: select VOS1, wait `ACTVOSRDY`, set `SYSCFG_PWRCR.ODEN`, wait again,
-   and verify the active scale readback is `0b11` and ODEN is set.
-4. Flash: `LATENCY = 4 WS`, `WRHIGHFREQ = 0b10` (240 MHz at VOS0), readback
-   checked.
-5. PLL1 config, `PLL1ON`, wait `PLL1RDY`.
-6. Set D1/D2/D3 prescalers, switch `SW = PLL1`, wait `SWS = PLL1`.
-7. Recompute the effective clock **from the registers** (PLL M/N/P, CPRE,
-   HPRE, D2PPRE2) and verify 480/240 MHz.
+1. HSI on, ready, `HSIDIV = /1`; read `DBGMCU_IDCODE` (`DEV_ID`, `REV_ID`).
+2. Select 480 only for the `0x2xxx` revision family; otherwise 400 (or HSI if
+   anything fails).
+3. Enable SYSCFG clock; require the internal LDO (`PWR_CR3.LDOEN`).
+4. Voltage: VOS1 → wait `ACTVOSRDY`; for 480, set `ODEN` and verify
+   `ACTVOS = 0b11`.
+5. Flash latency for the plan, with readback.
+6. PLL1 off, source/dividers rewritten, `PLL1ON`, wait `PLL1RDY`.
+7. D1/D2/D3 prescalers, switch `SW=PLL1`, wait `SWS=PLL1`.
+8. Recompute the effective clock **from the registers** and compare with the
+   plan; any mismatch falls back to HSI.
 
-If any step fails (no LDO, overdrive readback, flash readback, PLL lock, switch,
-or final readback), the firmware returns to HSI 64 MHz, sets the prescalers to
-`/1`, uses 2 flash wait states, and reports
-`clock_fallback = 1` plus a reason code in `INFO`. The reported effective clock
-is register-derived nominal, **not measured**; it is not a claim of silicon
-accuracy.
+If any step fails, the firmware returns to HSI 64 MHz, sets the prescalers to
+`/1`, uses 2 flash wait states, and reports `clock_fallback = 1` plus a reason
+code in `INFO`/`DIAG`. The reported effective clock is register-derived
+nominal, **not measured**; it is not a claim of silicon accuracy. See
+[M16_CLOCK_CONFIGURATION](../../docs/M16_CLOCK_CONFIGURATION.md).
 
 ### FPU
 
@@ -306,11 +321,19 @@ Loader steps in `amp_load()`:
    points inside `[0x8000, 0x8000+size)`;
 6. clean/invalidate caches, `DSB`/`ISB`, select the model.
 
-`amp_init()` zeroes the state slot again, sets `FPSCR=0`, calls the Thumb
-`init` pointer, and records the cycle count. `amp_set_params()` updates the 15
-raw parameter words and **re-initialises** the model (state reset);
-`amp_reset()` re-initialises with the current parameters; `amp_unload()` zeroes
-the state and clears the selection.
+`amp_init()` zeroes the state slot, sets `FPSCR=0`, calls the Thumb `init`
+pointer, and records the cycle count. `amp_set_params()` publishes a coherent
+double-buffered parameter snapshot and **does not touch the state slot or call
+`init`**: ordinary parameter changes preserve filter, nonlinear, delay and
+dynamic state. `amp_reset()` is the explicit full reset (zero state + `init`).
+`amp_set_control()` publishes enable/bypass/tempo without touching the state;
+`amp_unload()` zeroes the state and clears the selection. The block consumes a
+15-word snapshot copied with a short PRIMASK save/restore, so multiple control
+publications during a block cannot tear the values.
+
+`amp_parameter_meta()` exposes name/max/default; `amp_state_crc32()`,
+`amp_param_generation()` and `amp_control_generation()` are diagnostic hooks
+used by `DIAG`. See [M16_RUNTIME_HARDENING](../../docs/M16_RUNTIME_HARDENING.md).
 
 ### Allowed models (generated from local manifests)
 
@@ -391,20 +414,35 @@ the same as Python `binascii.crc32` and `crc32("123456789") = 0xCBF43926`.
 | `0x03` | `LOAD` | `<H` model id | `0x83` | 64-byte asset reply |
 | `0x04` | `INIT` | 15×`u16` params + `u16` tempo = 32 B | `0x84` | `<II` init cycles, state base |
 | `0x05` | `PROCESS` | 1–8 × 512-byte blocks | `0x85` | `<HHI` + per-block cycles/samples |
-| `0x06` | `PARAMS` | 32 B, same as `INIT` | `0x86` | `<II` init cycles, state base |
+| `0x06` | `PARAMS` | 32 B, same as `INIT` | `0x86` | `<II` **update** cycles, state base |
 | `0x07` | `RESET` | none | `0x87` | none |
 | `0x08` | `UNLOAD` | none | `0x88` | none |
 | `0x09` | `GET_FAULT` | none | `0x89` | 64-byte fault snapshot |
+| `0x0A` | `SET_CONTROL` | `u8 enable, u8 bypass, u16 tempo` | `0x8B` | none |
+| `0x0B` | `DIAG` | none | `0x8C` | 256-byte diagnostic block |
+| `0x0C` | `SELFTEST` | none or `u32 groups` | `0x8D` | 128-byte self-test result |
+| `0x0D` | `GET_PARAM` | `u16 model, u8 index` | `0x8E` | 40-byte parameter metadata |
 | — | `FAULT_EVENT` | unsolicited | `0x8A` | 64-byte fault snapshot |
 
 Status codes (header byte 6): `0 OK`, `1 UNKNOWN_CMD`, `2 BAD_LENGTH`,
 `3 UNKNOWN_MODEL`, `4 BAD_PAYLOAD`, `5 NOT_LOADED`, `6 NOT_READY`, `7 CRC`,
-`8 BUSY`, `9 FAULT`, `10 TIMEOUT`, `11 VERSION`, `12 INTERNAL`. Error responses
-carry 32 bytes: `u32 detail` + 28-byte NUL-padded ASCII message.
+`8 BUSY`, `9 FAULT`, `10 TIMEOUT`, `11 VERSION`, `12 INTERNAL`,
+`13 BAD_PARAM`. Error responses carry 32 bytes: `u32 detail` + 28-byte
+NUL-padded ASCII message.
 
 `INIT`/`PARAMS` payload layout: `p0..p14` as 15 little-endian `uint16`, then
 `tempo` as `uint16` (offset 30). `LOAD` selects a model; `INIT` may be issued
-only after `LOAD`.
+only after `LOAD`. **`PARAMS` is a live, state-preserving update**; use `RESET`
+for a full state reset. The 32-byte layout is unchanged for M1.5 clients.
+
+`DIAG` exposes revision/IDCODE, clock plan readback (including VCO), VOS and
+flash latency, MPU region count, stack high-water/free, asset count, loaded
+model, parameter/control generations, state CRC-32, last init/process/update
+DWT cycles, uptime, reset count, heap bytes (always 0), memory bases and build
+IDs. `SELFTEST` groups: bit0 memory, bit1 FPU, bit2 clock, bit3 overlay,
+bit4 cabinet, bit5 stack; `0` means all. `GET_PARAM` returns
+`u16 model, u16 index, u16 max, u16 default, u32 flags, char name[28]`.
+
 
 `PROCESS` response layout:
 
@@ -634,18 +672,23 @@ protocol; unsolicited output is limited to `FAULT_EVENT`.
   allow-list. `--models all` still means "all locally available manifests".
 * `PROCESS` accepts at most 8 blocks (4 KiB) per request; the protocol maximum
   payload is 8 KiB.
-* Clock fallback is 64 MHz HSI. The 480 MHz path assumes the internal LDO is
-  enabled and a revision-V part supports VOS0; it has not been tested on
-  silicon. The reported effective clock is derived from registers, not measured.
+* Clock fallback is 64 MHz HSI. The 480 MHz path requires the internal LDO and
+  a revision-V (or newer 0x2xxx) part with VOS0/overdrive; revision Y and
+  unknown IDCODEs get the 400 MHz VOS1 plan. No clock was measured on silicon.
+  The reported effective clock is derived from registers, not measured.
 * The fault service is a one-way diagnostic/reboot path. It cannot resume the
   interrupted DSP call.
 * The overlay window is ITCM and non-cacheable. If a future strategy moves the
   payload to cacheable AXI SRAM, the provided clean/invalidate helpers must be
   used around the copy and before execution.
-* `PARAMS` intentionally re-initialises the model and clears its state; it is
-  not a click-free parameter update.
-* Asset generation depends on the local proprietary package and the lab
-  runtime; generated C arrays are git-ignored and must never be committed.
+* `PARAMS` is now a live, state-preserving update (double-buffered snapshot).
+  It is not a click-free guarantee: the overlay decides how a knob maps to its
+  internal coefficients, and the continuity suite measures the resulting step.
+  `RESET` is the explicit full-state reset.
+* The recovered ABI is 44.1 kHz and processes 64 frames per call; 32/128/256
+  frame blocks require aggregation or an ABI change.
+* Physical execution has not been performed. `PARAMS` state-CRC preservation,
+  DWT cycles and clock frequencies are host/compilation evidence only.
 * The `-nostdlib` image provides its own `memcpy`/`memset`/AEABI helpers; it
   does not link newlib.
 

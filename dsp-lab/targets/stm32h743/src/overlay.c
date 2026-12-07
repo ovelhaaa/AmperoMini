@@ -6,6 +6,7 @@
 #include "bench.h"
 #include "crc32.h"
 #include "fault.h"
+#include "param_bank.h"
 #include "registers.h"
 #include "sha256.h"
 #include "system.h"
@@ -22,6 +23,8 @@ uint8_t amp_overlay_window[AMP_OVERLAY_SIZE]
 _Static_assert(sizeof(amp_state) == AMP_STATE_SIZE, "amp_state size mismatch");
 _Static_assert(sizeof(amp_overlay_window) == AMP_OVERLAY_SIZE,
                "overlay window size mismatch");
+_Static_assert(AMP_PARAM_COUNT == AMP_PARAM_BANK_COUNT,
+               "parameter bank must hold the full ABI parameter set");
 
 typedef void (*amp_init_fn)(volatile uint16_t *knobs, uint16_t *tap_tempo);
 typedef void (*amp_process_fn)(float *data, uint16_t scalar_count,
@@ -39,15 +42,14 @@ typedef struct {
 
 static const amp_asset *s_asset;
 static const amp_descriptor *volatile s_descriptor;
-static uint16_t s_params[AMP_PARAM_COUNT];
+static amp_param_bank s_params;
+static amp_control_bank s_control;
 static uint16_t s_ext_param[AMP_PARAM_COUNT];
-static uint16_t s_tempo = 500u;
-static uint8_t s_enable = 1u;
-static uint8_t s_bypass = 0u;
 static bool s_loaded;
 static bool s_initialized;
 static uint32_t s_last_init_cycles;
 static uint32_t s_last_process_cycles;
+static uint32_t s_last_update_cycles;
 
 static const amp_asset *find_asset(uint16_t model_id)
 {
@@ -72,14 +74,40 @@ static void zero_state(void)
     dsb();
 }
 
+static bool params_in_range(const amp_asset *asset, const uint16_t *params)
+{
+    uint32_t index;
+    uint32_t limit;
+
+    if (asset == NULL || params == NULL) {
+        return false;
+    }
+    limit = (asset->parameter_count < AMP_PARAM_COUNT) ?
+            asset->parameter_count : AMP_PARAM_COUNT;
+    for (index = 0u; index < AMP_PARAM_COUNT; ++index) {
+        uint16_t maximum = (index < limit && asset->params != NULL) ?
+                           asset->params[index].max : 0u;
+        if (params[index] > maximum) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void amp_unload(void)
 {
+    static const uint16_t zero_params[AMP_PARAM_COUNT] = {0};
+    amp_control_value defaults = {1u, 0u, 500u};
+
     fault_set_phase(AMP_PHASE_UNLOAD);
     zero_state();
+    amp_param_bank_reset(&s_params, zero_params);
+    amp_control_bank_reset(&s_control, defaults);
     s_descriptor = NULL;
     s_asset = NULL;
     s_loaded = false;
     s_initialized = false;
+    s_last_update_cycles = 0u;
     fault_set_model(0xFFFFFFFFu);
     fault_set_phase(AMP_PHASE_IDLE);
 }
@@ -93,6 +121,7 @@ bool amp_load(uint16_t model_id)
     uint32_t init_raw;
     uint32_t process_raw;
     uint8_t digest[SHA256_DIGEST_SIZE];
+    amp_control_value defaults = {1u, 0u, 500u};
 
     fault_set_phase(AMP_PHASE_LOAD);
     if (g_fault.valid != 0u) {
@@ -168,17 +197,27 @@ bool amp_load(uint16_t model_id)
     s_descriptor = descriptor;
     s_loaded = true;
     s_initialized = false;
+    s_last_update_cycles = 0u;
     if (asset->parameter_count != 0u && asset->defaults != NULL) {
+        uint16_t values[AMP_PARAM_COUNT] = {0};
         uint32_t count = asset->parameter_count;
         uint32_t index;
         if (count > AMP_PARAM_COUNT) {
             count = AMP_PARAM_COUNT;
         }
         for (index = 0u; index < count; ++index) {
-            s_params[index] = asset->defaults[index];
+            values[index] = asset->defaults[index];
         }
-        for (; index < AMP_PARAM_COUNT; ++index) {
-            s_params[index] = 0u;
+        amp_param_bank_reset(&s_params, values);
+    } else {
+        static const uint16_t zero_params[AMP_PARAM_COUNT] = {0};
+        amp_param_bank_reset(&s_params, zero_params);
+    }
+    amp_control_bank_reset(&s_control, defaults);
+    {
+        uint32_t index;
+        for (index = 0u; index < AMP_PARAM_COUNT; ++index) {
+            s_ext_param[index] = 0u;
         }
     }
     fault_set_model(model_id);
@@ -189,6 +228,9 @@ bool amp_load(uint16_t model_id)
 static bool amp_init_with_phase(const uint16_t *params, uint32_t phase)
 {
     amp_init_fn entry;
+    uint16_t active[AMP_PARAM_COUNT];
+    amp_control_value control;
+    uint16_t tempo;
     uint32_t start;
 
     fault_set_phase(phase);
@@ -197,11 +239,15 @@ static bool amp_init_with_phase(const uint16_t *params, uint32_t phase)
         return false;
     }
     if (params != NULL) {
-        uint32_t index;
-        for (index = 0u; index < AMP_PARAM_COUNT; ++index) {
-            s_params[index] = params[index];
+        if (!params_in_range(s_asset, params)) {
+            fault_set_phase(AMP_PHASE_IDLE);
+            return false;
         }
+        amp_param_bank_reset(&s_params, params);
     }
+    amp_param_bank_snapshot(active, &s_params);
+    control = amp_control_bank_active(&s_control);
+    tempo = control.tempo;
 
     zero_state();
     dsb();
@@ -212,7 +258,7 @@ static bool amp_init_with_phase(const uint16_t *params, uint32_t phase)
 
     entry = (amp_init_fn)(uintptr_t)s_descriptor->init;
     start = bench_now();
-    entry((volatile uint16_t *)s_params, &s_tempo);
+    entry((volatile uint16_t *)active, &tempo);
     s_last_init_cycles = (uint32_t)(bench_now() - start);
     bench_record_init(s_last_init_cycles);
 
@@ -229,6 +275,11 @@ bool amp_init(const uint16_t *params)
 bool amp_process(float *interleaved, uint16_t frames)
 {
     amp_process_fn entry;
+    uint16_t active[AMP_PARAM_COUNT];
+    amp_control_value control;
+    uint8_t enable;
+    uint8_t bypass;
+    uint16_t tempo;
     uint32_t start;
 
     fault_set_phase(AMP_PHASE_PROCESS);
@@ -242,6 +293,18 @@ bool amp_process(float *interleaved, uint16_t frames)
         return false;
     }
 
+    /*
+     * Snapshot the published banks once.  The copy runs with interrupts
+     * disabled for a bounded ~30-cycle window, so a control context that
+     * publishes several times during this block cannot tear the values seen by
+     * the overlay.  The overlay only reads this block-local array.
+     */
+    amp_param_bank_snapshot(active, &s_params);
+    control = amp_control_bank_active(&s_control);
+    enable = control.enable;
+    bypass = control.bypass;
+    tempo = control.tempo;
+
     __asm volatile("vmsr fpscr, %0" ::"r"(0u) : "memory");
     dsb();
     isb();
@@ -254,7 +317,7 @@ bool amp_process(float *interleaved, uint16_t frames)
      * stack arguments in ascending order and keeps SP 8-byte aligned.
      */
     entry(interleaved, (uint16_t)AMP_SCALARS_PER_BLOCK,
-          (volatile uint16_t *)s_params, &s_bypass, &s_enable, &s_tempo,
+          (volatile uint16_t *)active, &bypass, &enable, &tempo,
           s_ext_param);
     s_last_process_cycles = (uint32_t)(bench_now() - start);
     bench_record_process(s_last_process_cycles);
@@ -263,20 +326,29 @@ bool amp_process(float *interleaved, uint16_t frames)
     return true;
 }
 
+bool amp_params_valid(const uint16_t *params)
+{
+    return s_loaded && params_in_range(s_asset, params);
+}
+
 bool amp_set_params(const uint16_t *params)
 {
-    if (!s_loaded || params == NULL) {
+    uint32_t start;
+
+    if (!s_loaded || params == NULL || s_asset == NULL) {
         fault_set_phase(AMP_PHASE_IDLE);
         return false;
     }
-    {
-        uint32_t index;
-        for (index = 0u; index < AMP_PARAM_COUNT; ++index) {
-            s_params[index] = params[index];
-        }
+    if (!params_in_range(s_asset, params)) {
+        fault_set_phase(AMP_PHASE_IDLE);
+        return false;
     }
-    /* Parameter updates restart the model from a clean state slot. */
-    return amp_init_with_phase(s_params, AMP_PHASE_PARAMS);
+    start = bench_now();
+    amp_param_bank_publish(&s_params, params);
+    s_last_update_cycles = (uint32_t)(bench_now() - start);
+    /* Deliberately does NOT touch the 6 KiB state slot: a parameter change is
+     * not a model change, a reset or a sample-rate change. */
+    return true;
 }
 
 bool amp_reset(void)
@@ -285,22 +357,41 @@ bool amp_reset(void)
         fault_set_phase(AMP_PHASE_IDLE);
         return false;
     }
-    return amp_init_with_phase(s_params, AMP_PHASE_RESET);
+    return amp_init_with_phase(NULL, AMP_PHASE_RESET);
+}
+
+void amp_set_control(uint8_t enable, uint8_t bypass, uint16_t tempo)
+{
+    amp_control_value value;
+    uint32_t start;
+
+    value.enable = (enable != 0u) ? 1u : 0u;
+    value.bypass = bypass;
+    value.tempo = tempo;
+    start = bench_now();
+    amp_control_bank_publish(&s_control, value);
+    s_last_update_cycles = (uint32_t)(bench_now() - start);
 }
 
 void amp_set_tempo(uint16_t tempo)
 {
-    s_tempo = tempo;
+    amp_control_value value = amp_control_bank_active(&s_control);
+
+    amp_set_control(value.enable, value.bypass, tempo);
 }
 
 void amp_set_enable(uint8_t enable)
 {
-    s_enable = (enable != 0u) ? 1u : 0u;
+    amp_control_value value = amp_control_bank_active(&s_control);
+
+    amp_set_control(enable, value.bypass, value.tempo);
 }
 
 void amp_set_bypass(uint8_t bypass)
 {
-    s_bypass = bypass;
+    amp_control_value value = amp_control_bank_active(&s_control);
+
+    amp_set_control(value.enable, bypass, value.tempo);
 }
 
 uint16_t amp_loaded_model(void)
@@ -348,6 +439,20 @@ bool amp_asset_info(uint16_t model_id, amp_asset_info_t *info)
     return true;
 }
 
+bool amp_parameter_meta(uint16_t model_id, uint16_t index, amp_param_info_t *info)
+{
+    const amp_asset *asset = find_asset(model_id);
+
+    if (asset == NULL || info == NULL || index >= asset->parameter_count ||
+        index >= AMP_PARAM_COUNT || asset->params == NULL) {
+        return false;
+    }
+    info->name = asset->params[index].name;
+    info->max = asset->params[index].max;
+    info->default_value = asset->params[index].default_value;
+    return true;
+}
+
 uint32_t amp_last_init_cycles(void)
 {
     return s_last_init_cycles;
@@ -356,4 +461,24 @@ uint32_t amp_last_init_cycles(void)
 uint32_t amp_last_process_cycles(void)
 {
     return s_last_process_cycles;
+}
+
+uint32_t amp_last_update_cycles(void)
+{
+    return s_last_update_cycles;
+}
+
+uint32_t amp_param_generation(void)
+{
+    return amp_param_bank_generation(&s_params);
+}
+
+uint32_t amp_control_generation(void)
+{
+    return amp_control_bank_generation(&s_control);
+}
+
+uint32_t amp_state_crc32(void)
+{
+    return crc32(amp_state, AMP_STATE_SIZE);
 }

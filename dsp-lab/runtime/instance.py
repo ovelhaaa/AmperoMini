@@ -58,6 +58,28 @@ class Instance:
         self.values, self.bypass, self.tempo = values, bypass, tempo
         controls(self.machine.cpu, self.values, self.bypass, self.enabled, self.tempo)
 
+    def set_control(self, *, enabled=None, bypass=None, tempo=None):
+        """Publish enable/bypass/tempo without touching the model state."""
+        self.update(enabled=enabled, bypass=bypass, tempo=tempo)
+
+    def parameter_metadata(self):
+        """Catalog name, index, default and maximum for this model."""
+        return [dict(index=item["index"], name=item["name"],
+                     default=item["default"], min=item.get("min", 0),
+                     max=item["max"] if not isinstance(item["max"], dict)
+                     else max(item["max"]["sync_off_on"]))
+                for item in self.model.get("parameters", [])]
+
+    def diagnostics(self):
+        """Bounded, read-only control-surface diagnostics."""
+        self._open()
+        return dict(group=self.model["group"], id=self.model["id"],
+                    name=self.model["display_name"], block=self.block,
+                    ready=self.ready, initialized=self.ready,
+                    parameters=list(self.values), enabled=self.enabled,
+                    bypass=self.bypass, tempo=self.tempo,
+                    machine=self.machine.stats() if self.machine else None)
+
     def _init(self, phase):
         self._open()
         self.ready = False

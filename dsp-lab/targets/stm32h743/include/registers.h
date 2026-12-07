@@ -104,6 +104,25 @@
 #define DEMCR_BASE       0xE000EDFCu
 #define DEMCR_TRCENA     (1u << 24)
 
+/* DBGMCU identification (RM0433, section 60). */
+#define DBGMCU_BASE      0x5C001000u
+#define DBGMCU_IDCODE    REG32(DBGMCU_BASE + 0x00u)
+#define DBGMCU_IDCODE_DEV_ID_MASK 0x00000FFFu
+#define DBGMCU_IDCODE_REV_ID_Pos  16u
+
+/* Flash size in KiB for this device family (16-bit register). */
+#define FLASHSIZE_BASE   0x1FF1E880u
+
+/* Independent watchdog (RM0433, section 40). */
+#define IWDG_BASE        0x58004800u
+#define IWDG_KR          REG32(IWDG_BASE + 0x00u)
+#define IWDG_PR          REG32(IWDG_BASE + 0x04u)
+#define IWDG_RLR         REG32(IWDG_BASE + 0x08u)
+#define IWDG_SR          REG32(IWDG_BASE + 0x0Cu)
+#define IWDG_KR_RELOAD   0xAAAAu
+#define IWDG_KR_ENABLE   0xCCCCu
+#define IWDG_KR_UNLOCK   0x5555u
+
 #define NVIC_ICER_BASE   0xE000E180u
 #define NVIC_ICPR_BASE   0xE000E280u
 
@@ -157,6 +176,8 @@
 #define RCC_PLLCFGR_PLL1VCOSEL   (1u << 1)
 #define RCC_PLLCFGR_PLL1RGE_MASK (3u << 2)
 #define RCC_PLLCFGR_DIVP1EN      (1u << 16)
+#define RCC_PLLCFGR_DIVQ1EN      (1u << 17)
+#define RCC_PLLCFGR_DIVR1EN      (1u << 18)
 
 #define RCC_PLL1DIVR_N1_Pos 0u
 #define RCC_PLL1DIVR_P1_Pos 9u
@@ -183,6 +204,7 @@
 #define PWR_D3CR_VOSRDY  (1u << 13)
 #define PWR_CSR1_ACTVOS_MASK (3u << 14)
 #define PWR_CSR1_ACTVOS_SCALE0 (3u << 14)
+#define PWR_CSR1_ACTVOS_SCALE1 (2u << 14)
 #define PWR_CSR1_ACTVOSRDY (1u << 13)
 
 /* ------------------------------------------------------------------------- */

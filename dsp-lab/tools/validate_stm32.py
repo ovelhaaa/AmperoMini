@@ -61,6 +61,10 @@ MSG_PARAMS = 0x06
 MSG_RESET = 0x07
 MSG_UNLOAD = 0x08
 MSG_GET_FAULT = 0x09
+MSG_SET_CONTROL = 0x0A
+MSG_DIAG = 0x0B
+MSG_SELFTEST = 0x0C
+MSG_GET_PARAM = 0x0D
 MSG_PING_REPLY = 0x81
 MSG_INFO_REPLY = 0x82
 MSG_LOAD_REPLY = 0x83
@@ -71,11 +75,16 @@ MSG_RESET_REPLY = 0x87
 MSG_UNLOAD_REPLY = 0x88
 MSG_FAULT_REPLY = 0x89
 MSG_FAULT_EVENT = 0x8A
+MSG_CONTROL_REPLY = 0x8B
+MSG_DIAG_REPLY = 0x8C
+MSG_SELFTEST_REPLY = 0x8D
+MSG_PARAM_REPLY = 0x8E
 
 STATUS_NAMES = {
     0: "OK", 1: "UNKNOWN_CMD", 2: "BAD_LENGTH", 3: "UNKNOWN_MODEL",
     4: "BAD_PAYLOAD", 5: "NOT_LOADED", 6: "NOT_READY", 7: "CRC",
     8: "BUSY", 9: "FAULT", 10: "TIMEOUT", 11: "VERSION", 12: "INTERNAL",
+    13: "BAD_PARAM",
 }
 
 PHASE_NAMES = {
@@ -89,9 +98,10 @@ FAULT_KIND_NAMES = {
 
 CLOCK_FLAGS = {
     0: "fallback", 1: "pll_locked", 2: "overdrive", 3: "readback",
-    4: "ldo", 5: "hsi",
+    4: "ldo", 5: "hsi", 6: "rev_gated", 7: "conservative",
 }
-STATUS_FLAGS = {0: "dwt_ok", 1: "uart_ready", 2: "fault_latched"}
+STATUS_FLAGS = {0: "dwt_ok", 1: "uart_ready", 2: "fault_latched",
+                3: "assets_present", 4: "stack_ok"}
 
 CFSR_BITS = [
     (0, "IACCVIOL"), (1, "DACCVIOL"), (3, "MUNSTKERR"), (4, "MSTKERR"),
@@ -293,6 +303,63 @@ def decode_init(payload: bytes) -> dict:
     return dict(init_cycles=cycles, state_base=state)
 
 
+def decode_params(payload: bytes) -> dict:
+    if len(payload) != 8:
+        raise ProtocolError("PARAMS reply length")
+    cycles, state = struct.unpack_from("<II", payload, 0)
+    return dict(update_cycles=cycles, state_base=state)
+
+
+def decode_diag(payload: bytes) -> dict:
+    if len(payload) != 256:
+        raise ProtocolError(f"DIAG reply length {len(payload)}")
+    if struct.unpack_from("<I", payload, 0)[0] != 0x47414944:
+        raise ProtocolError("DIAG magic")
+    keys = (
+        "rev_id", "dev_id", "sysclk_hz", "hclk_hz", "pclk1_hz", "pclk2_hz",
+        "pclk4_hz", "clock_flags", "fallback_reason", "pll_m", "pll_n",
+        "pll_p", "pll_q", "pll_r", "pll_ref_hz", "pll_vco_hz",
+        "flash_latency", "flash_wrhighfreq", "vos_configured", "vos_actual",
+        "overdrive", "mpu_regions", "stack_size", "stack_high_water",
+        "stack_free", "stack_ok", "boot_checks", "boot_failures",
+        "boot_flags", "dwt_ok", "asset_count", "loaded_model",
+        "initialized", "param_generation", "control_generation",
+        "state_crc32", "last_init_cycles", "last_process_cycles",
+        "last_update_cycles", "uptime_ms", "reset_count", "heap_bytes",
+        "overlay_base", "overlay_size", "state_base", "state_size",
+    )
+    values = struct.unpack_from(f"<{len(keys)}I", payload, 8)
+    diag = dict(zip(keys, values))
+    diag["build_id"] = payload[192:224].split(b"\x00", 1)[0].decode(
+        "ascii", "replace")
+    diag["asset_id"] = payload[224:256].split(b"\x00", 1)[0].decode(
+        "ascii", "replace")
+    diag["clock_flag_names"] = [name for bit, name in CLOCK_FLAGS.items()
+                                if diag["clock_flags"] & (1 << bit)]
+    diag["physical_execution_claimed"] = False
+    return diag
+
+
+def decode_selftest(payload: bytes) -> dict:
+    if len(payload) != 128:
+        raise ProtocolError(f"SELFTEST reply length {len(payload)}")
+    magic, checks, failures, flags, cycles = struct.unpack_from("<5I", payload, 0)
+    if magic != 0x54534554:
+        raise ProtocolError("SELFTEST magic")
+    details = list(struct.unpack_from("<27I", payload, 20))
+    return dict(magic=magic, checks=checks, failures=failures, flags=flags,
+                cycles=cycles, details=details, passed=failures == 0)
+
+
+def decode_param(payload: bytes) -> dict:
+    if len(payload) != 40:
+        raise ProtocolError("PARAM reply length")
+    model_id, index, maximum, default, flags = struct.unpack_from("<HHHHI", payload, 0)
+    return dict(model_id=model_id, index=index, max=maximum, default=default,
+                flags=flags,
+                name=payload[12:40].split(b"\x00", 1)[0].decode("ascii", "replace"))
+
+
 def decode_fault(payload: bytes) -> dict:
     if len(payload) != 64:
         raise ProtocolError("fault payload length")
@@ -431,7 +498,25 @@ class DeviceClient:
     def params(self, params: list[int], tempo: int) -> dict:
         payload = struct.pack("<15H", *params) + struct.pack("<H", tempo)
         frame = self.transact(MSG_PARAMS, payload)
-        return decode_init(frame["payload"])
+        return decode_params(frame["payload"])
+
+    def set_control(self, enable: int, bypass: int, tempo: int) -> dict:
+        payload = struct.pack("<BBH", enable, bypass, tempo)
+        frame = self.transact(MSG_SET_CONTROL, payload)
+        return dict(ok=True)
+
+    def diag(self) -> dict:
+        frame = self.transact(MSG_DIAG, b"")
+        return decode_diag(frame["payload"])
+
+    def selftest(self, groups: int = 0) -> dict:
+        payload = struct.pack("<I", groups) if groups else b""
+        frame = self.transact(MSG_SELFTEST, payload, timeout=max(self.timeout, 30.0))
+        return decode_selftest(frame["payload"])
+
+    def get_param(self, model_id: int, index: int) -> dict:
+        frame = self.transact(MSG_GET_PARAM, struct.pack("<HB", model_id, index))
+        return decode_param(frame["payload"])
 
     def process(self, blocks: list[bytes]) -> dict:
         payload = b"".join(blocks)
@@ -587,7 +672,6 @@ def compute_reference(model_id: int, blocks: list[bytes]) -> dict:
     from runtime import Store  # type: ignore
     from runtime.instance import Instance  # type: ignore
     from runtime.relocation import RelocatedOverlay, load_manifest  # type: ignore
-
     manifest_path = LAB / "reports" / "relocation" / "manifests" / f"AMP_{model_id}.json"
     payload_path = LAB / "build" / "overlays" / f"AMP_{model_id}_itcm.bin"
     if not manifest_path.is_file() or not payload_path.is_file():
@@ -628,6 +712,69 @@ def compute_reference(model_id: int, blocks: list[bytes]) -> dict:
         output_bytes_b64=base64.b64encode(b"".join(outputs)).decode("ascii"),
         first_samples=list(struct.unpack_from("<8f", outputs[0])) if outputs else [],
         source="unicorn",
+    )
+    return reference
+
+
+def compute_synthetic_reference(json_path: Path, blocks: list[bytes]) -> dict:
+    """Reference execution of the test-only synthetic overlay (no vendor data)."""
+    sys.path.insert(0, str(LAB))
+    from runtime.instance import Instance  # type: ignore
+    from runtime.overlay import Overlay  # type: ignore
+
+    document = json.loads(json_path.read_text(encoding="utf-8"))
+    if document.get("schema") != "ampero-synthetic-asset/1":
+        raise ValueError(f"{json_path}: not a synthetic asset description")
+    payload_path = Path(document["payload"])
+    if not payload_path.is_file():
+        raise FileNotFoundError(f"missing synthetic payload {payload_path}")
+    payload = payload_path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != document["payload_sha256"]:
+        raise ValueError("synthetic payload SHA-256 mismatch")
+    name_ptr, init_ptr, process_ptr, magic, next_ptr = struct.unpack_from(
+        "<5I", payload, 0)
+    if magic != 0x5555AAAA or next_ptr != 0:
+        raise ValueError("synthetic descriptor mismatch")
+    base = int(document["base"])
+    end = base + len(payload)
+    if not (base <= name_ptr < end and base <= (init_ptr & ~1) < end and
+            base <= (process_ptr & ~1) < end):
+        raise ValueError("synthetic descriptor pointer escapes the payload")
+    offset = name_ptr - base
+    name = payload[offset:payload.find(b"\x00", offset)].decode("ascii", "replace")
+    parameters = document["parameters"]
+    model = dict(group="AMP", id=int(document["model_id"]), display_name=name,
+                 implementation="binary_overlay",
+                 parameters=[dict(index=index, name=item["name"],
+                                  default=item["default"], max=item["max"])
+                             for index, item in enumerate(parameters)],
+                 module=dict(group="AMP", id=int(document["model_id"]),
+                             size=len(payload), base=base, init=init_ptr,
+                             process=process_ptr, name_pointer=name_ptr,
+                             embedded_name=name, slot_state_capacity=6144,
+                             layout_sdram_capacity=0))
+    instance = Instance.from_overlay(
+        Overlay(model, memoryview(payload)), sdram=False)
+    instance.init()
+    outputs = [instance.process_bytes(block) for block in blocks]
+    reference = dict(
+        schema="ampero-stm32-reference/1",
+        model_id=int(document["model_id"]),
+        model_name=name,
+        blocks=len(blocks),
+        generator="runtime.differential.standard_sequence/v1",
+        generator_sha256=block_digest(blocks),
+        params=[int(item["default"]) for item in parameters],
+        tempo=500,
+        enable=1,
+        bypass=0,
+        payload_sha256=hashlib.sha256(payload).hexdigest(),
+        payload_size=len(payload),
+        block_sha256=[hashlib.sha256(output).hexdigest() for output in outputs],
+        digest=hashlib.sha256(b"".join(outputs)).hexdigest(),
+        output_bytes_b64=base64.b64encode(b"".join(outputs)).decode("ascii"),
+        first_samples=list(struct.unpack_from("<8f", outputs[0])) if outputs else [],
+        source="unicorn-synthetic",
     )
     return reference
 
@@ -821,6 +968,41 @@ def run_self_tests() -> dict:
 
         init = decode_init(struct.pack("<II", 123456, 0x2001B400))
         assert init["init_cycles"] == 123456
+        params = decode_params(struct.pack("<II", 789, 0x2001B400))
+        assert params["update_cycles"] == 789
+
+        diag_payload = bytearray(256)
+        struct.pack_into("<I", diag_payload, 0, 0x47414944)
+        struct.pack_into("<HH", diag_payload, 4, VERSION, 2)
+        struct.pack_into("<46I", diag_payload, 8, *(
+            [0x2003, 0x450, 480000000, 240000000, 120000000, 120000000,
+             120000000, 0x2E, 0,
+             4, 30, 1, 10, 2, 16000000, 480000000,
+             4, 2, 2, 3, 1, 8, 8192, 512, 7680, 1, 8, 0,
+             0x3F, 1, 6, 0, 1, 2, 3, 0xDEADBEEF, 100, 200, 5, 42, 0, 0,
+             0x8000, 0x8000, 0x2001B400, 0x1800]))
+        diag_payload[192:192 + 10] = b"git:abcdef"
+        diag_payload[224:224 + 13] = b"assets:123456"
+        diag = decode_diag(bytes(diag_payload))
+        assert diag["sysclk_hz"] == 480000000
+        assert diag["state_base"] == 0x2001B400
+        assert diag["pll_vco_hz"] == 480000000
+        assert diag["build_id"] == "git:abcdef"
+        assert diag["overdrive"] == 1
+        assert "overdrive" in diag["clock_flag_names"]
+
+        selftest_payload = bytearray(128)
+        struct.pack_into("<5I", selftest_payload, 0, 0x54534554, 8, 0, 0xF, 1234)
+        struct.pack_into("<27I", selftest_payload, 20, *range(27))
+        selftest = decode_selftest(bytes(selftest_payload))
+        assert selftest["passed"] and selftest["checks"] == 8
+        assert selftest["details"][3] == 3
+
+        param_payload = bytearray(40)
+        struct.pack_into("<HHHHI", param_payload, 0, 0, 1, 100, 60, 1)
+        param_payload[12:18] = b"Tone\x00\x00"
+        param = decode_param(bytes(param_payload))
+        assert param["name"] == "Tone" and param["max"] == 100
 
         process_payload = bytearray(8 + 2 * (4 + BLOCK_BYTES))
         struct.pack_into("<HHI", process_payload, 0, 2, 0, 0xCAFEBABE)
@@ -892,6 +1074,9 @@ def run_hardware(args, blocks: list[bytes], reference: dict) -> dict:
         info = client.info()
         result["info"] = info
         result["ping"] = client.ping()
+        result["diag"] = client.diag()
+        if args.device_selftest:
+            result["device_selftest"] = client.selftest()
 
         expected_payload_sha = reference.get("payload_sha256")
         load = client.load(args.amp)
@@ -920,9 +1105,18 @@ def run_hardware(args, blocks: list[bytes], reference: dict) -> dict:
         result["comparison"] = compare_outputs(reference["_outputs"], outputs)
         result["bit_exact"] = result["comparison"]["bit_exact"]
 
-        # Exercise the control commands after the comparison; PARAMS restarts
-        # the model and RESET clears the state slot.
+        # M1.6: PARAMS is a live, state-preserving update.  The state CRC from
+        # DIAG must not change across the control-only operation, and the
+        # parameter generation counter must advance.  RESET is the explicit
+        # full-state reset.
+        before = client.diag()
         result["params"] = client.params(reference["params"], int(reference["tempo"]))
+        after = client.diag()
+        result["param_state_preserved"] = before["state_crc32"] == after["state_crc32"]
+        result["param_generation_advanced"] = (
+            after["param_generation"] == (before["param_generation"] + 1) & 0xFFFFFFFF)
+        result["param_update_cycles"] = result["params"]["update_cycles"]
+        result["set_control"] = client.set_control(1, 0, int(reference["tempo"]))
         result["reset"] = client.reset()
         try:
             fault = client.get_fault()
@@ -967,9 +1161,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--reference", type=Path,
                         help="reference JSON to use or create")
+    parser.add_argument("--synthetic-json", type=Path,
+                        help="test-only synthetic asset JSON "
+                             "(build_synthetic_overlay.py output)")
     parser.add_argument("--json", type=Path, help="write the full report as JSON")
     parser.add_argument("--self-test", action="store_true",
                         help="run protocol/generator self-tests (no hardware)")
+    parser.add_argument("--device-selftest", action="store_true",
+                        help="run the firmware's on-target SELFTEST command "
+                             "before loading a model (hardware only)")
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=15.0)
     parser.add_argument("--verbose", action="store_true")
@@ -996,7 +1196,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"self-test: PASS ({self_test['passed']} passed, "
                   f"{self_test['skipped']} skipped)")
 
-    if not args.port and args.reference is None:
+    if not args.port and args.reference is None and args.synthetic_json is None:
         if args.self_test:
             report = dict(schema="ampero-stm32-validation/1",
                           physical_execution=False, self_test=self_test)
@@ -1010,8 +1210,19 @@ def main(argv: list[str] | None = None) -> int:
 
     blocks, generator = make_blocks(args.blocks)
     reference_source = "computed"
+    if args.synthetic_json is not None:
+        try:
+            synthetic_document = json.loads(
+                args.synthetic_json.read_text(encoding="utf-8"))
+            args.amp = int(synthetic_document["model_id"])
+        except Exception as error:
+            print(f"synthetic asset error: {error}", file=sys.stderr)
+            return 1
     try:
-        if args.reference is not None and args.reference.is_file():
+        if args.synthetic_json is not None:
+            reference = compute_synthetic_reference(args.synthetic_json, blocks)
+            reference_source = "computed-synthetic"
+        elif args.reference is not None and args.reference.is_file():
             reference = load_reference(args.reference, args.amp, args.blocks, blocks)
             reference_source = "file"
             if args.verbose:
@@ -1077,6 +1288,33 @@ def main(argv: list[str] | None = None) -> int:
             print("WARNING: firmware clock fell back to a safe slower clock")
         if not info.get("dwt_ok"):
             print("WARNING: DWT cycle counter did not run; cycle counts are unavailable")
+    if "diag" in result:
+        diag = result["diag"]
+        print(f"DIAG rev={diag['rev_id']:#x} dev={diag['dev_id']:#x} "
+              f"sysclk={diag['sysclk_hz']} pll_vco={diag['pll_vco_hz']} "
+              f"latency={diag['flash_latency']} overdrive={diag['overdrive']} "
+              f"stack={diag['stack_high_water']}/{diag['stack_size']} B "
+              f"boot_failures={diag['boot_failures']} "
+              f"state_crc={diag['state_crc32']:#010x}")
+        if diag["pll_vco_hz"] and not (192000000 <= diag["pll_vco_hz"] <= 836000000):
+            print("ERROR: PLL VCO outside the documented 192..836 MHz range",
+                  file=sys.stderr)
+    if "device_selftest" in result:
+        test = result["device_selftest"]
+        print(f"SELFTEST checks={test['checks']} failures={test['failures']} "
+              f"cycles={test['cycles']}")
+        if not test["passed"]:
+            print("WARNING: on-target self-test reported failures", file=sys.stderr)
+    if "param_state_preserved" in result:
+        print(f"PARAMS state_preserved="
+              f"{'yes' if result['param_state_preserved'] else 'NO'} "
+              f"generation_advanced="
+              f"{'yes' if result['param_generation_advanced'] else 'NO'} "
+              f"update_cycles={result.get('param_update_cycles')}")
+        if not (result["param_state_preserved"] and
+                result["param_generation_advanced"]):
+            print("ERROR: live parameter update did not preserve state or did "
+                  "not advance the publication counter", file=sys.stderr)
     if "load" in result:
         load = result["load"]
         print(f"LOAD AMP:{load['model_id']} size={load['size']} "
@@ -1104,7 +1342,12 @@ def main(argv: list[str] | None = None) -> int:
               f"flags={','.join(fault.get('cfsr_flags', []))}")
     if result.get("error"):
         print(f"ERROR: {result['error']}", file=sys.stderr)
-    passed = bool(result.get("bit_exact")) and not result.get("error")
+    control_ok = bool(result.get("param_state_preserved")) and \
+        bool(result.get("param_generation_advanced"))
+    diag_ok = result.get("diag", {}).get("boot_failures", 0) == 0
+    selftest_ok = result.get("device_selftest", {}).get("passed", True)
+    passed = (bool(result.get("bit_exact")) and not result.get("error") and
+              control_ok and diag_ok and selftest_ok)
     print("PASS" if passed else "FAIL")
     return 0 if passed else 1
 

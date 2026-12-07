@@ -4,7 +4,8 @@
  */
 #include "portable_cab.h"
 
-#include <math.h>
+#include "portable_cab_twiddle.h"
+
 #include <stdint.h>
 #include <string.h>
 
@@ -35,6 +36,9 @@ typedef struct
 } portable_cab_state;
 
 static portable_cab_state *g_state = NULL;
+
+_Static_assert(sizeof(portable_cab_state) == PORTABLE_CAB_STATE_BYTES,
+               "portable_cab state size changed; update the header constant");
 
 static unsigned int pc_bitrev7(unsigned int value)
 {
@@ -123,9 +127,8 @@ bool portable_cab_init(void *memory, size_t bytes, float sample_rate)
     state->pending = 0;
     state->ring_pos = 0;
     for (i = 0; i < PC_HALF; i++) {
-        double angle = 2.0 * 3.14159265358979323846 * (double)i / (double)PC_FFT;
-        state->tw_cos[i] = (float)cos(angle);
-        state->tw_sin[i] = (float)sin(angle);
+        state->tw_cos[i] = pc_tw_cos[i];
+        state->tw_sin[i] = pc_tw_sin[i];
     }
     for (i = 0; i < PC_FFT; i++) {
         state->bitrev[i] = (uint16_t)pc_bitrev7((unsigned int)i);

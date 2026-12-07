@@ -8,17 +8,23 @@ clock_info g_clock;
 uint32_t SystemCoreClock = AMP_CLOCK_HSI_HZ;
 bool g_dwt_ok = false;
 
-#define PLL_M 4u
-#define PLL_N 60u
-#define PLL_P 2u
+extern uint8_t _sstack[];
+extern uint8_t _estack[];
 
-#define FLASH_LATENCY_FAST 4u
-#define FLASH_LATENCY_SAFE 2u
-#define FLASH_WRHIGHFREQ_FAST 2u
-#define FLASH_WRHIGHFREQ_SAFE 0u
+#define FLASH_LATENCY_FALLBACK 2u
+#define FLASH_WRHIGHFREQ_FALLBACK 0u
 
 #define WAIT_LIMIT_FAST 5000000u
 #define WAIT_LIMIT_SHORT 200000u
+
+#define STACK_PAINT_WORD 0xC0DEC0DEu
+#define STACK_PAINT_MARGIN 256u
+
+static amp_clock_plan s_plan;
+
+#ifndef AMP_CLOCK_FORCE_CONSERVATIVE
+#define AMP_CLOCK_FORCE_CONSERVATIVE 0
+#endif
 
 static bool wait_bits(uint32_t address, uint32_t mask, uint32_t value, uint32_t limit)
 {
@@ -54,7 +60,7 @@ uint32_t clock_hpre_divider(uint32_t field)
     case 15u:
         return 512u;
     default:
-        return 1u;
+        return 0u;
     }
 }
 
@@ -72,7 +78,51 @@ uint32_t clock_apb_divider(uint32_t field)
     case 7u:
         return 16u;
     default:
-        return 1u;
+        return 0u;
+    }
+}
+
+static uint32_t hpre_code(uint32_t divider)
+{
+    switch (divider) {
+    case 1u:
+        return 0u;
+    case 2u:
+        return 8u;
+    case 4u:
+        return 9u;
+    case 8u:
+        return 10u;
+    case 16u:
+        return 11u;
+    case 64u:
+        return 12u;
+    case 128u:
+        return 13u;
+    case 256u:
+        return 14u;
+    case 512u:
+        return 15u;
+    default:
+        return 0u;
+    }
+}
+
+static uint32_t apb_code(uint32_t divider)
+{
+    switch (divider) {
+    case 1u:
+        return 0u;
+    case 2u:
+        return 4u;
+    case 4u:
+        return 5u;
+    case 8u:
+        return 6u;
+    case 16u:
+        return 7u;
+    default:
+        return 0u;
     }
 }
 
@@ -82,45 +132,82 @@ void clock_update_from_registers(void)
     uint32_t sws = (cfgr & RCC_CFGR_SWS_MASK) >> 3;
     uint32_t d1cfgr = RCC_D1CFGR;
     uint32_t d2cfgr = RCC_D2CFGR;
-    uint32_t hsidiv = (RCC_CR & RCC_CR_HSIDIV_MASK) >> 3;
+    uint32_t d3cfgr = RCC_D3CFGR;
+    uint32_t hsidiv_field = (RCC_CR & RCC_CR_HSIDIV_MASK) >> 3;
     uint32_t d1cpre = clock_hpre_divider((d1cfgr & RCC_D1CFGR_D1CPRE_MASK) >> 8);
     uint32_t hpre = clock_hpre_divider(d1cfgr & RCC_D1CFGR_HPRE_MASK);
+    uint32_t d1ppre = clock_apb_divider((d1cfgr & RCC_D1CFGR_D1PPRE_MASK) >> 4);
+    uint32_t d2ppre1 = clock_apb_divider((d2cfgr & RCC_D2CFGR_D2PPRE1_MASK) >> 4);
     uint32_t d2ppre2 = clock_apb_divider((d2cfgr & RCC_D2CFGR_D2PPRE2_MASK) >> 8);
+    uint32_t d3ppre = clock_apb_divider((d3cfgr & RCC_D3CFGR_D3PPRE_MASK) >> 4);
     uint32_t sysclk = 0u;
 
+    g_clock.hsi_div = 1u << (hsidiv_field & 3u);
     g_clock.flash_latency = FLASH_ACR & FLASH_ACR_LATENCY_MASK;
     g_clock.flash_wrhighfreq = (FLASH_ACR & FLASH_ACR_WRHIGHFREQ_MASK) >> 4;
     g_clock.actual_vos = (PWR_CSR1 & PWR_CSR1_ACTVOS_MASK) >> 14;
+    g_clock.vos_configured = (PWR_D3CR & PWR_D3CR_VOS_MASK) >> 14;
     g_clock.pll_m = (RCC_PLLCKSELR >> RCC_PLLCKSELR_DIVM1_Pos) & 0x3Fu;
     g_clock.pll_n = RCC_PLL1DIVR & 0x1FFu;
     g_clock.pll_p = (RCC_PLL1DIVR >> RCC_PLL1DIVR_P1_Pos) & 0x7Fu;
+    g_clock.pll_q = (RCC_PLL1DIVR >> RCC_PLL1DIVR_Q1_Pos) & 0x7Fu;
+    g_clock.pll_r = (RCC_PLL1DIVR >> RCC_PLL1DIVR_R1_Pos) & 0x7Fu;
     g_clock.flags = 0u;
+    g_clock.pll_ref_hz = 0u;
+    g_clock.pll_vco_hz = 0u;
+
+    if (d1cpre == 0u || hpre == 0u || d1ppre == 0u || d2ppre1 == 0u ||
+        d2ppre2 == 0u || d3ppre == 0u) {
+        d1cpre = hpre = d1ppre = d2ppre1 = d2ppre2 = d3ppre = 1u;
+    }
+
     if ((RCC_CR & RCC_CR_PLL1RDY) != 0u) {
         g_clock.flags |= CLOCK_FLAG_PLL_LOCKED;
+        g_clock.pll_ref_hz = 0u;
+        g_clock.pll_vco_hz = 0u;
+        if ((RCC_PLLCKSELR & 0x3u) == RCC_PLLCKSELR_PLLSRC_HSI &&
+            g_clock.pll_m != 0u && g_clock.pll_p != 0u) {
+            g_clock.pll_ref_hz = (AMP_CLOCK_HSI_HZ / g_clock.hsi_div) / g_clock.pll_m;
+            g_clock.pll_vco_hz = g_clock.pll_ref_hz * g_clock.pll_n;
+        }
     }
     if ((SYSCFG_PWRCR & SYSCFG_PWRCR_ODEN) != 0u) {
         g_clock.flags |= CLOCK_FLAG_OVERDRIVE;
     }
+    g_clock.overdrive = (g_clock.flags & CLOCK_FLAG_OVERDRIVE) != 0u;
     if ((PWR_CR3 & PWR_CR3_LDOEN) != 0u) {
         g_clock.flags |= CLOCK_FLAG_LDO;
     }
 
     if (sws == RCC_CFGR_SWS_PLL1) {
-        uint32_t source = RCC_PLLCKSELR & 0x3u;
-        if (source == RCC_PLLCKSELR_PLLSRC_HSI && g_clock.pll_m != 0u && g_clock.pll_p != 0u) {
-            uint64_t reference = (uint64_t)AMP_CLOCK_HSI_HZ / g_clock.pll_m;
-            uint64_t vco = reference * g_clock.pll_n;
-            sysclk = (uint32_t)(vco / g_clock.pll_p);
+        if ((RCC_PLLCKSELR & 0x3u) == RCC_PLLCKSELR_PLLSRC_HSI &&
+            g_clock.pll_m != 0u && g_clock.pll_p != 0u &&
+            g_clock.pll_ref_hz >= AMP_PLL_INPUT_MIN_HZ &&
+            g_clock.pll_ref_hz <= AMP_PLL_INPUT_MAX_HZ &&
+            g_clock.pll_vco_hz >= AMP_PLL_VCO_WIDE_MIN_HZ &&
+            g_clock.pll_vco_hz <= AMP_PLL_VCO_WIDE_MAX_HZ) {
+            sysclk = (g_clock.pll_vco_hz / g_clock.pll_p) / d1cpre;
         }
     } else if (sws == RCC_CFGR_SWS_HSI) {
         g_clock.flags |= CLOCK_FLAG_HSI;
-        sysclk = AMP_CLOCK_HSI_HZ / (1u << hsidiv);
+        sysclk = (AMP_CLOCK_HSI_HZ / g_clock.hsi_div) / d1cpre;
     }
 
-    g_clock.sysclk_hz = sysclk / d1cpre;
-    g_clock.hclk_hz = g_clock.sysclk_hz / hpre;
+    g_clock.sysclk_hz = sysclk;
+    g_clock.hclk_hz = sysclk / hpre;
+    g_clock.pclk1_hz = g_clock.hclk_hz / d2ppre1;
     g_clock.pclk2_hz = g_clock.hclk_hz / d2ppre2;
+    g_clock.pclk4_hz = g_clock.hclk_hz / d3ppre;
     SystemCoreClock = g_clock.sysclk_hz;
+}
+
+static void read_identification(void)
+{
+    uint32_t idcode = DBGMCU_IDCODE;
+
+    g_clock.dev_id = idcode & DBGMCU_IDCODE_DEV_ID_MASK;
+    g_clock.rev_id = (idcode >> DBGMCU_IDCODE_REV_ID_Pos) & 0xFFFFu;
+    g_clock.sram_size_kib = 512u; /* AXI SRAM of the H743; DTCM/ITCM separate. */
 }
 
 static bool clock_fallback(uint32_t reason)
@@ -134,16 +221,16 @@ static bool clock_fallback(uint32_t reason)
     RCC_D1CFGR = 0u;
     RCC_D2CFGR = 0u;
     RCC_D3CFGR = 0u;
+    RCC_CR &= ~RCC_CR_HSIDIV_MASK; /* HSIDIV = /1 */
+    (void)wait_bits(RCC_BASE + 0x00u, RCC_CR_HSIRDY, RCC_CR_HSIRDY, WAIT_LIMIT_SHORT);
 
     SYSCFG_PWRCR &= ~SYSCFG_PWRCR_ODEN;
-    (void)wait_bits(PWR_BASE + 0x04u, PWR_CSR1_ACTVOSRDY, PWR_CSR1_ACTVOSRDY,
-                    WAIT_LIMIT_SHORT);
     PWR_D3CR = (PWR_D3CR & ~PWR_D3CR_VOS_MASK) | PWR_D3CR_VOS_SCALE1;
     (void)wait_bits(PWR_BASE + 0x04u, PWR_CSR1_ACTVOSRDY, PWR_CSR1_ACTVOSRDY,
                     WAIT_LIMIT_SHORT);
 
-    FLASH_ACR = FLASH_ACR_LATENCY(FLASH_LATENCY_SAFE) |
-                FLASH_ACR_WRHIGHFREQ(FLASH_WRHIGHFREQ_SAFE);
+    FLASH_ACR = FLASH_ACR_LATENCY(FLASH_LATENCY_FALLBACK) |
+                FLASH_ACR_WRHIGHFREQ(FLASH_WRHIGHFREQ_FALLBACK);
 
     clock_update_from_registers();
     g_clock.flags |= CLOCK_FLAG_FALLBACK;
@@ -151,17 +238,127 @@ static bool clock_fallback(uint32_t reason)
     if (g_clock.sysclk_hz == 0u) {
         g_clock.sysclk_hz = AMP_CLOCK_HSI_HZ;
         g_clock.hclk_hz = AMP_CLOCK_HSI_HZ;
+        g_clock.pclk1_hz = AMP_CLOCK_HSI_HZ;
         g_clock.pclk2_hz = AMP_CLOCK_HSI_HZ;
+        g_clock.pclk4_hz = AMP_CLOCK_HSI_HZ;
         SystemCoreClock = AMP_CLOCK_HSI_HZ;
+        g_clock.flags |= CLOCK_FLAG_HSI;
     }
+    (void)amp_clock_plan_build(&s_plan, AMP_CLOCK_PROFILE_HSI, AMP_CLOCK_HSI_HZ);
     return false;
+}
+
+static bool clock_configure_voltage(const amp_clock_plan *plan)
+{
+    uint32_t expected_vos;
+
+    if ((PWR_CR3 & PWR_CR3_LDOEN) == 0u) {
+        return false;
+    }
+    if (plan->overdrive) {
+        /* VOS0 is reached by first selecting VOS1 and then setting ODEN. */
+        PWR_D3CR = (PWR_D3CR & ~PWR_D3CR_VOS_MASK) | PWR_D3CR_VOS_SCALE1;
+        if (!wait_bits(PWR_BASE + 0x04u, PWR_CSR1_ACTVOSRDY, PWR_CSR1_ACTVOSRDY,
+                       WAIT_LIMIT_FAST)) {
+            return false;
+        }
+        SYSCFG_PWRCR |= SYSCFG_PWRCR_ODEN;
+        if (!wait_bits(PWR_BASE + 0x04u,
+                       PWR_CSR1_ACTVOSRDY | PWR_CSR1_ACTVOS_MASK,
+                       PWR_CSR1_ACTVOSRDY | PWR_CSR1_ACTVOS_SCALE0, WAIT_LIMIT_FAST) ||
+            (SYSCFG_PWRCR & SYSCFG_PWRCR_ODEN) == 0u) {
+            return false;
+        }
+        return true;
+    }
+
+    /* VOS1 without overdrive: valid on every H743 revision. */
+    SYSCFG_PWRCR &= ~SYSCFG_PWRCR_ODEN;
+    PWR_D3CR = (PWR_D3CR & ~PWR_D3CR_VOS_MASK) | PWR_D3CR_VOS_SCALE1;
+    expected_vos = PWR_D3CR_VOS_SCALE1;
+    if (!wait_bits(PWR_BASE + 0x04u,
+                   PWR_CSR1_ACTVOSRDY | PWR_CSR1_ACTVOS_MASK,
+                   PWR_CSR1_ACTVOSRDY | (expected_vos & PWR_CSR1_ACTVOS_MASK),
+                   WAIT_LIMIT_FAST)) {
+        return false;
+    }
+    return true;
+}
+
+static bool clock_configure_pll(const amp_clock_plan *plan)
+{
+    uint32_t cfgr;
+
+    /* PLL1 must be off while its dividers and source are rewritten. */
+    RCC_CR &= ~RCC_CR_PLL1ON;
+    if (!wait_bits(RCC_BASE + 0x00u, RCC_CR_PLL1RDY, 0u, WAIT_LIMIT_SHORT)) {
+        return false;
+    }
+    RCC_PLLCKSELR = ((plan->m & 0x3Fu) << RCC_PLLCKSELR_DIVM1_Pos) |
+                    RCC_PLLCKSELR_PLLSRC_HSI;
+    /* RGE=3 (8..16 MHz input), wide VCO, P/Q/R outputs enabled. */
+    cfgr = (3u << 2) | RCC_PLLCFGR_DIVP1EN | RCC_PLLCFGR_DIVQ1EN |
+           RCC_PLLCFGR_DIVR1EN;
+    RCC_PLLCFGR = cfgr;
+    RCC_PLL1DIVR = ((plan->n & 0x1FFu) << RCC_PLL1DIVR_N1_Pos) |
+                   ((plan->p & 0x7Fu) << RCC_PLL1DIVR_P1_Pos) |
+                   ((plan->q & 0x7Fu) << RCC_PLL1DIVR_Q1_Pos) |
+                   ((plan->r & 0x7Fu) << RCC_PLL1DIVR_R1_Pos);
+    RCC_PLL1FRACR = 0u;
+    RCC_CR |= RCC_CR_PLL1ON;
+    return wait_bits(RCC_BASE + 0x00u, RCC_CR_PLL1RDY, RCC_CR_PLL1RDY, WAIT_LIMIT_FAST);
+}
+
+static void clock_apply_dividers(const amp_clock_plan *plan)
+{
+    RCC_D1CFGR = ((plan->d1cpre == 1u ? 0u : hpre_code(plan->d1cpre)) << 8) |
+                 hpre_code(plan->hpre) |
+                 (apb_code(plan->d1ppre) << 4);
+    RCC_D2CFGR = (apb_code(plan->d2ppre1) << 4) | (apb_code(plan->d2ppre2) << 8);
+    RCC_D3CFGR = (apb_code(plan->d3ppre) << 4);
+    dsb();
+    isb();
+}
+
+static bool clock_verify_plan(const amp_clock_plan *plan)
+{
+    if (g_clock.sysclk_hz != plan->sysclk_hz ||
+        g_clock.hclk_hz != plan->hclk_hz ||
+        g_clock.pclk2_hz != plan->pclk2_hz ||
+        g_clock.pclk1_hz != plan->pclk1_hz ||
+        g_clock.pll_m != plan->m || g_clock.pll_n != plan->n ||
+        g_clock.pll_p != plan->p || g_clock.pll_q != plan->q ||
+        g_clock.pll_r != plan->r ||
+        g_clock.pll_ref_hz != plan->ref_hz ||
+        g_clock.pll_vco_hz != plan->vco_hz ||
+        g_clock.pclk4_hz != plan->pclk4_hz ||
+        g_clock.flash_latency < plan->flash_latency ||
+        g_clock.flash_wrhighfreq < plan->flash_wrhighfreq) {
+        return false;
+    }
+    if (plan->overdrive) {
+        if ((g_clock.flags & CLOCK_FLAG_OVERDRIVE) == 0u ||
+            g_clock.actual_vos != (PWR_CSR1_ACTVOS_SCALE0 >> 14)) {
+            return false;
+        }
+    } else if (g_clock.actual_vos != (PWR_CSR1_ACTVOS_SCALE1 >> 14)) {
+        return false;
+    }
+    return true;
 }
 
 bool clock_init(void)
 {
+    amp_clock_plan selected;
+    bool ok;
+
+    read_identification();
+    (void)amp_clock_plan_build(&s_plan, AMP_CLOCK_PROFILE_HSI, AMP_CLOCK_HSI_HZ);
     g_clock.sysclk_hz = AMP_CLOCK_HSI_HZ;
     g_clock.hclk_hz = AMP_CLOCK_HSI_HZ;
+    g_clock.pclk1_hz = AMP_CLOCK_HSI_HZ;
     g_clock.pclk2_hz = AMP_CLOCK_HSI_HZ;
+    g_clock.pclk4_hz = AMP_CLOCK_HSI_HZ;
     g_clock.flags = 0u;
     g_clock.fallback_reason = CLOCK_FALLBACK_NONE;
     SystemCoreClock = AMP_CLOCK_HSI_HZ;
@@ -184,59 +381,32 @@ bool clock_init(void)
     RCC_APB4ENR |= RCC_APB4ENR_SYSCFGEN;
     (void)RCC_APB4ENR;
 
-    /*
-     * VOS0 on revision-V H743 parts: select VOS1 first, wait for the
-     * regulator, enable overdrive in SYSCFG_PWRCR, then confirm that the
-     * active voltage scale readback really became scale 0.  Overdrive is
-     * only valid when the internal LDO is enabled.
-     */
-    if ((PWR_CR3 & PWR_CR3_LDOEN) == 0u) {
-        return clock_fallback(CLOCK_FALLBACK_NO_LDO);
+    if (!amp_clock_plan_select(&selected, g_clock.rev_id,
+                              AMP_CLOCK_FORCE_CONSERVATIVE != 0,
+                              AMP_CLOCK_HSI_HZ)) {
+        return clock_fallback(CLOCK_FALLBACK_HSI);
     }
-    PWR_D3CR = (PWR_D3CR & ~PWR_D3CR_VOS_MASK) | PWR_D3CR_VOS_SCALE1;
-    if (!wait_bits(PWR_BASE + 0x04u, PWR_CSR1_ACTVOSRDY, PWR_CSR1_ACTVOSRDY,
-                   WAIT_LIMIT_FAST)) {
-        return clock_fallback(CLOCK_FALLBACK_OVERDRIVE);
+    if (selected.profile == AMP_CLOCK_PROFILE_480 &&
+        !amp_clock_plan_supported_by_revision(&selected, g_clock.rev_id)) {
+        return clock_fallback(CLOCK_FALLBACK_REVISION);
     }
-    SYSCFG_PWRCR |= SYSCFG_PWRCR_ODEN;
-    if (!wait_bits(PWR_BASE + 0x04u, PWR_CSR1_ACTVOSRDY, PWR_CSR1_ACTVOSRDY,
-                   WAIT_LIMIT_FAST) ||
-        (PWR_CSR1 & PWR_CSR1_ACTVOS_MASK) != PWR_CSR1_ACTVOS_SCALE0 ||
-        (SYSCFG_PWRCR & SYSCFG_PWRCR_ODEN) == 0u) {
+
+    if (!clock_configure_voltage(&selected)) {
         return clock_fallback(CLOCK_FALLBACK_OVERDRIVE);
     }
 
-    /* Four wait states at 240 MHz HCLK in VOS0 (RM0433 table 17). */
-    FLASH_ACR = FLASH_ACR_LATENCY(FLASH_LATENCY_FAST) |
-                FLASH_ACR_WRHIGHFREQ(FLASH_WRHIGHFREQ_FAST);
+    FLASH_ACR = FLASH_ACR_LATENCY(selected.flash_latency) |
+                FLASH_ACR_WRHIGHFREQ(selected.flash_wrhighfreq);
     if ((FLASH_ACR & (FLASH_ACR_LATENCY_MASK | FLASH_ACR_WRHIGHFREQ_MASK)) !=
-        (FLASH_ACR_LATENCY(FLASH_LATENCY_FAST) |
-         FLASH_ACR_WRHIGHFREQ(FLASH_WRHIGHFREQ_FAST))) {
+        (FLASH_ACR_LATENCY(selected.flash_latency) |
+         FLASH_ACR_WRHIGHFREQ(selected.flash_wrhighfreq))) {
         return clock_fallback(CLOCK_FALLBACK_FLASH);
     }
 
-    /*
-     * PLL1: HSI 64 MHz / M=4 = 16 MHz reference, N=60 -> 960 MHz VCO,
-     * P=2 -> 480 MHz CPU clock.  PLL1RGE=3 covers the 8..16 MHz input
-     * range and PLL1VCOSEL=0 selects the wide VCO range.
-     */
-    RCC_PLLCKSELR = ((PLL_M & 0x3Fu) << RCC_PLLCKSELR_DIVM1_Pos) |
-                    RCC_PLLCKSELR_PLLSRC_HSI;
-    RCC_PLLCFGR = (3u << 2) | RCC_PLLCFGR_DIVP1EN;
-    RCC_PLL1DIVR = (PLL_N << RCC_PLL1DIVR_N1_Pos) |
-                   (PLL_P << RCC_PLL1DIVR_P1_Pos) |
-                   (PLL_P << RCC_PLL1DIVR_Q1_Pos) |
-                   (PLL_P << RCC_PLL1DIVR_R1_Pos);
-    RCC_PLL1FRACR = 0u;
-    RCC_CR |= RCC_CR_PLL1ON;
-    if (!wait_bits(RCC_BASE + 0x00u, RCC_CR_PLL1RDY, RCC_CR_PLL1RDY, WAIT_LIMIT_FAST)) {
+    if (!clock_configure_pll(&selected)) {
         return clock_fallback(CLOCK_FALLBACK_PLL_LOCK);
     }
-
-    /* Keep HCLK at 240 MHz and both APB domains at 120 MHz. */
-    RCC_D1CFGR = (RCC_DIV_DIV1 << 8) | (RCC_HPRE_DIV2 << 0) | (RCC_APB_DIV2 << 4);
-    RCC_D2CFGR = (RCC_APB_DIV2 << 4) | (RCC_APB_DIV2 << 8);
-    RCC_D3CFGR = (RCC_APB_DIV2 << 4);
+    clock_apply_dividers(&selected);
 
     RCC_CFGR = (RCC_CFGR & ~RCC_CFGR_SW_MASK) | RCC_CFGR_SW_PLL1;
     if (!wait_bits(RCC_BASE + 0x10u, RCC_CFGR_SWS_MASK, RCC_CFGR_SWS_PLL1,
@@ -245,14 +415,26 @@ bool clock_init(void)
     }
 
     clock_update_from_registers();
-    if (g_clock.sysclk_hz != AMP_CLOCK_TARGET_SYSCLK ||
-        g_clock.hclk_hz != AMP_CLOCK_TARGET_HCLK) {
+    ok = clock_verify_plan(&selected);
+    if (!ok) {
         return clock_fallback(CLOCK_FALLBACK_READBACK);
     }
 
+    s_plan = selected;
     g_clock.flags |= CLOCK_FLAG_READBACK;
+    if (selected.profile == AMP_CLOCK_PROFILE_400) {
+        g_clock.flags |= CLOCK_FLAG_CONSERVATIVE;
+        if (!AMP_CLOCK_FORCE_CONSERVATIVE && g_clock.rev_id < AMP_REV_ID_V) {
+            g_clock.flags |= CLOCK_FLAG_REV_GATED;
+        }
+    }
     g_clock.fallback_reason = CLOCK_FALLBACK_NONE;
     return true;
+}
+
+const amp_clock_plan *clock_active_plan(void)
+{
+    return &s_plan;
 }
 
 void fpu_init(void)
@@ -302,10 +484,12 @@ void mpu_init(void)
     /* 2: DTCM (state slot and stacks), normal non-cacheable, XN. */
     mpu_region(2u, DTCM_BASE, DTCM_SIZE,
                MPU_RASR_AP(3u) | MPU_RASR_TEX(1u) | MPU_RASR_S | MPU_RASR_XN);
-    /* 3: AXI SRAM for .data/.bss and protocol buffers, write-back, XN. */
+    /* 3: AXI SRAM for .data/.bss and protocol buffers, write-back, XN.
+     * Single-core image: S=0 avoids marking the region shareable, which keeps
+     * write-allocate behaviour on Cortex-M7. */
     mpu_region(3u, AXI_BASE, AXI_SIZE,
                MPU_RASR_AP(3u) | MPU_RASR_TEX(0u) | MPU_RASR_C |
-               MPU_RASR_B | MPU_RASR_S | MPU_RASR_XN);
+               MPU_RASR_B | MPU_RASR_XN);
     /* 4 + 5: D2 SRAM is 288 KiB; MPU regions must be a power of two. */
     mpu_region(4u, D2_BASE, 256u * 1024u,
                MPU_RASR_AP(3u) | MPU_RASR_TEX(1u) | MPU_RASR_S | MPU_RASR_XN);
@@ -426,6 +610,75 @@ uint32_t dwt_cycles(void)
     return DWT_CYCCNT;
 }
 
+void iwdg_init(void)
+{
+#if defined(AMP_ENABLE_IWDG) && (AMP_ENABLE_IWDG != 0)
+    /* LSI ~32 kHz, /256, reload 0xFFF -> about 32 s.  Long enough for the
+     * diagnostic protocol, short enough to recover a hung DSP call. */
+    IWDG_KR = IWDG_KR_UNLOCK;
+    IWDG_PR = 6u;   /* /256 */
+    IWDG_RLR = 0xFFFu;
+    while ((IWDG_SR & 3u) != 0u) {
+        nop();
+    }
+    IWDG_KR = IWDG_KR_RELOAD;
+    IWDG_KR = IWDG_KR_ENABLE;
+#endif
+}
+
+void iwdg_refresh(void)
+{
+#if defined(AMP_ENABLE_IWDG) && (AMP_ENABLE_IWDG != 0)
+    IWDG_KR = IWDG_KR_RELOAD;
+#endif
+}
+
+void stack_init_instrumentation(void)
+{
+    uint32_t *word;
+    uint32_t *limit;
+
+    /* Preserve the active reset/SystemInit frames: paint only below them. */
+    limit = (uint32_t *)(uintptr_t)(get_msp() - STACK_PAINT_MARGIN);
+    for (word = (uint32_t *)(uintptr_t)_sstack; word < limit; ++word) {
+        *word = STACK_PAINT_WORD;
+    }
+    dsb();
+}
+
+uint32_t stack_size_bytes(void)
+{
+    return (uint32_t)((uintptr_t)_estack - (uintptr_t)_sstack);
+}
+
+uint32_t stack_high_water_bytes(void)
+{
+    const uint32_t *word;
+    const uint32_t *end = (const uint32_t *)(uintptr_t)_estack;
+
+    for (word = (const uint32_t *)(uintptr_t)_sstack; word < end; ++word) {
+        if (*word != STACK_PAINT_WORD) {
+            return (uint32_t)((uintptr_t)end - (uintptr_t)word);
+        }
+    }
+    return 0u;
+}
+
+uint32_t stack_free_bytes(void)
+{
+    uint32_t used = stack_high_water_bytes();
+
+    return (stack_size_bytes() > used) ? (stack_size_bytes() - used) : 0u;
+}
+
+bool stack_instrumentation_ok(void)
+{
+    uint32_t used = stack_high_water_bytes();
+
+    return (_estack > _sstack) && (used <= stack_size_bytes()) &&
+           (used >= STACK_PAINT_MARGIN);
+}
+
 void SystemInit(void)
 {
     irq_disable();
@@ -435,6 +688,7 @@ void SystemInit(void)
     mpu_init();
     cache_init();
     (void)dwt_init();
+    stack_init_instrumentation();
 
     /* Precise faults for diagnostics.  Unaligned accesses are intentionally
      * left enabled; the protocol code does not require trapping them. */

@@ -168,6 +168,16 @@ def main(argv: list[str] | None = None) -> int:
                 fault_stack["address"] + fault_stack["size"] <= STATE_BASE,
                 "fault stack overlaps the AMP state slot")
 
+        scratch = sections.get(".dtcm_scratch")
+        require(scratch is not None, "ELF has no .dtcm_scratch section")
+        require(scratch["type"] == "NOBITS", ".dtcm_scratch must be NOBITS/NOLOAD")
+        require(scratch["address"] == 0x2001CC00,
+                f".dtcm_scratch at {scratch['address']:#x}, expected 0x2001cc00")
+        require(scratch["size"] == 0x1000,
+                f".dtcm_scratch size {scratch['size']:#x}, expected 0x1000")
+        require(scratch["address"] + scratch["size"] <= STACK_BASE,
+                ".dtcm_scratch overlaps the main stack")
+
         vector = sections.get(".isr_vector")
         require(vector is not None and vector["address"] == 0x08000000,
                 ".isr_vector must be at 0x08000000")
@@ -207,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  .overlay_window  {overlay['address']:#010x} + {overlay['size']:#x}")
         print(f"  .stack           {stack['address']:#010x} + {stack['size']:#x}")
         print(f"  .fault_stack     {fault_stack['address']:#010x} + {fault_stack['size']:#x}")
+        print(f"  .dtcm_scratch    {scratch['address']:#010x} + {scratch['size']:#x}")
         return 0
     except Failure as error:
         print(f"check_map: FAIL: {error}", file=sys.stderr)

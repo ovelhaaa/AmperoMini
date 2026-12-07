@@ -47,6 +47,11 @@ jobs:
       - run: python -B dsp-lab/tools/sdram_independence.py --models all --json /tmp/m015_sdram.json
         env:
           AMPERO_LAB_NATIVE_GUARD: '1'
+      - run: python -B dsp-lab/tools/validate_m16.py --models priority --mode all --quick --json /tmp/m16_priority.json
+        env:
+          AMPERO_LAB_NATIVE_GUARD: '1'
+      - run: python -B dsp-lab/tools/cab_fir_bench.py
+      - run: python -B dsp-lab/tools/benchmark_m16.py --models priority --blocks 4 --json /tmp/m16_benchmark.json
   firmware:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
@@ -77,3 +82,19 @@ jobs:
             --map dsp-lab/targets/stm32h743/build/firmware.map
       - name: Protocol self-test
         run: python -B dsp-lab/tools/validate_stm32.py --self-test
+      - name: Build the test-only profile (no proprietary assets)
+        run: |
+          cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-test -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" \
+            -DAMP_ASSET_PROFILE=test
+          cmake --build dsp-lab/targets/stm32h743/build-test
+      - name: Verify test-only linker map
+        run: |
+          python -B dsp-lab/targets/stm32h743/tools/check_map.py \
+            --elf dsp-lab/targets/stm32h743/build-test/firmware.elf \
+            --map dsp-lab/targets/stm32h743/build-test/firmware.map
+      - name: Synthetic offline reference (no hardware)
+        run: |
+          python -B dsp-lab/tools/validate_stm32.py \
+            --synthetic-json dsp-lab/targets/stm32h743/build-test/generated/synthetic_overlay.json \
+            --blocks 4 --json dsp-lab/targets/stm32h743/build-test/synthetic_reference.json

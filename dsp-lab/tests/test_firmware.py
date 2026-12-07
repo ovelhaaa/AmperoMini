@@ -55,3 +55,36 @@ class ManifestInventoryTests(unittest.TestCase):
                                              "scatter_function", "self_pointer_literal",
                                              "self_pointer_pool", "self_pointer_table"},
                               path.name)
+
+
+class RuntimeSourceContractTests(unittest.TestCase):
+    """Guard the M1.6 contract at the source level as well as at run time."""
+
+    def setUp(self):
+        self.source = (TARGET / "src" / "overlay.c").read_text(encoding="utf-8")
+
+    def function_body(self, name):
+        start = self.source.index(f"bool {name}(")
+        end = self.source.index("\n}\n", start)
+        return self.source[start:end]
+
+    def test_set_params_does_not_reset_state(self):
+        body = self.function_body("amp_set_params")
+        self.assertNotIn("zero_state", body)
+        self.assertNotIn("amp_init_with_phase", body)
+        self.assertNotIn("amp_param_bank_reset", body)
+        self.assertIn("amp_param_bank_publish", body)
+
+    def test_process_snapshots_parameters(self):
+        start = self.source.index("bool amp_process(")
+        end = self.source.index("\n}\n", start)
+        body = self.source[start:end]
+        self.assertIn("amp_param_bank_snapshot", body)
+        self.assertNotIn("zero_state", body)
+
+    def test_clock_plan_uses_valid_vco(self):
+        header = (TARGET / "include" / "clock_plan.h").read_text(encoding="utf-8")
+        self.assertIn("AMP_PLL_VCO_WIDE_MAX_HZ 836000000u", header)
+        self.assertIn("value.n = 30u;", header)
+        self.assertIn("value.p = 1u;", header)
+        self.assertNotIn("960000000u", header)

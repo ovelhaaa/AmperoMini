@@ -119,6 +119,16 @@ SECTIONS
         _efault_stack = .;
     } > DTCM_LOW
 
+    /* 4 KiB of otherwise unused DTCM, used by the memory self-test. */
+    .dtcm_scratch (NOLOAD) :
+    {
+        . = ORIGIN(DTCM_MID);
+        _sdtcm_scratch = .;
+        KEEP(*(.dtcm_scratch))
+        . = _sdtcm_scratch + 0x1000;
+        _edtcm_scratch = .;
+    } > DTCM_MID
+
     .stack (NOLOAD) :
     {
         . = ORIGIN(STACK);
@@ -142,6 +152,9 @@ ASSERT(ADDR(.stack) >= 0x2001CC00, "stack must not overlap the AMP state slot")
 ASSERT(_estack == 0x20020000, "stack must end at the top of DTCM")
 ASSERT(_estack - _sstack == __stack_size, "stack size mismatch")
 ASSERT(_efault_stack <= 0x2001B400, "fault stack must stay below the AMP state slot")
+ASSERT(ADDR(.dtcm_scratch) == 0x2001CC00, "dtcm scratch must start at 0x2001CC00")
+ASSERT(SIZEOF(.dtcm_scratch) == 0x1000, "dtcm scratch must be 4 KiB")
+ASSERT(ADDR(.stack) >= 0x2001DC00, "stack must not overlap the dtcm scratch")
 ASSERT(ADDR(.overlay_window) == 0x00008000, "overlay window must start at 0x8000")
 ASSERT(SIZEOF(.overlay_window) == 0x8000, "overlay window must be 32 KiB")
 ASSERT(ADDR(.data) >= 0x24000000, "data must be in AXI SRAM")

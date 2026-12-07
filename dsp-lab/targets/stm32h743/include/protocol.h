@@ -12,6 +12,11 @@
  *   offset 14 u16 reserved
  *   offset 16 u32 CRC-32 over bytes [0..15] and the payload
  *   offset 20 payload
+ *
+ * Protocol version 1 is unchanged; the M1.6 additions are new command types
+ * with their own replies, so an M1.5 client keeps working.  PARAMS keeps its
+ * 32-byte request payload but now performs a live, state-preserving update; use
+ * RESET for a full state reset.
  */
 #ifndef AMP_PROTOCOL_H
 #define AMP_PROTOCOL_H
@@ -21,7 +26,7 @@
 
 #define AMP_PROTO_MAGIC 0x314D5041u
 #define AMP_PROTO_VERSION 1u
-#define AMP_FIRMWARE_VERSION 1u
+#define AMP_FIRMWARE_VERSION 2u
 #define AMP_PROTO_HEADER_SIZE 20u
 #define AMP_PROTO_MAX_PAYLOAD 8192u
 #define AMP_PROTO_MAX_FRAME (AMP_PROTO_HEADER_SIZE + AMP_PROTO_MAX_PAYLOAD)
@@ -39,6 +44,10 @@
 #define AMP_MSG_RESET 0x07u
 #define AMP_MSG_UNLOAD 0x08u
 #define AMP_MSG_GET_FAULT 0x09u
+#define AMP_MSG_SET_CONTROL 0x0Au
+#define AMP_MSG_DIAG 0x0Bu
+#define AMP_MSG_SELFTEST 0x0Cu
+#define AMP_MSG_GET_PARAM 0x0Du
 
 /* Device -> host. */
 #define AMP_MSG_PING_REPLY 0x81u
@@ -51,6 +60,10 @@
 #define AMP_MSG_UNLOAD_REPLY 0x88u
 #define AMP_MSG_FAULT_REPLY 0x89u
 #define AMP_MSG_FAULT_EVENT 0x8Au
+#define AMP_MSG_CONTROL_REPLY 0x8Bu
+#define AMP_MSG_DIAG_REPLY 0x8Cu
+#define AMP_MSG_SELFTEST_REPLY 0x8Du
+#define AMP_MSG_PARAM_REPLY 0x8Eu
 
 #define AMP_REPLY_TO(type) ((uint8_t)((type) | 0x80u))
 
@@ -68,14 +81,18 @@
 #define AMP_STATUS_TIMEOUT 10u
 #define AMP_STATUS_VERSION 11u
 #define AMP_STATUS_INTERNAL 12u
+#define AMP_STATUS_BAD_PARAM 13u
 
 /* Clock-flag bits exposed in INFO (subset of system.h). */
 #define AMP_CLOCK_FLAG_FALLBACK 0x1u
 
-/* INFO payload size, in bytes. */
+/* Payload sizes, in bytes. */
 #define AMP_INFO_PAYLOAD_SIZE 160u
 #define AMP_LOAD_PAYLOAD_SIZE 64u
 #define AMP_FAULT_PAYLOAD_SIZE 64u
+#define AMP_DIAG_PAYLOAD_SIZE 256u
+#define AMP_SELFTEST_PAYLOAD_SIZE 128u
+#define AMP_PARAM_PAYLOAD_SIZE 40u
 
 void protocol_init(void);
 void protocol_poll(void);

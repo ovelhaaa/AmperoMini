@@ -1,3 +1,4 @@
 # Locally generated overlay payloads and build outputs are never published.
 assets/
 build/
+build*/

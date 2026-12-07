@@ -35,6 +35,22 @@
 
 前往 [Hotone 官网](https://www.hotone.com/)，在页面底部的 **Software** 下载适用于 Ampero Mini 的 PC 编辑器。安装后，用 USB 连接设备与电脑，在编辑器的固件升级功能中选择 `Tools/Output/` 中刚生成的 `.bin` 固件包，按提示完成升级。
 
+### 研究里程碑 / Research milestone
+
+`dsp-lab/` 是独立的非商业研究环境，用于验证 Ampero Mini 的 AMP/CAB 算法在
+STM32H743 上的原生执行。M1.6 的结论、测试、时钟/内存审计和硬件鉴定流程见
+[dsp-lab/README.md](dsp-lab/README.md) 与
+[dsp-lab/docs/M16_FINAL_REPORT.md](dsp-lab/docs/M16_FINAL_REPORT.md)。该里程碑
+尚未在物理硬件上执行，不改变上文的固件构建与打包流程。
+
+`dsp-lab/` is an independent, non-commercial research environment that
+validates the Ampero Mini AMP/CAB algorithms for native execution on the
+STM32H743. M1.6 results, tests, clock/memory audits and the hardware
+qualification procedure are in [dsp-lab/README.md](dsp-lab/README.md) and
+[dsp-lab/docs/M16_FINAL_REPORT.md](dsp-lab/docs/M16_FINAL_REPORT.md). Physical
+hardware execution is still pending; the firmware build and packaging workflow
+above is unchanged.
+
 ### 许可证与项目声明
 
 源码的使用、修改及分发条件以项目许可证为准。请一并阅读项目声明。[许可证](LICENSE) · [中文声明](DISCLAIMER_CN.md) · [英文声明](DISCLAIMER_EN.md)

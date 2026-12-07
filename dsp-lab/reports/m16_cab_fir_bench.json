@@ -1,0 +1,17 @@
+{
+  "schema": "ampero-m16-cab-fir-benchmark/1",
+  "physical_execution": false,
+  "host": true,
+  "note": "host x86 timing, not Cortex-M7 cycles; CMSIS-DSP arm_fir_f32 is present in the SDK archive but is not integrated or measured here",
+  "taps": 1024,
+  "frames": 64,
+  "direct_fir_ns_per_block": 51500.0,
+  "partitioned_fft_ns_per_block": 4500.0,
+  "speedup_partitioned_vs_direct": 11.444444444444445,
+  "decision": "keep the partitioned portable convolution as the reference; do not replace the default until CMSIS-DSP FIR is timed on the STM32H743 with the real IR and memory placement",
+  "raw": [
+    "host_fir_bench: direct_ns_per_block=51500.0 partitioned_ns_per_block=4500.0",
+    "host_fir_bench: taps=1024 frames=64 iterations=2000",
+    "note: host x86 measurement; not a Cortex-M7 cycle count"
+  ]
+}
