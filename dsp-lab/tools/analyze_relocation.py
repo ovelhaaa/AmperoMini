@@ -262,11 +262,11 @@ def classify(store, group, model_id, *, dynamic=None):
         for record in table:
             offset = record["offset"]
             add(offset, record["source"], "scatter_source", "confirmed",
-                [dict(type="scatter_table", table=hex(table[0]["offset"] - base),
+                [dict(type="scatter_table", table=hex(base + table[0]["offset"]),
                       source=hex(record["source"]), destination=hex(record["destination"]),
                       length=record["length"])])
             add(offset + 12, record["function"], "scatter_function", "confirmed",
-                [dict(type="scatter_table", table=hex(table[0]["offset"] - base),
+                [dict(type="scatter_table", table=hex(base + table[0]["offset"]),
                       helper=hex(record["function"]))])
 
     # Literal loads.
