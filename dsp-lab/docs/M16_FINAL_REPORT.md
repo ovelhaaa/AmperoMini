@@ -98,8 +98,8 @@ Branch: `m1.6-runtime-hardening`.
 
 | Build | Flash usada | `.text` | `.data` | `.bss` | Assets |
 |---|---:|---:|---:|---:|---:|
-| `priority` | 89.460 B (4,27%) | 89.444 | 16 | 131.096 | 6 |
-| `test` (sintético) | 21.348 B | 21.332 | 16 | 131.096 | 1 |
+| `priority` | 89.588 B (4,27%) | 89.572 | 16 | 131.096 | 6 |
+| `test` (sintético) | 21.476 B | 21.460 | 16 | 131.096 | 1 |
 
 Mapa: `.amp_state` em `0x2001B400+0x1800`; `.overlay_window` em
 `0x00008000+0x8000`; `.stack` em `0x2001E000+0x2000`; `.fault_stack` em

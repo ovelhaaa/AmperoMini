@@ -39,8 +39,8 @@ No physical STM32H743 execution was performed in this branch.
   bug).
 - 69 unit/host tests pass, 3 conditional skips; 21 CAB tests; 9/9 protocol
   self-tests.
-- Firmware builds: `priority` (6 assets, 89,460 B flash) and `test` (synthetic,
-  21,348 B flash); `check_map` PASS.
+- Firmware builds: `priority` (6 assets, 89,588 B flash) and `test` (synthetic,
+  21,476 B flash); `check_map` PASS.
 - Benchmarks: 52 JIT models, 7,100–106,130 instructions per 64-frame block
   (median 54,986); AMP:4 stress path ~255k. Host/Unicorn only, not M7 cycles.
 

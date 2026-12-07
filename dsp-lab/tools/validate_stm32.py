@@ -311,7 +311,7 @@ def decode_params(payload: bytes) -> dict:
 
 
 def decode_diag(payload: bytes) -> dict:
-    if len(payload) != 256:
+    if len(payload) != 288:
         raise ProtocolError(f"DIAG reply length {len(payload)}")
     if struct.unpack_from("<I", payload, 0)[0] != 0x47414944:
         raise ProtocolError("DIAG magic")
@@ -334,6 +334,11 @@ def decode_diag(payload: bytes) -> dict:
         "ascii", "replace")
     diag["asset_id"] = payload[224:256].split(b"\x00", 1)[0].decode(
         "ascii", "replace")
+    diag["cache_ccr"] = struct.unpack_from("<I", payload, 256)[0]
+    diag["cache_enabled"] = bool(struct.unpack_from("<I", payload, 260)[0])
+    diag["cpacr"] = struct.unpack_from("<I", payload, 264)[0]
+    diag["fpu_ok"] = bool(struct.unpack_from("<I", payload, 268)[0])
+    diag["dwt_ok_confirm"] = bool(struct.unpack_from("<I", payload, 272)[0])
     diag["clock_flag_names"] = [name for bit, name in CLOCK_FLAGS.items()
                                 if diag["clock_flags"] & (1 << bit)]
     diag["physical_execution_claimed"] = False
@@ -971,7 +976,7 @@ def run_self_tests() -> dict:
         params = decode_params(struct.pack("<II", 789, 0x2001B400))
         assert params["update_cycles"] == 789
 
-        diag_payload = bytearray(256)
+        diag_payload = bytearray(288)
         struct.pack_into("<I", diag_payload, 0, 0x47414944)
         struct.pack_into("<HH", diag_payload, 4, VERSION, 2)
         struct.pack_into("<46I", diag_payload, 8, *(
@@ -983,6 +988,8 @@ def run_self_tests() -> dict:
              0x8000, 0x8000, 0x2001B400, 0x1800]))
         diag_payload[192:192 + 10] = b"git:abcdef"
         diag_payload[224:224 + 13] = b"assets:123456"
+        struct.pack_into("<5I", diag_payload, 256, 0x00030000, 1, 0x00F00000,
+                         1, 1)
         diag = decode_diag(bytes(diag_payload))
         assert diag["sysclk_hz"] == 480000000
         assert diag["state_base"] == 0x2001B400
@@ -990,6 +997,7 @@ def run_self_tests() -> dict:
         assert diag["build_id"] == "git:abcdef"
         assert diag["overdrive"] == 1
         assert "overdrive" in diag["clock_flag_names"]
+        assert diag["cache_enabled"] and diag["fpu_ok"]
 
         selftest_payload = bytearray(128)
         struct.pack_into("<5I", selftest_payload, 0, 0x54534554, 8, 0, 0xF, 1234)
@@ -1294,6 +1302,7 @@ def main(argv: list[str] | None = None) -> int:
               f"sysclk={diag['sysclk_hz']} pll_vco={diag['pll_vco_hz']} "
               f"latency={diag['flash_latency']} overdrive={diag['overdrive']} "
               f"stack={diag['stack_high_water']}/{diag['stack_size']} B "
+              f"cache={int(diag['cache_enabled'])} fpu={int(diag['fpu_ok'])} "
               f"boot_failures={diag['boot_failures']} "
               f"state_crc={diag['state_crc32']:#010x}")
         if diag["pll_vco_hz"] and not (192000000 <= diag["pll_vco_hz"] <= 836000000):

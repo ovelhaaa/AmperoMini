@@ -107,10 +107,10 @@
     "asset_count": 6,
     "asset_set_sha256": "4c96c4955dfca2b8974e7dde06d4d6e58dfe1d171fd02acb187fde756442bfe6",
     "size": {
-      "text": 89444,
+      "text": 89572,
       "data": 16,
       "bss": 131096,
-      "dec": 220556
+      "dec": 220684
     }
   },
   "priority_full_trace": {

@@ -5,16 +5,16 @@
   "asset_count": 1,
   "asset_set_sha256": "e49505855b2a02244504b49d45f774b9cf902bed2eae91c48f1fe3390c13310b",
   "size": {
-    "text": 21332,
+    "text": 21460,
     "data": 16,
     "bss": 131096,
-    "dec": 152444
+    "dec": 152572
   },
   "sections": {
     ".text": {
       "type": "PROGBITS",
       "address": 134218392,
-      "size": 20668,
+      "size": 20796,
       "flags": "AX"
     },
     ".data": {

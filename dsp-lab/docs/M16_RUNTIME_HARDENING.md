@@ -78,7 +78,7 @@ catálogo. As mesmas convenções são usadas pelo renderizador e pelos testes.
 |---|---|---|
 | `PARAMS` (0x06) | 15×u16 + tempo | **live update**, preserva estado; resposta `update_cycles, state_base` |
 | `SET_CONTROL` (0x0A) | `u8 enable, u8 bypass, u16 tempo` | publica controle |
-| `DIAG` (0x0B) | vazio | 256 bytes: revisão, PLL, VCO, VOS, stack, memória, gerações, CRC do estado |
+| `DIAG` (0x0B) | vazio | 288 bytes: revisão, PLL, VCO, VOS, stack, memória, gerações, CRC do estado |
 | `SELFTEST` (0x0C) | vazio ou `u32 groups` | testes on-target (128 bytes) |
 | `GET_PARAM` (0x0D) | `u16 model, u8 index` | nome, máximo, default |
 | `RESET` (0x07) | vazio | reset completo explícito |

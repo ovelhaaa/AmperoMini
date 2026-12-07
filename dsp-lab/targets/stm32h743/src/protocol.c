@@ -443,6 +443,15 @@ static void build_diag(uint8_t out[AMP_DIAG_PAYLOAD_SIZE])
     put_u32le(out + 188u, AMP_STATE_SIZE);
     copy_text(out + 192u, 32u, AMP_BUILD_ID);
     copy_text(out + 224u, 32u, AMP_ASSET_SET_ID);
+    put_u32le(out + 256u, SCB_CCR);
+    put_u32le(out + 260u,
+              ((SCB_CCR & (SCB_CCR_IC | SCB_CCR_DC)) == (SCB_CCR_IC | SCB_CCR_DC))
+                  ? 1u : 0u);
+    put_u32le(out + 264u, SCB_CPACR);
+    put_u32le(out + 268u,
+              (boot->detail[4] == 0x408C0000u &&
+               (boot->detail[5] & 0x00400000u) != 0u) ? 1u : 0u);
+    put_u32le(out + 272u, g_dwt_ok ? 1u : 0u);
 }
 
 static void handle_set_control(uint32_t sequence, const uint8_t *payload, uint16_t length)

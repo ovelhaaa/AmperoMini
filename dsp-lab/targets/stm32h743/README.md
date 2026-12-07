@@ -419,7 +419,7 @@ the same as Python `binascii.crc32` and `crc32("123456789") = 0xCBF43926`.
 | `0x08` | `UNLOAD` | none | `0x88` | none |
 | `0x09` | `GET_FAULT` | none | `0x89` | 64-byte fault snapshot |
 | `0x0A` | `SET_CONTROL` | `u8 enable, u8 bypass, u16 tempo` | `0x8B` | none |
-| `0x0B` | `DIAG` | none | `0x8C` | 256-byte diagnostic block |
+| `0x0B` | `DIAG` | none | `0x8C` | 288-byte diagnostic block |
 | `0x0C` | `SELFTEST` | none or `u32 groups` | `0x8D` | 128-byte self-test result |
 | `0x0D` | `GET_PARAM` | `u16 model, u8 index` | `0x8E` | 40-byte parameter metadata |
 | — | `FAULT_EVENT` | unsolicited | `0x8A` | 64-byte fault snapshot |
@@ -438,8 +438,8 @@ for a full state reset. The 32-byte layout is unchanged for M1.5 clients.
 `DIAG` exposes revision/IDCODE, clock plan readback (including VCO), VOS and
 flash latency, MPU region count, stack high-water/free, asset count, loaded
 model, parameter/control generations, state CRC-32, last init/process/update
-DWT cycles, uptime, reset count, heap bytes (always 0), memory bases and build
-IDs. `SELFTEST` groups: bit0 memory, bit1 FPU, bit2 clock, bit3 overlay,
+DWT cycles, uptime, reset count, heap bytes (always 0), memory bases, build IDs,
+`SCB_CCR`/cache-enabled, `CPACR` and the boot FPU/DWT results. `SELFTEST` groups: bit0 memory, bit1 FPU, bit2 clock, bit3 overlay,
 bit4 cabinet, bit5 stack; `0` means all. `GET_PARAM` returns
 `u16 model, u16 index, u16 max, u16 default, u32 flags, char name[28]`.
 
