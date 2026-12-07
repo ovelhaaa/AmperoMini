@@ -41,6 +41,8 @@ No physical STM32H743 execution was performed in this branch.
   self-tests.
 - Firmware builds: `priority` (6 assets, 89,588 B flash) and `test` (synthetic,
   21,476 B flash); `check_map` PASS.
+- GitHub Actions `workflow_dispatch` run `47853582474`: **tests** and
+  **firmware** jobs pass.
 - Benchmarks: 52 JIT models, 7,100–106,130 instructions per 64-frame block
   (median 54,986); AMP:4 stress path ~255k. Host/Unicorn only, not M7 cycles.
 

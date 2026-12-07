@@ -136,6 +136,10 @@ Os 5 skips são condicionais: `AMPERO_LAB_TEST_FIRMWARE=1` (2, executados à
 parte com sucesso), `AMPERO_LAB_ZIG` (1), guard nativo opt-in (1) e `ar` para o
 probe CMSIS (1).
 
+O workflow `.github/workflows/dsp-lab.yml` também foi executado no GitHub
+Actions via `workflow_dispatch` (run `47853582474`): job **tests** e job
+**firmware** concluíram com sucesso; o job estendido não foi solicitado.
+
 ## 8. Testes de hardware pendentes
 
 Nada foi gravado ou executado no STM32H743. Pendentes:
