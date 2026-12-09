@@ -19,11 +19,13 @@ int main(void)
     fault_init();
     bench_init();
     fault_set_phase(AMP_PHASE_BOOT);
+    led_on();
 
     uart_init();
     protocol_init();
     (void)selftest_boot();
-    iwdg_init();
+    (void)iwdg_init();
+    led_off();
     fault_set_phase(AMP_PHASE_IDLE);
     last_uart_attempt = dwt_cycles();
 

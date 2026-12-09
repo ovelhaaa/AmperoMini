@@ -84,7 +84,20 @@ class RuntimeSourceContractTests(unittest.TestCase):
 
     def test_clock_plan_uses_valid_vco(self):
         header = (TARGET / "include" / "clock_plan.h").read_text(encoding="utf-8")
+        system = (TARGET / "src" / "system.c").read_text(encoding="utf-8")
+        registers = (TARGET / "include" / "registers.h").read_text(encoding="utf-8")
         self.assertIn("AMP_PLL_VCO_WIDE_MAX_HZ 836000000u", header)
-        self.assertIn("value.n = 30u;", header)
+        # HSE 400 MHz (default) and HSE 480 MHz (opt-in) plans.
+        self.assertIn("value.n = 160u;", header)
+        self.assertIn("value.p = 2u;", header)
+        self.assertIn("value.n = 96u;", header)
         self.assertIn("value.p = 1u;", header)
         self.assertNotIn("960000000u", header)
+        # Encoding must go through the minus-one helper, never a raw shift.
+        self.assertIn("amp_clock_encode_divr(plan->n, plan->p, plan->q, plan->r)",
+                      system)
+        self.assertNotIn("RCC_PLL1DIVR = ((plan->n", system)
+        self.assertIn("RCC_CFGR_SWS_PLL1_FIELD", system)
+        self.assertNotIn("RCC_CFGR_SWS_MASK, RCC_CFGR_SWS_PLL1,", system)
+        self.assertIn("PWR_D3CR_VOS_SCALE1 (2u << 14)", registers)
+        self.assertIn("PWR_D3CR_VOS_SCALE2 (1u << 14)", registers)

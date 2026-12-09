@@ -5,7 +5,7 @@
   "hardware_status": "HARDWARE_READY",
   "hardware_verified": false,
   "physical_execution": false,
-  "note": "Host/emulator evidence only. Physical STM32H743 execution is a separate acceptance gate.",
+  "note": "Legacy M1.6 aggregation over the M1.6 reports. The M1.6.1 authoritative report is docs/M161_FINAL_REPORT.md; it uses the corrected continuity/CRC/clock metrics. Host/emulator evidence only; physical STM32H743 execution is a separate gate.",
   "differential": {
     "models": 55,
     "pass_count": 55,
@@ -58,14 +58,17 @@
   "continuity": {
     "models": 55,
     "pass_count": 55,
+    "scope": "sweeps + repeated + transient + bypass",
     "live_state_resets": 0,
     "reset_path_state_resets": 2612,
     "silence_max_abs": 0.0,
-    "max_boundary_jump": 0.03615021891891956,
-    "max_boundary_ratio": 1.2923772352117768,
-    "max_dc_step": 0.158153929461605,
-    "min_energy_ratio": 0.1382271387035155,
-    "possible_clicks": 0,
+    "max_boundary_jump": 4.1984129175543785,
+    "max_boundary_ratio": 40.58649802648242,
+    "max_dc_step": 0.1652407000792664,
+    "min_energy_ratio": 0.02420162406397554,
+    "possible_clicks": 24,
+    "bypass_switch_max_jump": 0.0,
+    "bypass_crossfade_required": false,
     "failures": []
   },
   "benchmark": {

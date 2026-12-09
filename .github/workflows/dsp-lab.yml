@@ -53,9 +53,8 @@ jobs:
       - run: python -B dsp-lab/tools/cab_fir_bench.py
       - run: python -B dsp-lab/tools/benchmark_m16.py --models priority --blocks 4 --json /tmp/m16_benchmark.json
   firmware:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -80,6 +79,19 @@ jobs:
           python -B dsp-lab/targets/stm32h743/tools/check_map.py \
             --elf dsp-lab/targets/stm32h743/build/firmware.elf \
             --map dsp-lab/targets/stm32h743/build/firmware.map
+      - name: Build the 480 MHz + watchdog diagnostic profile
+        run: |
+          cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-480-wdg -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" \
+            -DAMP_ASSET_PROFILE=test -DAMP_CLOCK_ALLOW_480=ON -DAMP_ENABLE_IWDG=ON
+          cmake --build dsp-lab/targets/stm32h743/build-480-wdg
+      - name: Verify 480 MHz + watchdog linker map
+        run: |
+          python -B dsp-lab/targets/stm32h743/tools/check_map.py \
+            --elf dsp-lab/targets/stm32h743/build-480-wdg/firmware.elf \
+            --map dsp-lab/targets/stm32h743/build-480-wdg/firmware.map
+      - name: Host clock/CRC/param-bank tests
+        run: python -B -m unittest dsp-lab.tests.test_native_units -v
       - name: Protocol self-test
         run: python -B dsp-lab/tools/validate_stm32.py --self-test
       - name: Build the test-only profile (no proprietary assets)

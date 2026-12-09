@@ -123,7 +123,7 @@ static void send_error(uint8_t request_type, uint32_t sequence, uint8_t status,
 
     put_u32le(payload + 0u, detail);
     copy_text(payload + 4u, 28u, message);
-    send_frame(AMP_REPLY_TO(request_type), sequence, status, payload,
+    send_frame(amp_protocol_reply_type(request_type), sequence, status, payload,
                (uint16_t)sizeof(payload), cache);
 }
 
@@ -275,6 +275,11 @@ static void handle_init(uint32_t sequence, const uint8_t *payload, uint16_t leng
         send_error(params_only ? AMP_MSG_PARAMS : AMP_MSG_INIT, sequence,
                    AMP_STATUS_BAD_LENGTH, length, "expected 15 params + tempo",
                    true);
+        return;
+    }
+    if (!amp_is_loaded()) {
+        send_error(params_only ? AMP_MSG_PARAMS : AMP_MSG_INIT, sequence,
+                   AMP_STATUS_NOT_LOADED, 0u, "no loaded overlay", true);
         return;
     }
     for (index = 0u; index < AMP_PARAM_COUNT; ++index) {
@@ -450,8 +455,11 @@ static void build_diag(uint8_t out[AMP_DIAG_PAYLOAD_SIZE])
     put_u32le(out + 264u, SCB_CPACR);
     put_u32le(out + 268u,
               (boot->detail[4] == 0x408C0000u &&
-               (boot->detail[5] & 0x00400000u) != 0u) ? 1u : 0u);
+               (boot->detail[5] & 0x01000000u) != 0u) ? 1u : 0u);
     put_u32le(out + 272u, g_dwt_ok ? 1u : 0u);
+    put_u32le(out + 276u, iwdg_ready() ? 1u : 0u);
+    put_u32le(out + 280u, clock_profile_is_performance() ? 1u : 0u);
+    put_u32le(out + 284u, clock_is_fallback() ? 0u : 1u);
 }
 
 static void handle_set_control(uint32_t sequence, const uint8_t *payload, uint16_t length)

@@ -381,8 +381,9 @@ class CabHarnessTests(unittest.TestCase):
         portable.process(interleaved)
         output = interleaved[:, 0].astype(np.float64)
         differences = np.abs(np.diff(output))
-        interior = differences[1:-1]
-        boundary = differences[63::64]
+        boundary_indices = np.arange(63, len(differences), 64)
+        interior = np.delete(differences, boundary_indices)
+        boundary = differences[boundary_indices]
         self.assertGreater(len(boundary), 0)
         self.assertLessEqual(float(np.max(boundary)),
                              max(float(np.percentile(interior, 99.9)) * 2.0, 1e-6))

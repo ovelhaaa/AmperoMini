@@ -1,76 +1,70 @@
-# M1.6 — STM32H743 native runtime hardening & DSP validation
+# M1.6.1 — Hardware readiness, review fixes & Laika-Daisy board support
 
-**Status:** `SOFTWARE_QUALIFIED` / `HARDWARE_READY` — **not** `HARDWARE_VERIFIED`.
-No physical STM32H743 execution was performed in this branch.
+**Status:** `SOFTWARE_QUALIFIED` / `HARDWARE_READY` — **not**
+`HARDWARE_VERIFIED`. No physical STM32H743 execution was performed.
+
+This PR keeps the M1.6 scope and fixes the defects found in review. It does not
+add features beyond bring-up readiness.
 
 ## What changed
 
-- **Clock (critical):** the M1.5 PLL produced a 960 MHz VCO (outside the H743
-  192–836 MHz range). New plans use `M=4,N=30,P=1` → 480 MHz VCO (rev V+) and
-  `M=4,N=25,P=1` → 400 MHz (rev Y/unknown), with VOS0/VOS1, correct flash
-  latency, register readback and HSI fallback.
-- **Live parameters (critical):** `amp_set_params()` no longer zeroes the 6 KiB
-  state slot or calls `init`. Double-buffered parameter/control snapshots are
-  published atomically; the audio block consumes a coherent 15-word snapshot.
-  `RESET` remains the explicit full reset.
-- **Protocol:** `PARAMS` is a live update; added `SET_CONTROL`, `DIAG`,
-  `SELFTEST`, `GET_PARAM`; `INFO` layout unchanged.
-- **Validation:** new M1.6 differential/continuity suite over all 55 models
-  (silence, impulses, amplitudes, multitone, sweep, transients, repeated
-  updates, bypass, reset, model switch, NaN/Inf), plus WAVs for listening.
-- **CAB:** FIR history/block-boundary tests, bypass tests, and a host
-  direct-FIR vs partitioned benchmark. The default backend was not changed.
-- **Assets/build:** explicit `complete`/`priority`/`local`/`dev`/`test` profiles,
-  strict checksum validation, and a synthetic 219-byte overlay for hardware
-  qualification without proprietary assets.
-- **Firmware:** DIAG/SELFTEST, stack high-water, state CRC, optional watchdog,
-  DTCM scratch, updated linker/map checks, test-only build.
-- **Documentation:** baseline audit, clock, runtime, continuity, CAB, benchmark,
-  memory, assets, hardware procedure, resource budget, final report, roadmap.
+- **Clock (critical):** PLL1 `DIVN1/DIVP1/DIVQ1/DIVR1` are now encoded and
+  decoded as `factor − 1`, matching RM0433. `SWS` uses the shifted field
+  (`0x18`). The default plan is the Laika-Daisy/WeAct **HSE 25 MHz →
+  M=5, N=160, P=2 → 400 MHz**, VOS1, LDO, 3 WS. The **480 MHz** plan is
+  opt-in (`-DAMP_CLOCK_ALLOW_480=ON`), VOS0/revision-V gated, 4 WS. HSI 64 MHz
+  remains the diagnostic fallback. HSE has a bounded `HSERDY` wait and a
+  fallback reason. The CodeRabbit VOS1 claim was checked and found invalid:
+  `0b10` is VOS1, not VOS2.
+- **Protocol:** explicit request → reply table in firmware and host.
+  `SET_CONTROL`=0x8B, `DIAG`=0x8C, `SELFTEST`=0x8D, `GET_PARAM`=0x8E; 0x8A is
+  reserved for the fault event; unknown/pre-dispatch errors use 0x8F. Errors
+  use the same declared reply type. `PARAMS` remains live-only; INIT is
+  required before PROCESS. A reference transport validates the full
+  PING→INFO→DIAG→SELFTEST→LOAD→INIT→PROCESS→PARAMS→SET_CONTROL→GET_PARAM→RESET→UNLOAD
+  flow without hardware.
+- **Fixture/CRC:** synthetic `.payload` is 4-byte aligned (219 → **220 B**);
+  the generator and a loader-contract test reject non-multiples of 4, bad
+  descriptor pointers and wrong hashes. CRC is one documented
+  CRC-32/ISO-HDLC convention; the firmware value for the 4 synthetic blocks is
+  **0xD5DCFBCB**, confirmed experimentally and cross-checked in C and Python.
+  The old 0x24344155 test double-applied init/xorout.
+- **Watchdog/faults:** IWDG starts before PR/RLR writes and waits for
+  PVU/RVU/WVU with a timeout. The fault handler validates the frame pointer,
+  handles extended-FPU/standard frames, captures frame validity, blinks the
+  onboard LED (PE3, active low), and works before UART init. Fault payload is
+  72 bytes (host accepts 64/72).
+- **Continuity/qualification:** incomplete runs, runtime failures, non-finite
+  samples, state resets, silence residual, explicit-reset failure and bypass
+  problems now fail. The local baseline uses the correct channel; DC is signed
+  per channel. Module-disable passthrough is a hard contract; effect-bypass
+  passthrough and switching discontinuity are measured separately and the
+  crossfade requirement is recorded. The host qualification rejects clock
+  fallback, inconsistent readback, wrong VOS/VCO, bad revision, SELFTEST/DWT/
+  stack/state failures.
+- **Assets/build:** CMake tracks the synthetic generator inputs; the `dev`
+  empty manifest is accepted; PlatformIO was not added (CMake kept as the
+  single implementation, DFU documented).
+- **Docs:** `M161_FINAL_REPORT`, `M161_REVIEW_RESOLUTION`,
+  `M161_LAIKA_BOARD_REUSE`, `M161_FIRST_POWER_ON`, updated clock/qualification/
+  memory/README/roadmap.
 
 ## Verified results
 
-- 55/55 differential pass (52 JIT + 3 single-step for a Unicorn translator
-  limitation: AMP:3, 10, 24).
-- 55/55 continuity pass; 0 live state resets; 2,612 resets in the old
-  parameter+reset path (comparison).
-- 6/6 priority full traces: `bit_exact`, `instructions_equal`,
-  `indirect_targets_equal` (M1.5 reported false negatives due to a normalization
-  bug).
-- 69 unit/host tests pass, 3 conditional skips; 21 CAB tests; 9/9 protocol
-  self-tests.
-- Firmware builds: `priority` (6 assets, 89,588 B flash) and `test` (synthetic,
-  21,476 B flash); `check_map` PASS.
-- GitHub Actions `workflow_dispatch` run `47853582474`: **tests** and
-  **firmware** jobs pass.
-- Benchmarks: 52 JIT models, 7,100–106,130 instructions per 64-frame block
-  (median 54,986); AMP:4 stress path ~255k. Host/Unicorn only, not M7 cycles.
+- 71/71 host tests pass (M0/M1/M1.5/M1.6 + clock registers + CRC + synthetic
+  contract + protocol reference flow + CAB).
+- `validate_stm32.py --self-test`: 14/14.
+- Firmware builds: `test` (22,980 B flash), `priority` (91,092 B), and
+  `480 MHz + IWDG` (23,316 B); all three `check_map: PASS`.
+- Corrected continuity on the six priority models: **6/6**.
+- No proprietary payload, IR or firmware artifact is published.
 
-## Not verified / risks
+## Known limitations
 
-- No physical board; clock frequencies, DWT cycles, ABI, caches, MPU and audio
-  I/O are pending.
-- 3 models require single-step emulation; not a hardware result.
-- CAB is an experimental host copy, not a bit-exact commercial cabinet.
-- 48 kHz not validated.
-- Long stereo delay/reverb likely does not fit the WeAct board without external
-  SDRAM.
-
-## Test plan
-
-```sh
-AMPERO_LAB_NATIVE_GUARD=1 python -B -m unittest discover -s dsp-lab/tests -v
-AMPERO_LAB_NATIVE_GUARD=1 python -B dsp-lab/tools/validate_m16.py --models all --mode differential
-AMPERO_LAB_NATIVE_GUARD=1 python -B dsp-lab/tools/validate_m16.py --models all --mode continuity
-AMPERO_LAB_NATIVE_GUARD=1 python -B dsp-lab/tools/validate_relocation.py --models priority --extended
-python -B dsp-lab/tools/validate_stm32.py --self-test
-cmake ... -DAMP_ASSET_PROFILE=priority && cmake --build ...
-cmake ... -DAMP_ASSET_PROFILE=test && cmake --build ...
-python -B dsp-lab/tools/m16_summary.py
-```
-
-Hardware qualification: see
-`dsp-lab/docs/M16_HARDWARE_QUALIFICATION.md`. Do not mark
-`HARDWARE_VERIFIED` without attaching the physical `validate_stm32.py` JSONs.
-
-Full report: `dsp-lab/docs/M16_FINAL_REPORT.md`.
+- No physical execution yet. The first run must use the `test` profile; see
+  `M161_FIRST_POWER_ON.md`.
+- 480 MHz compiles but is not silicon-validated.
+- Full 55-model continuity was run in quick mode under the corrected metric:
+  54/55, with AMP:54's disabled-passthrough exception documented for M2.
+- Bypass switching needs crossfade in M2; SAI/DMA and USB Audio are M3/M5.
+- `PE3` LED conflicts with the candidate `SAI1_SD_B`; resolve before M3 RX.

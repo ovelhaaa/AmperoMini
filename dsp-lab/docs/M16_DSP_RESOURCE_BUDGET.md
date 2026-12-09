@@ -15,7 +15,7 @@ documento estima se o STM32H743VIT6 da WeAct consegue acomodar a cadeia.
 - Placa: WeActStudio MiniSTM32H7xx, H743VIT6, 2 MiB flash, 1 MiB RAM interna,
   8 MiB QSPI flash, 8 MiB SPI flash, **sem SDRAM/RAM externa**.
 - Taxa primária: 44,1 kHz, bloco nativo de 64 frames (1,451 ms).
-- Clock: 480 MHz (rev V) ou 400 MHz (rev Y), conforme M1.6.
+- Clock: **400 MHz (HSE, padrão)**; 480 MHz opt-in e revision-gated na M1.6.1.
 - Números de AMP: instruções Unicorn, não ciclos M7. Percentuais são estimativas
   com 1 IPC; a faixa com 0,5 IPC está indicada.
 
@@ -59,14 +59,14 @@ ITCM 64 KiB), descontando regiões reservadas.
 
 ### 3.1 Delay
 
-- 1 s estéreo a 44,1 kHz em float32 = `44100 × 2 × 4` = **352,8 KiB**.
-- 2 s estéreo = **705,6 KiB**.
-- 1 s mono = 176,4 KiB.
+- 1 s estéreo a 44,1 kHz em float32 = `44100 × 2 × 4` = 352.800 B = **344,5 KiB**.
+- 2 s estéreo = 705.600 B = **689,1 KiB**.
+- 1 s mono = 176.400 B = **172,3 KiB**.
 
 Sem SDRAM, um delay estéreo de 2 s não cabe confortavelmente ao lado de reverb
 nos ~438 KiB livres do AXI. Opções:
-- delay mono (176 KiB) em AXI/D2;
-- delay estéreo de 1 s (353 KiB) em AXI, deixando pouco para reverb;
+- delay mono (172 KiB) em AXI/D2;
+- delay estéreo de 1 s (345 KiB) em AXI, deixando pouco para reverb;
 - usar D2 (288 KiB) + AXI para delay, e reverb em AXI/DTCM;
 - reduzir a taxa de delay (ex.: 24 kHz internos) ou usar compressão;
 - **não** usar QSPI flash como buffer de áudio (latência/desgaste).
@@ -74,10 +74,10 @@ nos ~438 KiB livres do AXI. Opções:
 ### 3.2 Reverb
 
 Redes de delays modulados (GreyCloud/Earthpedal) costumam usar 8–16 linhas de
-delay de 20–100 ms + filtros. Em float32 estéreo, 16 × 100 ms × 2 × 4 B =
-**12,8 KiB** por linha? Correção: 100 ms × 44,1k = 4410 amostras × 4 B = 17,6 KiB
-por linha mono; 16 linhas ≈ 282 KiB. Isso compete diretamente com o delay. Um
-reverb FFT por convolução precisa de buffers de partição adicionais.
+delay de 20–100 ms + filtros. Em float32 mono, 100 ms × 44,1k = 4410 amostras
+× 4 B = 17,6 KiB por linha; 16 linhas ≈ 282 KiB mono. Em estéreo, o mesmo
+conjunto ocupa ≈ 551,3 KiB. Isso compete diretamente com o delay. Um reverb FFT
+por convolução precisa de buffers de partição adicionais.
 
 ### 3.3 Conclusão de memória
 
@@ -106,8 +106,9 @@ reverb FFT por convolução precisa de buffers de partição adicionais.
   dedicada ou a mesma com framing de controle pode ser usada depois.
 - QSPI: leitura de assets/IRs; pode competir com acessos de instrução se o
   código estiver no QSPI (não recomendado).
-- USB: PLL1Q de 48 MHz está reservado no plano de 480 MHz; o plano de 400 MHz
-  tem PLL1Q=50 MHz e precisaria de PLL3/PLL2 para USB. Isso é uma decisão de M2.
+- USB: **HSI48** é o clock USB (não PLL1Q). O PLL1Q do plano de 400 MHz é
+  200 MHz e o do plano de 480 MHz é 48 MHz, mas ambos ficam reservados para
+  diagnóstico; o CRS/HSI48 precisa ser validado na M5.
 - Cache: áudio DMA em AXI exige clean/invalidate por linha; DTCM não é DMA.
 
 ## 6. Mono → estéreo

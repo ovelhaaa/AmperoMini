@@ -74,7 +74,8 @@ typedef struct amp_state_tweed_lux {
     /* +0x12C..+0x1CB: cleared by the init helper memset(state+0x12C, 0xA0). */
     unsigned char scratch_12C[0xA0];
 
-    /* +0x1CC..+0x22B: written during processing, untouched by init. */
+    /* +0x1CC..+0x22B: zeroed by init (it clears the first 0x22C bytes), then
+ * written/used during processing. */
     unsigned char reserved_1cc[0x60];
 } amp_state_tweed_lux;
 

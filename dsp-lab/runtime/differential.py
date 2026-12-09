@@ -242,17 +242,21 @@ def bypass_sequence(model):
     sequence.add(sine_block(8, 0.2, 220.0), {"update": {"bypass": 1}})
     for index in range(9, 16):
         sequence.add(sine_block(index, 0.2, 220.0))
+    # Change the parameter *while bypass is asserted* so the bypassed interval
+    # itself exercises retention, then reactivate in a separate event.
     sequence.add(sine_block(16, 0.2, 220.0),
-                 {"update": {"bypass": 0, "friendly": {name: maximum}}})
-    for index in range(17, 24):
+                 {"update": {"friendly": {name: maximum}}})
+    sequence.add(sine_block(17, 0.2, 220.0), {"update": {"bypass": 0}})
+    for index in range(18, 24):
         sequence.add(sine_block(index, 0.2, 220.0))
     sequence.add(sine_block(24, 0.2, 220.0), {"update": {"enabled": 0}})
     for index in range(25, 32):
         sequence.add(sine_block(index, 0.2, 220.0))
     sequence.add(sine_block(32, 0.2, 220.0),
-                 {"update": {"enabled": 1, "bypass": 0,
-                             "friendly": {name: default}}})
-    for index in range(33, 40):
+                 {"update": {"friendly": {name: default}}})
+    sequence.add(sine_block(33, 0.2, 220.0),
+                 {"update": {"enabled": 1, "bypass": 0}})
+    for index in range(34, 40):
         sequence.add(sine_block(index, 0.2, 220.0))
     return sequence
 

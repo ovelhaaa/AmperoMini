@@ -28,8 +28,12 @@ Arquivo: [`m16_benchmark.json`](../reports/m16_benchmark.json).
 
 | Métrica | Mínimo | Mediana | p95 | Máximo |
 |---|---:|---:|---:|---:|
-| Instruções por bloco nativo (64 frames) | 7.100 | 54.986 | 96.098 | **106.130** |
-| Instruções por amostra | 55,5 | 429,6 | 750,8 | 829,1 |
+| Instruções por bloco nativo (64 frames) | 7.100 | 54.986 | 98.066 | **106.130** |
+| Instruções por amostra | 55,5 | 429,6 | 766,1 | 829,1 |
+
+O p95 usa o método *nearest-rank* sobre os 52 modelos JIT:
+`ceil(0,95 × 52) = 50`, ou seja, o 50º valor da lista ordenada
+(98.065,5 instruções/bloco). O p99 é o 52º valor (106.130,5).
 | Instruções de `init` | — | — | — | ver JSON |
 
 - Modelo mais caro (default): **AMP:19**, 106.130 instruções/bloco.

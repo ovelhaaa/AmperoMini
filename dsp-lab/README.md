@@ -1,18 +1,28 @@
-# Ampero DSP Lab — M1.6
+# Ampero DSP Lab — M1.6.1
 
-Laboratório experimental local e não comercial. A M1.6 endurece o runtime
-AMP/CAB para controle em tempo real, corrige a configuração de clock do
-STM32H743 e amplia a validação diferencial/continuidade. Nenhum hardware
-STM32H743 foi executado nesta milestone; o status é **HARDWARE_READY**, não
-`HARDWARE_VERIFIED`.
+Laboratório experimental local e não comercial. A M1.6.1 conclui as correções
+de revisão da M1.6 e prepara a primeira execução física no STM32H743. Nenhum
+hardware STM32H743 foi executado nesta milestone; o status é
+**SOFTWARE_QUALIFIED / HARDWARE_READY**, não `HARDWARE_VERIFIED`.
 
-Resumo verificável: **55/55 modelos com equivalência bit a bit** na validação
-diferencial M1.6 (3 em instrução única por limitação do Unicorn), **55/55
-aprovados na continuidade** de parâmetros sem reset de estado, **791 patches**
-auditáveis e zero referências críticas não resolvidas. O PLL da M1.5 foi
-corrigido de um VCO de 960 MHz (inválido) para 480 MHz dentro da faixa
-192–836 MHz. O firmware agora separa `INIT`/`RESET` de `PARAMS` live.
-[Relatório final](docs/M16_FINAL_REPORT.md) ·
+Resumo verificável da M1.6.1:
+
+- clock do H743 com **HSE 25 MHz/400 MHz** por padrão, 480 MHz opt-in e
+  revision-gated; `RCC_PLL1DIVR` codificado/decodificado com −1, `SWS`
+  corrigido e VOS1 confirmado contra RM0433/CMSIS/HAL;
+- protocolo serial com tabela explícita de requisição/resposta e fluxo
+  completo validado sem hardware;
+- fixture sintético de **220 B** (múltiplo de 4), contrato do loader testado;
+- CRC-32/ISO-HDLC unificado; valor do firmware **`0xD5DCFBCB`** confirmado;
+- continuidade prioritária **6/6** no gate corrigido (55/55 diferencial
+  histórico preservado nos relatórios M1.6);
+- builds `test`, `priority` e `480+IWDG` com `check_map` PASS.
+
+[Relatório M1.6.1](docs/M161_FINAL_REPORT.md) ·
+[Revisões](docs/M161_REVIEW_RESOLUTION.md) ·
+[Laika-Daisy](docs/M161_LAIKA_BOARD_REUSE.md) ·
+[Primeira execução](docs/M161_FIRST_POWER_ON.md) ·
+[Relatório M1.6 (histórico)](docs/M16_FINAL_REPORT.md) ·
 [Auditoria de base](docs/M16_BASELINE_AUDIT.md)
 
 ## Instalação

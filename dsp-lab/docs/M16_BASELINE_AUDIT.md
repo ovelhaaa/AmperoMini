@@ -1,5 +1,11 @@
 # M1.6 — Auditoria de base
 
+> **M1.6.1:** o plano de clock descrito aqui (`M=4,N=30,P=1` a partir do HSI)
+> foi substituído por HSE 25 MHz → `M=5,N=160,P=2` (400 MHz padrão) e
+> `M=5,N=96,P=1` (480 MHz opt-in). Consulte
+> [M16_CLOCK_CONFIGURATION](M16_CLOCK_CONFIGURATION.md) e
+> [M161_FINAL_REPORT](M161_FINAL_REPORT.md).
+
 Data da auditoria: 2026-12-07. HEAD auditado:
 `3f76b07fd008b8dec85a4280dc4d855e662dd3dc` (M1.5). Branch de trabalho:
 `m1.6-runtime-hardening`.

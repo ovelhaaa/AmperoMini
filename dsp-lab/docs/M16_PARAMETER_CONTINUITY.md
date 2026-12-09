@@ -1,5 +1,11 @@
 # M1.6 — Continuidade musical de parâmetros
 
+> **M1.6.1:** a métrica foi corrigida (canal direito, DC assinado por canal,
+> execução incompleta, bypass e reset explícito). Os números de 55/55 e os
+> extremos abaixo são históricos. A M1.6.1 reexecutou os 6 prioritários com
+> **6/6** no gate corrigido; consulte
+> [M161_FINAL_REPORT](M161_FINAL_REPORT.md) §4.1.
+
 ## 1. Objetivo e separação de critérios
 
 Este documento mede o comportamento do **controle em tempo real** (API Python
@@ -35,11 +41,11 @@ Os mesmos blocos e eventos são aplicados no caminho live e no caminho M1.5
 |---|---|---|
 | `non_finite` | amostras NaN/Inf | **sim, 0** |
 | `state_resets` | hash do DTCM antes/depois do update | **sim, 0** no live |
-| `max_boundary_jump` | maior |y[0]−y[−1]| na fronteira do bloco de update | indicador |
+| `max_boundary_jump` | maior \|y[0]−y[−1]\| na fronteira do bloco de update | indicador |
 | `max_boundary_ratio` | salto / p99,9 das diferenças locais | indicador de clique |
 | `min_energy_ratio` | RMS pós/pré (4 blocos) | **sim, ≥0,01** |
-| `max_dc_step` | |DC pós−DC pré| na janela do update | **sim, ≤0,25** |
-| `max_dc` | maior |DC| de bloco | alerta em >0,75 |
+| `max_dc_step` | \|DC pós−DC pré\| na janela do update (por canal) | **sim, ≤0,25** |
+| `max_dc` | maior \|DC\| de bloco | **sim, ≤0,75** |
 | `possible_clicks` | salto >0,1 **e** ratio >6 | indicador, não gate |
 
 Justificativa dos limites:

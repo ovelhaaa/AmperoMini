@@ -73,13 +73,19 @@ endif()
 list(APPEND ASSET_ARGS --profile "${AMP_ASSET_PROFILE}"
      --target-dir "${ASSETS_DIR}")
 
-# Re-run CMake when local payloads or manifests change.
+# Re-run CMake when local payloads, manifests or the synthetic-fixture inputs
+# change.  Without these entries a plain `cmake --build` can keep flashing an
+# old fixture while the host tools use the edited one.
 file(GLOB LOCAL_PAYLOADS CONFIGURE_DEPENDS
     "${LAB_ROOT}/build/overlays/AMP_*_itcm.bin")
 file(GLOB LOCAL_MANIFESTS CONFIGURE_DEPENDS
     "${LAB_ROOT}/reports/relocation/manifests/AMP_*.json")
+set(SYNTHETIC_INPUTS
+    "${LAB_ROOT}/tools/build_synthetic_overlay.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_assets/synthetic_overlay.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_assets/synthetic_link.ld")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    ${ASSET_TOOL} ${LOCAL_PAYLOADS} ${LOCAL_MANIFESTS})
+    ${ASSET_TOOL} ${LOCAL_PAYLOADS} ${LOCAL_MANIFESTS} ${SYNTHETIC_INPUTS})
 
 execute_process(
     COMMAND "${Python3_EXECUTABLE}" -B "${ASSET_TOOL}" ${ASSET_ARGS}
@@ -159,12 +165,17 @@ target_include_directories(firmware PRIVATE
 )
 
 option(AMP_CLOCK_FORCE_CONSERVATIVE
-    "Force the 400 MHz VOS1 clock plan even on revision-V silicon" OFF)
+    "Force the 400 MHz VOS1 clock plan even when 480 MHz is requested" OFF)
+option(AMP_CLOCK_ALLOW_480
+    "Opt in to the 480 MHz VOS0 plan (revision-V only; still validated at run time)" OFF)
 option(AMP_ENABLE_IWDG
     "Enable the independent watchdog (diagnostic firmware)" OFF)
 
 if(AMP_CLOCK_FORCE_CONSERVATIVE)
     target_compile_definitions(firmware PRIVATE AMP_CLOCK_FORCE_CONSERVATIVE=1)
+endif()
+if(AMP_CLOCK_ALLOW_480)
+    target_compile_definitions(firmware PRIVATE AMP_CLOCK_ALLOW_480=1)
 endif()
 if(AMP_ENABLE_IWDG)
     target_compile_definitions(firmware PRIVATE AMP_ENABLE_IWDG=1)

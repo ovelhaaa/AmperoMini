@@ -74,7 +74,12 @@ class BuiltAssetManifestTests(unittest.TestCase):
             self.skipTest("firmware assets have not been built locally")
         document = json.loads(manifest.read_text(encoding="utf-8"))
         self.assertEqual(document["schema"], "ampero-firmware-assets/1")
-        self.assertGreater(document["count"], 0)
+        profile = document.get("profile")
+        if profile == "dev":
+            # The dev profile explicitly permits an empty allow-list.
+            self.assertGreaterEqual(document["count"], 0)
+        else:
+            self.assertGreater(document["count"], 0)
         self.assertEqual(len(document["assets"]), document["count"])
         for asset in document["assets"]:
             self.assertEqual(len(asset["sha256"]), 64)

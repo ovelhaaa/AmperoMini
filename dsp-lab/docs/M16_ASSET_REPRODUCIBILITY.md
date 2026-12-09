@@ -30,22 +30,22 @@ perfis podem coexistir em diretórios de build diferentes. O caminho
 
 ```powershell
 # Perfil padrão (6 prioritários): requer os payloads locais
-python -B dsp-lab/tools/relocate_overlay.py --group AMP --id 0 --strategy itcm ^
+python -B dsp-lab/tools/relocate_overlay.py --group AMP --id 0 --strategy itcm `
   --manifest dsp-lab/reports/relocation/manifests/AMP_0.json
 # ... repetir para 2,25,36,47,52
-cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build -G Ninja ^
+cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build -G Ninja `
   "-DCMAKE_TOOLCHAIN_FILE=$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake"
 cmake --build dsp-lab/targets/stm32h743/build
 
 # Perfil completo (55)
-cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-complete -G Ninja ^
-  "-DCMAKE_TOOLCHAIN_FILE=$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" ^
+cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-complete -G Ninja `
+  "-DCMAKE_TOOLCHAIN_FILE=$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" `
   -DAMP_ASSET_PROFILE=complete
 cmake --build dsp-lab/targets/stm32h743/build-complete
 
 # Perfil de teste, sem nenhum asset proprietário
-cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-test -G Ninja ^
-  "-DCMAKE_TOOLCHAIN_FILE=$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" ^
+cmake -S dsp-lab/targets/stm32h743 -B dsp-lab/targets/stm32h743/build-test -G Ninja `
+  "-DCMAKE_TOOLCHAIN_FILE=$PWD/dsp-lab/targets/stm32h743/toolchain/arm-none-eabi.cmake" `
   -DAMP_ASSET_PROFILE=test
 cmake --build dsp-lab/targets/stm32h743/build-test
 ```
@@ -60,8 +60,11 @@ com:
 - descritor com `magic 0x5555AAAA`, nome e entradas Thumb.
 
 `dsp-lab/tools/build_synthetic_overlay.py` compila e linka em `0x8000`, extrai
-o binário e verifica o descritor. O payload tem ~219 B, não contém código ou
-dados de fabricante, e é gerado no configure do perfil `test`.
+o binário e verifica o descritor. O linker faz `ALIGN(4)` no fim de `.payload`
+e o gerador rejeita qualquer tamanho que não seja múltiplo de 4, porque
+`amp_load()` rejeita `size & 3`. O payload tem 220 B (219 B de conteúdo + 1 B
+de padding), não contém código ou dados de fabricante, e é gerado no configure
+do perfil `test`.
 
 O `SELFTEST` do firmware carrega esse modelo (ID `0xFF00`) e valida loader,
 `init`, `process`, estado, FPU, clocks, memórias, pilha, DWT e o cabinet
@@ -117,8 +120,11 @@ Python 3.12+. `arm-none-eabi-objcopy/size/readelf/nm` são necessários.
 
 ```powershell
 python -B dsp-lab/tools/prepare_firmware_assets.py --models priority --profile priority
-python -B dsp-lab/tools/prepare_firmware_assets.py --models none ^
-  --synthetic-json dsp-lab/build/synthetic/synthetic_overlay.json ^
+python -B dsp-lab/tools/build_synthetic_overlay.py `
+  --out dsp-lab/build/synthetic/synthetic_overlay.bin `
+  --json-out dsp-lab/build/synthetic/synthetic_overlay.json
+python -B dsp-lab/tools/prepare_firmware_assets.py --models none `
+  --synthetic-json dsp-lab/build/synthetic/synthetic_overlay.json `
   --target-dir dsp-lab/build/test-assets --profile test --require-count 1
 python -B -m unittest dsp-lab.tests.test_assets -v
 ```

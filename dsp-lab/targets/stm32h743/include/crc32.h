@@ -1,8 +1,24 @@
 /*
- * CRC-32 (IEEE 802.3, reflected polynomial 0xEDB88320).
+ * CRC-32/ISO-HDLC (IEEE 802.3), reflected polynomial 0xEDB88320.
  *
- * Used both for frame integrity and as the per-block output hash in PROCESS
- * responses.  This is the same polynomial as zlib/Python's binascii.crc32.
+ * The one documented convention used by the firmware, the host tools and the
+ * tests is:
+ *
+ *   init   = 0xFFFFFFFF
+ *   update = reflected bitwise/nibble CRC over bytes in memory order
+ *   xorout = 0xFFFFFFFF
+ *   crc32(data) = xorout(update(init, data)) = binascii.crc32(data)
+ *
+ * Incremental use must chain the *raw* state:
+ *   state = 0xFFFFFFFF;
+ *   state = crc32_update(state, chunk1);
+ *   state = crc32_update(state, chunk2);
+ *   result = state ^ 0xFFFFFFFF;
+ * which is equivalent to Python's
+ *   result = binascii.crc32(chunk2, binascii.crc32(chunk1))
+ * because binascii.crc32 accepts the finalized value.
+ *
+ * Known vector: crc32("123456789", 9) == 0xCBF43926.
  */
 #ifndef AMP_CRC32_H
 #define AMP_CRC32_H

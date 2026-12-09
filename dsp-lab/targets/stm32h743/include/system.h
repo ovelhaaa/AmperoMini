@@ -28,6 +28,8 @@
 #define CLOCK_FLAG_HSI (1u << 5)
 #define CLOCK_FLAG_REV_GATED (1u << 6)
 #define CLOCK_FLAG_CONSERVATIVE (1u << 7)
+#define CLOCK_FLAG_HSE (1u << 8)
+#define CLOCK_FLAG_VOS_OK (1u << 9)
 
 /* g_clock.fallback_reason values. */
 enum {
@@ -41,6 +43,7 @@ enum {
     CLOCK_FALLBACK_HSI = 7,
     CLOCK_FALLBACK_REVISION = 8,
     CLOCK_FALLBACK_VOS = 9,
+    CLOCK_FALLBACK_HSE = 10,
 };
 
 typedef struct {
@@ -58,6 +61,9 @@ typedef struct {
     uint32_t pll_r;
     uint32_t pll_ref_hz;
     uint32_t pll_vco_hz;
+    uint32_t pll_rge;
+    uint32_t pll_source; /* 0 = HSI, 2 = HSE (RCC_PLLCKSELR value) */
+    uint32_t pll_outputs_enabled;
     uint32_t flash_latency;
     uint32_t flash_wrhighfreq;
     uint32_t actual_vos;
@@ -82,6 +88,8 @@ void clock_update_from_registers(void);
 uint32_t clock_hpre_divider(uint32_t field);
 uint32_t clock_apb_divider(uint32_t field);
 const amp_clock_plan *clock_active_plan(void);
+bool clock_matches_plan(const amp_clock_plan *plan);
+bool clock_profile_is_performance(void);
 
 void fpu_init(void);
 void mpu_init(void);
@@ -92,9 +100,19 @@ uint32_t dwt_cycles(void);
 
 /* Optional independent watchdog (~32 s at the LSI/256 maximum period).  It is
  * compiled in only with AMP_ENABLE_IWDG=1 and refreshed from the main poll
- * loop, never from a fault handler. */
-void iwdg_init(void);
+ * loop, never from a fault handler.  Returns false when the IWDG registers did
+ * not accept the configuration within the bounded timeout; the caller must not
+ * assume the watchdog is running in that case. */
+bool iwdg_init(void);
 void iwdg_refresh(void);
+bool iwdg_ready(void);
+
+/* Onboard LED diagnostics (PE3, active low). */
+void led_init(void);
+void led_on(void);
+void led_off(void);
+void led_toggle(void);
+void led_fault_pattern(uint32_t kind);
 
 /* Cache maintenance helpers.  Cortex-M7 lines are 32 bytes. */
 void cache_invalidate_all(void);

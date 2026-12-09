@@ -122,6 +122,10 @@
 #define IWDG_KR_RELOAD   0xAAAAu
 #define IWDG_KR_ENABLE   0xCCCCu
 #define IWDG_KR_UNLOCK   0x5555u
+#define IWDG_SR_PVU      (1u << 0)
+#define IWDG_SR_RVU      (1u << 1)
+#define IWDG_SR_WVU      (1u << 2)
+#define IWDG_UPDATE_FLAGS (IWDG_SR_PVU | IWDG_SR_RVU | IWDG_SR_WVU)
 
 #define NVIC_ICER_BASE   0xE000E180u
 #define NVIC_ICPR_BASE   0xE000E280u
@@ -149,15 +153,25 @@
 #define RCC_CR_HSION      (1u << 0)
 #define RCC_CR_HSIRDY     (1u << 2)
 #define RCC_CR_HSIDIV_MASK (3u << 3)
+#define RCC_CR_HSEON      (1u << 16)
+#define RCC_CR_HSERDY     (1u << 17)
+#define RCC_CR_HSEBYP     (1u << 18)
 #define RCC_CR_PLL1ON     (1u << 24)
 #define RCC_CR_PLL1RDY    (1u << 25)
 
+/* RCC_CFGR.SW selects the source; RCC_CFGR.SWS reports it.  The SWS values
+ * are shifted by three bits.  Keeping the field masks separate prevents the
+ * M1.6 defect where an unshifted 3 was compared against a shifted SWS field. */
 #define RCC_CFGR_SW_MASK  (7u << 0)
 #define RCC_CFGR_SWS_MASK (7u << 3)
 #define RCC_CFGR_SW_HSI   0u
 #define RCC_CFGR_SW_PLL1  3u
-#define RCC_CFGR_SWS_HSI  0u
-#define RCC_CFGR_SWS_PLL1 3u
+#define RCC_CFGR_SWS_HSI_FIELD  (0u << 3)
+#define RCC_CFGR_SWS_HSE_FIELD  (2u << 3)
+#define RCC_CFGR_SWS_PLL1_FIELD (3u << 3)
+#define RCC_CFGR_SWS_HSI_VALUE  0u
+#define RCC_CFGR_SWS_HSE_VALUE  2u
+#define RCC_CFGR_SWS_PLL1_VALUE 3u
 
 #define RCC_D1CFGR_HPRE_MASK  (0xFu << 0)
 #define RCC_D1CFGR_D1CPRE_MASK (0xFu << 8)
@@ -171,6 +185,8 @@
 #define RCC_APB_DIV2  4u
 
 #define RCC_PLLCKSELR_PLLSRC_HSI 0u
+#define RCC_PLLCKSELR_PLLSRC_HSE 2u
+#define RCC_PLLCKSELR_PLLSRC_MASK 3u
 #define RCC_PLLCKSELR_DIVM1_Pos  4u
 #define RCC_PLLCFGR_PLL1FRACEN   (1u << 0)
 #define RCC_PLLCFGR_PLL1VCOSEL   (1u << 1)
@@ -186,6 +202,7 @@
 
 #define RCC_APB4ENR_SYSCFGEN (1u << 1)
 #define RCC_AHB4ENR_GPIOAEN  (1u << 0)
+#define RCC_AHB4ENR_GPIOEEN  (1u << 4)
 #define RCC_APB2ENR_USART1EN (1u << 4)
 
 /* ------------------------------------------------------------------------- */
@@ -198,14 +215,32 @@
 #define PWR_D3CR         REG32(PWR_BASE + 0x18u)
 
 #define PWR_CR3_LDOEN    (1u << 1)
+/*
+ * RM0433 section 9 / CMSIS stm32h7xx_hal_pwr.h:
+ *   VOS[1:0] = 00 -> VOS3, 01 -> VOS2, 10 -> VOS1, 11 -> VOS0.
+ * VOS1 is therefore 0b10 (0x8000), not 0b01.  The M1.6 review claim that the
+ * constant selected VOS2 was checked against RM0433, ES0392 and the official
+ * HAL and is false; a host test pins the official encoding below.
+ */
 #define PWR_D3CR_VOS_MASK (3u << 14)
+#define PWR_D3CR_VOS_SCALE0 (3u << 14)
 #define PWR_D3CR_VOS_SCALE1 (2u << 14)
+#define PWR_D3CR_VOS_SCALE2 (1u << 14)
 #define PWR_D3CR_VOS_SCALE3 (0u << 14)
 #define PWR_D3CR_VOSRDY  (1u << 13)
 #define PWR_CSR1_ACTVOS_MASK (3u << 14)
 #define PWR_CSR1_ACTVOS_SCALE0 (3u << 14)
 #define PWR_CSR1_ACTVOS_SCALE1 (2u << 14)
+#define PWR_CSR1_ACTVOS_SCALE2 (1u << 14)
+#define PWR_CSR1_ACTVOS_SCALE3 (0u << 14)
 #define PWR_CSR1_ACTVOSRDY (1u << 13)
+
+_Static_assert(PWR_D3CR_VOS_SCALE1 == (2u << 14),
+               "VOS1 encoding must match RM0433 (0b10)");
+_Static_assert(PWR_D3CR_VOS_SCALE2 == (1u << 14),
+               "VOS2 encoding must match RM0433 (0b01)");
+_Static_assert(PWR_D3CR_VOS_SCALE0 == (3u << 14),
+               "VOS0 encoding must match RM0433 (0b11)");
 
 /* ------------------------------------------------------------------------- */
 /* SYSCFG                                                                    */
@@ -235,9 +270,25 @@
 #define GPIOA_AFR1       REG32(GPIOA_BASE + 0x24u)
 
 #define GPIO_MODE_AF      2u
+#define GPIO_MODE_OUTPUT  1u
 #define GPIO_OSPEED_HIGH  2u
+#define GPIO_OSPEED_LOW   0u
 #define GPIO_PULL_UP      1u
 #define GPIO_AF7_USART1   7u
+
+/* WeAct Mini H743 onboard LED: PE3, active low (confirmed against the
+ * Laika-Daisy README and main.cpp at commit c1f55dca).  PE3 is also the
+ * candidate SAI1_SD_B pin, so M3 must revisit this assignment before block B
+ * receive is enabled. */
+#define GPIOE_BASE       0x58021000u
+#define GPIOE_MODER      REG32(GPIOE_BASE + 0x00u)
+#define GPIOE_OTYPER     REG32(GPIOE_BASE + 0x04u)
+#define GPIOE_OSPEEDR    REG32(GPIOE_BASE + 0x08u)
+#define GPIOE_PUPDR      REG32(GPIOE_BASE + 0x0Cu)
+#define GPIOE_BSRR       REG32(GPIOE_BASE + 0x18u)
+#define LED_PIN          3u
+#define LED_BSRR_SET     (1u << LED_PIN)
+#define LED_BSRR_RESET   (1u << (LED_PIN + 16u))
 
 /* ------------------------------------------------------------------------- */
 /* USART1 (RM0433, section 47)                                               */
@@ -273,6 +324,20 @@
 /* ------------------------------------------------------------------------- */
 /* Barriers and core helpers                                                 */
 /* ------------------------------------------------------------------------- */
+#if defined(AMP_HOST_TEST)
+/* Host unit tests include this header only for the register constants and
+ * field encodings; the target-only inline assembly is replaced by no-ops. */
+static inline void dsb(void) {}
+static inline void isb(void) {}
+static inline void nop(void) {}
+static inline void irq_disable(void) {}
+static inline void irq_enable(void) {}
+static inline uint32_t get_msp(void) { return 0u; }
+static inline void set_msp(uint32_t value) { (void)value; }
+static inline uint32_t get_psp(void) { return 0u; }
+static inline uint32_t get_ipsr(void) { return 0u; }
+static inline void sys_reset(void) {}
+#else
 static inline void dsb(void) { __asm volatile("dsb 0xf" ::: "memory"); }
 static inline void isb(void) { __asm volatile("isb 0xf" ::: "memory"); }
 static inline void nop(void) { __asm volatile("nop"); }
@@ -315,5 +380,6 @@ static inline void sys_reset(void)
         nop();
     }
 }
+#endif
 
 #endif /* AMP_REGISTERS_H */

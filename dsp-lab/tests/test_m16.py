@@ -1,5 +1,6 @@
 """M1.6-specific regression tests: long model paths and synthetic overlay."""
 import binascii
+import hashlib
 import json
 import math
 import shutil
@@ -19,6 +20,31 @@ from runtime.differential import guitar_block  # noqa: E402
 from runtime.instance import FLOATS, Instance  # noqa: E402
 from runtime.overlay import Overlay  # noqa: E402
 from runtime.relocation import RelocatedOverlay, load_manifest  # noqa: E402
+
+
+def loader_contract_errors(payload: bytes) -> list[str]:
+    """Return the reasons amp_load() would reject this payload."""
+    errors = []
+    if len(payload) < 20 or len(payload) > 0x8000:
+        errors.append(f"size {len(payload)} outside 20..32768")
+    if len(payload) % 4 != 0:
+        errors.append(f"size {len(payload)} is not a multiple of 4")
+    if len(payload) < 20:
+        return errors
+    name_ptr, init_ptr, process_ptr, magic, next_ptr = struct.unpack_from(
+        "<5I", payload, 0)
+    end = 0x8000 + len(payload)
+    if magic != 0x5555AAAA or next_ptr != 0:
+        errors.append("descriptor magic/next mismatch")
+    if not (0x8000 <= name_ptr < end):
+        errors.append("name pointer escapes payload")
+    if not (init_ptr & 1) or not (process_ptr & 1):
+        errors.append("entry point without Thumb bit")
+    if not (0x8000 <= (init_ptr & ~1) < end):
+        errors.append("init pointer escapes payload")
+    if not (0x8000 <= (process_ptr & ~1) < end):
+        errors.append("process pointer escapes payload")
+    return errors
 
 
 class LongPathTests(unittest.TestCase):
@@ -108,11 +134,48 @@ class SyntheticOverlayTests(unittest.TestCase):
         document = self._build()
         instance = Instance.from_overlay(self._overlay(document), sdram=False)
         instance.init()
-        crc = 0xFFFFFFFF
+        # Firmware convention: CRC-32/ISO-HDLC, init 0xFFFFFFFF, xorout
+        # 0xFFFFFFFF.  binascii.crc32 already applies both, so chain the
+        # finalized value directly (starting at zero) instead of seeding the
+        # accumulator with 0xFFFFFFFF and XORing again.  The old double
+        # initialization produced 0x24344155 for these bytes; the firmware
+        # value is 0xD5DCFBCB.  Verified against the C implementation in
+        # tests/native/crc32_test.c.
+        crc = 0
         for kind in range(4):
             output = instance.process_bytes(self._fill(kind, 0x12345678 + kind))
             crc = binascii.crc32(output, crc) & 0xFFFFFFFF
-        self.assertEqual(crc ^ 0xFFFFFFFF, 0x24344155)
+        self.assertEqual(crc, 0xD5DCFBCB)
+
+    def _validate_loader_contract(self, document):
+        """Mirror the checks in amp_load() for a generated fixture."""
+        payload = Path(document["payload"]).read_bytes()
+        self.assertEqual(len(payload), document["payload_size"])
+        self.assertEqual(loader_contract_errors(payload), [])
+        self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                         document["payload_sha256"])
+        self.assertEqual(binascii.crc32(payload) & 0xFFFFFFFF,
+                         document["payload_crc32"])
+        self.assertEqual(document["base"], 0x8000)
+        return payload
+
+    def test_synthetic_fixture_satisfies_amp_load_contract(self):
+        document = self._build()
+        payload = self._validate_loader_contract(document)
+        self.assertEqual(document["payload_size"] % 4, 0)
+        self.assertEqual(document["payload_crc32"],
+                         binascii.crc32(payload) & 0xFFFFFFFF)
+
+        # A truncated payload must be rejected: amp_load() tests size & 3.
+        bad = payload[:-1]
+        self.assertIn("not a multiple of 4", " ".join(loader_contract_errors(bad)))
+
+        # Rewriting a divider without the minus-one offset is not applicable
+        # here, but a broken descriptor must also be rejected.
+        broken = bytearray(payload)
+        struct.pack_into("<I", broken, 12, 0xDEADBEEF)  # magic
+        self.assertIn("descriptor magic/next mismatch",
+                      loader_contract_errors(bytes(broken)))
 
     def test_synthetic_bypass_and_enable_are_passthrough(self):
         document = self._build()

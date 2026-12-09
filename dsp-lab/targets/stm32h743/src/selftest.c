@@ -106,13 +106,13 @@ static bool test_fpu(selftest_report *report)
 
     c = a * b + 1.0f;
     memcpy(&bits, (const void *)&c, sizeof(bits));
-    __asm volatile("vmsr fpscr, %0" ::"r"(0x00400000u) : "memory");
+    __asm volatile("vmsr fpscr, %0" ::"r"(0x01000000u) : "memory");
     __asm volatile("vmrs %0, fpscr" : "=r"(fpscr)::"memory");
     __asm volatile("vmsr fpscr, %0" ::"r"(0u) : "memory");
     report->detail[4] = bits;
     report->detail[5] = fpscr;
-    /* 4.375f == 0x408C0000; bit 24 (FZ) must read back. */
-    ok = (bits == 0x408C0000u) && ((fpscr & 0x00400000u) != 0u);
+    /* 4.375f == 0x408C0000; FZ is FPSCR bit 24 (0x01000000), not bit 22. */
+    ok = (bits == 0x408C0000u) && ((fpscr & 0x01000000u) != 0u);
     record(report, ok);
     return ok;
 }
@@ -126,7 +126,9 @@ static bool test_clock(selftest_report *report)
     report->detail[7] = g_clock.sysclk_hz;
     report->detail[8] = g_clock.hclk_hz;
     report->detail[9] = g_clock.pll_vco_hz;
-    ok = (plan != NULL) && amp_clock_plan_valid(plan, AMP_CLOCK_HSI_HZ) &&
+    ok = (plan != NULL) && amp_clock_plan_valid(plan) &&
+         clock_matches_plan(plan) &&
+         !clock_is_fallback() &&
          (g_clock.sysclk_hz == plan->sysclk_hz) &&
          (g_clock.hclk_hz == plan->hclk_hz) &&
          (g_clock.pclk1_hz == plan->pclk1_hz) &&
@@ -204,9 +206,10 @@ static bool test_overlay(selftest_report *report)
     uint32_t block_index;
     uint32_t sample;
     uint32_t crc = 0xFFFFFFFFu;
+    uint16_t selected_model;
     float audio[128];
 
-    if (!amp_is_initialized()) {
+    if (!amp_is_loaded()) {
         uint32_t index;
         bool found = false;
         for (index = 0u; index < amp_asset_count; ++index) {
@@ -222,13 +225,19 @@ static bool test_overlay(selftest_report *report)
             return false;
         }
     }
+    selected_model = amp_loaded_model();
+    /* Keep an already selected model selected.  Only initialize it if the
+     * caller had not done so; never replace it with the first asset. */
     if (!amp_is_initialized() && !amp_init(NULL)) {
-        report->detail[13] = (uint32_t)amp_loaded_model();
+        report->detail[13] = (uint32_t)selected_model;
         record(report, false);
         if (loaded_now) {
             amp_unload();
         }
         return false;
+    }
+    if (amp_loaded_model() != selected_model) {
+        ok = false;
     }
     report->detail[13] = (uint32_t)amp_loaded_model();
     for (block_index = 0u; block_index < 4u; ++block_index) {

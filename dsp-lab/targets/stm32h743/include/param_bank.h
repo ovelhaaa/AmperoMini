@@ -3,13 +3,27 @@
  *
  * The audio path must never observe a partially written parameter set.  The
  * control path writes the inactive bank, executes a memory barrier, and then
- * publishes the bank index with one aligned 32-bit store.  The audio path reads
- * the index once per block and uses only that bank; because the control path
- * never writes the published bank, the snapshot stays coherent for the whole
- * block even if a publish happens in the middle of it.
+ * publishes the bank index with one aligned 32-bit store.  The audio path
+ * copies the published bank into a block-local array with
+ * amp_param_bank_snapshot() while interrupts are masked for a bounded window.
  *
- * This is the mechanism that lets a future ESP32-S3 controller update knobs at
- * any time without locks, without allocation and without resetting the model.
+ * CONTRACT (single producer):
+ *   - There is exactly one control producer.  publish()/reset() must not be
+ *     called concurrently from two contexts (for example an ISR and the main
+ *     loop).  The current firmware satisfies this: protocol_poll() is the only
+ *     publisher.  A future controller/audio-ISR split must keep publication on
+ *     one side, or add a lock; volatile does not make read-modify-write of the
+ *     bank index atomic across producers.
+ *   - A pointer returned by amp_param_bank_active() is only stable until the
+ *     next publication.  A retained pointer can be overwritten after two
+ *     publications (write inactive bank A, publish A; write B, publish B).
+ *     Consumers that run across a block must use the copy-based snapshot.
+ *   - volatile plus the DMB barriers order the stores; they do not provide
+ *     mutual exclusion.  The snapshot copy masks interrupts on Cortex-M.
+ *
+ * The copy is 15 halfwords, so the interrupt-masked critical section is short
+ * and deterministic (~30 cycles on Cortex-M7).  No allocation, no reset and no
+ * model-state access happens here.
  */
 #ifndef AMP_PARAM_BANK_H
 #define AMP_PARAM_BANK_H

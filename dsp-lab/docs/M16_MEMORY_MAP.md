@@ -1,10 +1,18 @@
 # M1.6 — Mapa de memória e qualificação de recursos
 
+> **M1.6.1:** o mapa foi preservado. As seções `NOLOAD`
+> (`.overlay_window`, `.amp_state`, `.fault_stack`, `.dtcm_scratch`, `.stack`)
+> continuam sem carga pelo startup; o loader zera o estado AMP, o overlay é
+> copiado em tempo de execução, a pilha é pintada e o fault stack é usado só no
+> handler. A MPU cobre os 288 KiB de D2 (256 KiB + 32 KiB), não apenas 32 KiB.
+> Não há heap. Builds verificados: `test` (22.980 B FLASH), `priority`
+> (91.092 B FLASH) e `480+IWDG` (23.316 B); todos passam `check_map`.
+
 ## 1. Mapa do link (build `priority`, 6 assets)
 
 Valores extraídos do ELF/mapa do build local. Não são medições de silício.
 
-| Região | Base | Tamanho | Uso na M1.6 |
+| Região | Base | Tamanho | Uso na M1.6.1 |
 |---|---:|---:|---|
 | FLASH | `0x08000000` | 2 MiB | vetores, `.text`, `.rodata`, payloads dos assets, `.data` LMA |
 | ITCM_LOW | `0x00000000` | 32 KiB | livre (self-test usa 256 B) |

@@ -43,6 +43,7 @@ def _mean(values):
 @dataclass
 class RunMetrics:
     blocks: int
+    expected_blocks: int
     samples: int
     non_finite: int
     max_step: float
@@ -59,7 +60,7 @@ class RunMetrics:
     failure: dict = None
 
 
-def _analyse_outputs(outputs, update_blocks, state_resets):
+def _analyse_outputs(outputs, update_blocks, state_resets, expected_blocks):
     channels = ([], [])
     block_rms = []
     block_dc = []
@@ -97,6 +98,9 @@ def _analyse_outputs(outputs, update_blocks, state_resets):
         jumps = [abs(current[0] - previous[-2]), abs(current[1] - previous[-1])]
         jump = max(jumps)
         # Local first-difference scale: 4 blocks before and after the update.
+        # Each channel must be compared with the previous sample of the SAME
+        # channel; the M1.6 loop repeated channel 0 twice and could report a
+        # false click when only the right channel moved.
         local = []
         low = max(1, block_index - 4)
         high = min(len(outputs), block_index + 4)
@@ -104,7 +108,7 @@ def _analyse_outputs(outputs, update_blocks, state_resets):
             values = block_samples(outputs[index])
             for channel in (0, 1):
                 local.extend(abs(values[position] - values[position - 2])
-                             for position in range(2, len(values), 2))
+                             for position in range(channel + 2, len(values), 2))
         local.sort()
         local_p999 = _percentile(local, 99.9)
         ratio = jump / max(local_p999, 1e-9)
@@ -112,26 +116,39 @@ def _analyse_outputs(outputs, update_blocks, state_resets):
                         for value in block_samples(block)])
         post_rms = _rms([value for block in outputs[block_index:block_index + 4]
                          for value in block_samples(block)])
-        pre_dc = max(abs(_mean(block_samples(block)[0::2])) for block in
-                     outputs[max(0, block_index - 4):block_index]) if block_index else 0.0
-        post_dc = max(abs(_mean(block_samples(block)[0::2])) for block in
-                      outputs[block_index:block_index + 4])
+        # Signed DC difference per channel, then absolute value.  Taking the
+        # absolute value of each side first would report 0.2 for a -0.2 -> +0.2
+        # step instead of the real 0.4 step.
+        pre_blocks = outputs[max(0, block_index - 4):block_index]
+        post_blocks = outputs[block_index:block_index + 4]
+        channel_steps = []
+        for channel in (0, 1):
+            pre_dc = _mean([_mean(block_samples(block)[channel::2])
+                            for block in pre_blocks]) if pre_blocks else 0.0
+            post_dc = _mean([_mean(block_samples(block)[channel::2])
+                             for block in post_blocks]) if post_blocks else 0.0
+            channel_steps.append(abs(post_dc - pre_dc))
+        max_dc_step = max(max_dc_step, max(channel_steps, default=0.0))
+        pre_dc = max(abs(_mean(block_samples(block)[0::2])) for block in pre_blocks) \
+            if pre_blocks else 0.0
+        post_dc = max(abs(_mean(block_samples(block)[0::2])) for block in post_blocks)
         energy_ratio = post_rms / pre_rms if pre_rms > 1e-12 else (
             1.0 if post_rms <= 1e-12 else float("inf"))
         min_energy_ratio = min(min_energy_ratio, energy_ratio)
         max_energy_ratio = max(max_energy_ratio, energy_ratio)
         max_jump = max(max_jump, jump)
         max_ratio = max(max_ratio, ratio)
-        max_dc_step = max(max_dc_step, abs(post_dc - pre_dc))
         click = jump > 0.1 and ratio > 6.0
         possible_clicks += 1 if click else 0
         details.append(dict(block=block_index, boundary_jump=jump,
                             local_p999=local_p999, ratio=ratio,
                             energy_ratio=energy_ratio,
                             dc_before=pre_dc, dc_after=post_dc,
+                            channel_dc_steps=channel_steps,
                             possible_click=click))
     return RunMetrics(
         blocks=len(outputs),
+        expected_blocks=expected_blocks,
         samples=sum(len(block_samples(block)) for block in outputs),
         non_finite=non_finite,
         max_step=max_step,
@@ -178,13 +195,14 @@ def run_live(instance, blocks, events, *, reset_at=()):
             outputs.append(instance.process_bytes(block))
     except Exception as error:  # DSPFault or runtime limit
         failure = dict(reason=str(error))
-    metrics = _analyse_outputs(outputs, update_blocks, state_resets)
+    metrics = _analyse_outputs(outputs, update_blocks, state_resets, len(blocks))
     metrics.failure = failure
     return metrics, outputs
 
 
 def metric_dict(metrics):
-    return dict(blocks=metrics.blocks, samples=metrics.samples,
+    return dict(blocks=metrics.blocks, expected_blocks=metrics.expected_blocks,
+                samples=metrics.samples,
                 non_finite=metrics.non_finite, max_step=metrics.max_step,
                 step_p999=metrics.step_p999,
                 max_boundary_jump=metrics.max_boundary_jump,
@@ -203,6 +221,9 @@ def evaluate(gate=True):
         problems = []
         if metrics.failure:
             problems.append(f"runtime failure: {metrics.failure}")
+        if metrics.blocks != metrics.expected_blocks:
+            problems.append(
+                f"incomplete run: {metrics.blocks}/{metrics.expected_blocks} blocks")
         if metrics.non_finite:
             problems.append(f"{metrics.non_finite} non-finite samples")
         if metrics.state_resets:

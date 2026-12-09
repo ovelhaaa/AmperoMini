@@ -32,8 +32,8 @@ def build_and_run(test: unittest.TestCase, sources: list[Path], stem: str) -> st
     BUILD.mkdir(parents=True, exist_ok=True)
     binary = BUILD / binary_name(stem)
     command = [cc, "-std=c11", "-Wall", "-Wextra", "-Werror",
-               f"-I{TARGET / 'include'}", *[str(source) for source in sources],
-               "-o", str(binary)]
+               "-DAMP_HOST_TEST", f"-I{TARGET / 'include'}",
+               *[str(source) for source in sources], "-o", str(binary)]
     result = subprocess.run(command, capture_output=True, text=True)
     test.assertEqual(result.returncode, 0, result.stderr)
     run = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -54,6 +54,15 @@ class ParamBankTests(unittest.TestCase):
             [TARGET / "src" / "param_bank.c", NATIVE / "param_bank_test.c"],
             "param_bank_test")
         self.assertIn("param_bank_test: PASS", output)
+
+
+class Crc32Tests(unittest.TestCase):
+    def test_firmware_crc_convention(self):
+        output = build_and_run(
+            self,
+            [TARGET / "src" / "crc32.c", NATIVE / "crc32_test.c"],
+            "crc32_test")
+        self.assertIn("crc32_test: PASS", output)
 
 
 if __name__ == "__main__":

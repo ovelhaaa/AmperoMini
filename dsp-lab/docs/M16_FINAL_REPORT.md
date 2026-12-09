@@ -1,5 +1,12 @@
 # M1.6 — Relatório final
 
+> **Documento histórico.** A M1.6.1 substitui este relatório para clock
+> (HSE 400 MHz padrão, 480 opt-in), CRC do fixture (`0xD5DCFBCB`), gates de
+> continuidade e procedimento físico. Consulte
+> [M161_FINAL_REPORT](M161_FINAL_REPORT.md). Os valores de continuidade deste
+> documento foram produzidos com a métrica antiga (baseline de canal/DC
+> defeituoso) e não são comparáveis aos da M1.6.1.
+
 **Status do milestone:** `SOFTWARE_QUALIFIED` · `HARDWARE_READY` ·
 `HARDWARE_VERIFIED` **não atingido** (nenhuma execução física).
 

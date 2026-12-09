@@ -38,6 +38,13 @@ def main() -> int:
     continuity_rows = continuity["rows"] if continuity else []
     benchmark_rows = benchmark["rows"] if benchmark else []
 
+    # A missing required report is an inconsistency, not an empty pass.
+    for name, document in (("m16_differential.json", differential),
+                           ("m16_continuity.json", continuity),
+                           ("m16_benchmark.json", benchmark)):
+        if document is None:
+            inconsistencies.append(f"missing required report {name}")
+
     differential_pass = sum(1 for row in differential_rows if row.get("differential_pass"))
     continuity_pass = sum(1 for row in continuity_rows if row.get("continuity_pass"))
     step_models = sorted(row["id"] for row in differential_rows if row.get("step_mode"))
@@ -59,6 +66,7 @@ def main() -> int:
     live_resets = 0
     reset_resets = 0
     silence_max = 0.0
+    switch_jumps = []
     for row in continuity_rows:
         suite = row.get("continuity")
         if not suite:
@@ -70,7 +78,22 @@ def main() -> int:
         continuity_metrics.append(suite["repeated"])
         live_resets += suite["repeated"]["state_resets"]
         reset_resets += suite["repeated_reset"]["state_resets"]
+        # Transient and bypass runs are part of the reported scope; M1.6 only
+        # used the sweeps and repeated entries, which made the report values
+        # disagree with the raw run.
+        continuity_metrics.append(suite["transient"])
+        continuity_metrics.append(suite["bypass"])
         silence_max = max(silence_max, suite["silence_max_abs"])
+        if row.get("bypass_switch_jump") is not None:
+            switch_jumps.append(row["bypass_switch_jump"])
+
+    switching_failures = [
+        switch for switch in (differential or {}).get("model_switching", [])
+        if switch.get("error") or not switch.get("finite")
+    ]
+    if switching_failures:
+        inconsistencies.append(
+            f"model switching failed for {len(switching_failures)} pair(s)")
 
     if continuity_metrics and live_resets != 0:
         inconsistencies.append(f"live continuity shows {live_resets} state resets")
@@ -79,15 +102,31 @@ def main() -> int:
     jit_bench = [row for row in benchmark_ok if not row["step_mode"]]
     instruction_values = sorted(row["instructions_per_block_native"] for row in jit_bench)
 
+    required_evidence_ok = (
+        differential is not None and len(differential_rows) == 55 and
+        differential_pass == 55 and
+        continuity is not None and len(continuity_rows) == 55 and
+        continuity_pass == 55 and
+        benchmark is not None and len(benchmark_ok) == 55 and
+        not switching_failures and
+        not inconsistencies)
+    # Only a full, consistent software evidence set may carry a qualification
+    # label.  Hardware execution remains a separate gate; this script never
+    # claims it.
+    status = "SOFTWARE_QUALIFIED" if required_evidence_ok else "NOT_QUALIFIED"
+    hardware_status = "HARDWARE_READY" if required_evidence_ok else "NOT_READY"
+
     document = dict(
         schema="ampero-m16-summary/1",
         milestone="M1.6",
-        status="SOFTWARE_QUALIFIED",
-        hardware_status="HARDWARE_READY",
+        status=status,
+        hardware_status=hardware_status,
         hardware_verified=False,
         physical_execution=False,
-        note=("Host/emulator evidence only. Physical STM32H743 execution is a "
-              "separate acceptance gate."),
+        note=("Legacy M1.6 aggregation over the M1.6 reports. The M1.6.1 "
+              "authoritative report is docs/M161_FINAL_REPORT.md; it uses the "
+              "corrected continuity/CRC/clock metrics. Host/emulator evidence "
+              "only; physical STM32H743 execution is a separate gate."),
         differential=dict(
             models=len(differential_rows),
             pass_count=differential_pass,
@@ -100,6 +139,7 @@ def main() -> int:
         continuity=dict(
             models=len(continuity_rows),
             pass_count=continuity_pass,
+            scope="sweeps + repeated + transient + bypass",
             live_state_resets=live_resets,
             reset_path_state_resets=reset_resets,
             silence_max_abs=silence_max,
@@ -111,6 +151,8 @@ def main() -> int:
             min_energy_ratio=min((m["min_energy_ratio"] for m in continuity_metrics),
                                  default=0.0),
             possible_clicks=sum(m["possible_clicks"] for m in continuity_metrics),
+            bypass_switch_max_jump=max(switch_jumps) if switch_jumps else 0.0,
+            bypass_crossfade_required=bool(switch_jumps and max(switch_jumps) > 0.1),
             failures=[failure for failure in (continuity or {}).get("failures", [])],
         ),
         benchmark=dict(
@@ -154,7 +196,7 @@ def main() -> int:
                           differential=document["differential"]["pass_count"],
                           continuity=document["continuity"]["pass_count"],
                           inconsistencies=inconsistencies), ensure_ascii=False))
-    return 0 if not inconsistencies else 1
+    return 0 if required_evidence_ok else 1
 
 
 if __name__ == "__main__":

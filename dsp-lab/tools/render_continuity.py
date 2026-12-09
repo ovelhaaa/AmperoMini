@@ -95,6 +95,13 @@ def main(argv=None):
                         blocks, events)
         reset = run_live(Instance.from_overlay(relocated, sdram=False),
                          blocks, events, reset_at=set(events))
+        for label, run in (("live", live), ("reset", reset)):
+            metrics = run[0]
+            if metrics.failure or metrics.blocks != metrics.expected_blocks:
+                print(f"AMP:{model_id} {label} run incomplete: "
+                      f"{metrics.blocks}/{metrics.expected_blocks} blocks "
+                      f"{metrics.failure}", file=sys.stderr)
+                return 1
         stem = f"amp{model_id}_gain_sweep"
         def flatten(blocks):
             result = []
@@ -121,24 +128,31 @@ def main(argv=None):
                       rms=math.sqrt(sum(value * value for value in output_values) /
                                     len(output_values)),
                       clipped=output_clipped,
-                      file=str((args.out / f"{stem}_live.wav").relative_to(ROOT))),
+                      file=_relative(args.out / f"{stem}_live.wav")),
             reset=dict(peak=max(abs(value) for value in reset_values),
                        rms=math.sqrt(sum(value * value for value in reset_values) /
                                      len(reset_values)),
                        clipped=reset_clipped,
-                       file=str((args.out / f"{stem}_reset.wav").relative_to(ROOT))),
+                       file=_relative(args.out / f"{stem}_reset.wav")),
             note=("generated guitar-like signal and gain sweep; the _reset file "
                   "reproduces the old parameter+full-reset behaviour"),
         ))
     document = dict(schema="ampero-m16-continuity-render/1",
                     physical_execution=False,
-                    input_file="dsp-lab/build/continuity/input_guitar_gain_sweep.wav",
+                    input_file=_relative(args.out / "input_guitar_gain_sweep.wav"),
                     rows=rows)
     args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(dict(models=len(rows), out=str(args.out),
                           json=str(args.json)), ensure_ascii=False))
     return 0
+
+
+def _relative(path):
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
 
 if __name__ == "__main__":

@@ -60,9 +60,10 @@ static void fill_input(float *interleaved, size_t frames, uint32_t seed)
 int main(void)
 {
     double start;
-    double direct_seconds;
-    double cab_seconds;
+    double direct_seconds = 0.0;
+    double cab_seconds = 0.0;
     size_t index;
+    size_t order;
 
     for (index = 0; index < TAPS; ++index) {
         g_ir[index] = 0.0f;
@@ -72,30 +73,54 @@ int main(void)
     g_ir[63] = 0.125f;
     g_ir[1023] = 0.03125f;
 
-    start = now_seconds();
-    for (index = 0; index < ITERATIONS; ++index) {
-        fill_input(g_audio, FRAMES, (uint32_t)index);
-        direct_fir(g_audio, FRAMES);
-    }
-    direct_seconds = now_seconds() - start;
-
     if (!portable_cab_init(g_cab, sizeof(g_cab), 44100.0f) ||
         !portable_cab_set_ir(g_ir, TAPS)) {
         fprintf(stderr, "portable_cab init failed\n");
         return 1;
     }
     portable_cab_process(g_audio, FRAMES); /* apply the staged IR */
-    start = now_seconds();
-    for (index = 0; index < ITERATIONS; ++index) {
-        fill_input(g_audio, FRAMES, (uint32_t)index);
-        portable_cab_process(g_audio, FRAMES);
+
+    /*
+     * Counterbalance the execution order.  Always timing the direct FIR first
+     * lets cache/temperature/clock drift bias the comparison; run one pass in
+     * each order and average the two measurements.
+     */
+    for (order = 0; order < 2; ++order) {
+        if (order == 0) {
+            start = now_seconds();
+            for (index = 0; index < ITERATIONS; ++index) {
+                fill_input(g_audio, FRAMES, (uint32_t)index);
+                direct_fir(g_audio, FRAMES);
+            }
+            direct_seconds += now_seconds() - start;
+
+            start = now_seconds();
+            for (index = 0; index < ITERATIONS; ++index) {
+                fill_input(g_audio, FRAMES, (uint32_t)index);
+                portable_cab_process(g_audio, FRAMES);
+            }
+            cab_seconds += now_seconds() - start;
+        } else {
+            start = now_seconds();
+            for (index = 0; index < ITERATIONS; ++index) {
+                fill_input(g_audio, FRAMES, (uint32_t)index);
+                portable_cab_process(g_audio, FRAMES);
+            }
+            cab_seconds += now_seconds() - start;
+
+            start = now_seconds();
+            for (index = 0; index < ITERATIONS; ++index) {
+                fill_input(g_audio, FRAMES, (uint32_t)index);
+                direct_fir(g_audio, FRAMES);
+            }
+            direct_seconds += now_seconds() - start;
+        }
     }
-    cab_seconds = now_seconds() - start;
 
     printf("host_fir_bench: direct_ns_per_block=%.1f partitioned_ns_per_block=%.1f\n",
-           direct_seconds * 1e9 / (double)ITERATIONS,
-           cab_seconds * 1e9 / (double)ITERATIONS);
-    printf("host_fir_bench: taps=%d frames=%d iterations=%d\n",
+           direct_seconds * 1e9 / (2.0 * (double)ITERATIONS),
+           cab_seconds * 1e9 / (2.0 * (double)ITERATIONS));
+    printf("host_fir_bench: taps=%d frames=%d iterations=%d order=direct-first+cab-first\n",
            TAPS, FRAMES, ITERATIONS);
     printf("note: host x86 measurement; not a Cortex-M7 cycle count\n");
     return 0;

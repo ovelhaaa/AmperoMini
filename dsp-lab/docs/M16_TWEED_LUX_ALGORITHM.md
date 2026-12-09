@@ -60,11 +60,11 @@ Layout completo em [AMP_0_tweed_lux_state.h](../tools/ghidra/AMP_0_tweed_lux_sta
 | `+0x38`, `+0x3C` | `biquad1_a1`, `biquad1_a2` | calculados no `init` |
 | `+0x40`, `+0x44` | `biquad2_a1`, `biquad2_a2` | calculados no `init` |
 | `+0x48`–`+0x50` | `coef_48`…`coef_50` | constantes do pool `0x31A18`…`0x31A20` |
-| `+0x54`–`+0x0E3` | opaco | 30 words zerados em 5 blocos; constantes em `+0x68`, `+0xC0`, `+0xC4` |
+| `+0x54`–`+0x0E3` | opaco | 36 words zerados em 6 blocos de 6; constantes em `+0x68`, `+0xC0`, `+0xC4` |
 | `+0xE4`–`+0xEF` | `biquad1_b[3]` | numerador da seção de tom |
 | `+0x108`–`+0x113` | `biquad2_b[3]` | numerador do de-zipper (`b1 = b2 = 0`) |
 | `+0x12C`–`+0x1CB` | opaco | `memset(state+0x12C, 0xA0)` |
-| `+0x1CC`–`+0x22B` | opaco | escrito apenas durante `process` |
+| `+0x1CC`–`+0x22B` | opaco | zerado pelo `init` (os primeiros `0x22C` bytes são limpos) e também usado durante `process` |
 
 O slot reservado é de 6 KiB, mas 556 B cobrem todo o estado que este modelo lê e
 escreve; a sobra é herança do layout do RT1052, não requisito de memória.
@@ -75,15 +75,16 @@ escreve; a sobra é herança do layout do RT1052, não requisito de memória.
 flowchart TD
     A["knob[0], knob[1] -> curva[0x32D20]"] --> B["volume_gain +0x0C, tone_gain +0x14"]
     B --> C["knob[2]/255 -> output_gain +0x1C"]
-    C --> D["zera 30 words + memset(+0x12C, 0xA0)"]
+    C --> D["zera 36 words (6x6) + memset(+0x12C, 0xA0)"]
     D --> E["copia coeficientes constantes do pool"]
     E --> F["powf/tanf -> biquad1_b +0xE4, biquad1_a1/a2 +0x38"]
     F --> G["double -> g -> biquad2_b +0x108, biquad2_a1/a2 +0x40"]
 ```
 
 1. Ganhos dos três parâmetros, como na tabela acima.
-2. Limpeza: 30 words em cinco blocos de seis (`+0x54`, `+0x78`, `+0xB0`,
-   `+0xD4`, `+0xF4`, `+0x11C`) e `memset(+0x12C, 0xA0)`. Os blocos pulam os
+2. Limpeza: 36 words em seis blocos de seis (`+0x54`, `+0x78`, `+0xB0`,
+   `+0xD4`, `+0xF4`, `+0x11C`) e `memset(+0x12C, 0xA0)`; o `init` limpa os
+   primeiros `0x22C` bytes, incluindo `+0x1CC`–`+0x22B`. Os blocos pulam os
    slots de coeficientes preenchidos no passo 3.
 3. Cópia de coeficientes constantes do literal pool (`0x31A18`…`0x31A5C`).
 4. Seção de tom (abaixo), com `powf` e `tanf`.
@@ -132,8 +133,10 @@ cascata, ganho DC unitário), com `g = 0.999004` medido no estado:
 | `a2` | `+0x44` | `0.998009` | `g²` |
 
 A constante de tempo é `1/(1−g) ≈ 1004` amostras, ou 22,8 ms a 44,1 kHz. É
-suavização de parâmetro, não filtro de áudio: `b1 = b2 = 0` descarta qualquer
-conteúdo do sinal.
+suavização de parâmetro, não filtro de áudio: o filtro tem ganho unitário em DC
+e atenua as componentes de alta frequência da própria trajetória do parâmetro;
+`b1 = b2 = 0` remove os zeros do numerador, não o sinal de entrada. A seção
+atua sobre valores de parâmetro/ganho, não sobre as amostras de áudio.
 
 ## Auxiliares identificados
 
@@ -162,7 +165,7 @@ O `probe` roda em modo single-step: os mesmos pontos de entrada disparam
 ## Reprodução
 
 ```bash
-python dsp-lab/tools/export_overlay.py AMP 0 --variant original
+python dsp-lab/tools/export_overlay.py --group AMP --id 0 --variant original
 python dsp-lab/tools/probe_overlay_math.py
 python dsp-lab/tools/probe_overlay_math.py --json
 ```
@@ -177,9 +180,12 @@ sidecar com os patches; o `probe_overlay_math.py` reconstrói o overlay pelo
   hardware. O comportamento em RT1052/H743 com o codec real continua não
   verificado.
 - O domínio dos knobs é `0–100` no catálogo, mas a curva tem 256 entradas
-  normalizadas até `1.0`. Se o firmware do MCU enviar `0–255` ao DSP, o ganho
-  aplicado difere por um fator de 2,55; essa questão não está resolvida e afeta
-  a escala de Volume/Tone.
+  normalizadas até `1.0`. Se o firmware do MCU enviar `0–255` ao DSP, a faixa de
+  entrada difere por um fator de 2,55 (255/100); isso não significa que o ganho
+  de saída seja 2,55× maior. A razão de ganho depende da curva e do valor do
+  knob: com os padrões documentados, os índices 33 e 60 diferem por ~1,82 na
+  entrada da curva, mas seus ganhos (`curva[33]` e `curva[60]`) diferem por
+  ~4,79. A escala exata enviada pelo MCU continua não resolvida.
 - Os offsets marcados como opacos no header não foram decodificados; qualquer
   conclusão sobre eles seria especulação.
 - A identificação de `g` depende dos dois fragmentos de `double` acima.

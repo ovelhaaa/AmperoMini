@@ -122,9 +122,14 @@ class Prober:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", type=int, default=0, help="AMP model id (default: 0)")
+    parser.add_argument("--model", type=int, default=0,
+                        help="AMP model id; only 0 is supported until per-model "
+                             "helper tables are verified")
     parser.add_argument("--json", action="store_true", help="emit JSON instead of a table")
     opts = parser.parse_args(argv)
+    if opts.model != 0:
+        parser.error("--model is limited to 0: the fixed helper table belongs to "
+                     "AMP:0 and addresses in other overlays are not verified")
 
     prober = Prober(opts.model)
     checks = []

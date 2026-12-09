@@ -12,6 +12,7 @@ SECTIONS
         *(.text*)
         *(.rodata*)
         *(.data*)
+        . = ALIGN(4);
     }
     /DISCARD/ :
     {

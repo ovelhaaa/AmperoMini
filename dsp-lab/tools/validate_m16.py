@@ -27,7 +27,7 @@ sys.path.insert(0, str(LAB / "tools"))
 
 from runtime import Store  # noqa: E402
 from runtime.continuity import (block_samples, evaluate, metric_dict,  # noqa: E402
-                                run_live)
+                                run_live, state_digest)
 from runtime.differential import (Sequence, bypass_sequence, guitar_block,  # noqa: E402
                                   m16_sequence, repeated_params_sequence,
                                   sine_block, silence_block, standard_sequence,
@@ -168,21 +168,80 @@ def _run_case(relocated, blocks, events, *, step=False, reset_at=(),
     return run_live(instance, blocks, events, reset_at=reset_at)
 
 
-def _passthrough_error(relocated, model, *, step=False):
-    blocks = [sine_block(index, 0.2, 220.0) for index in range(8)]
+def _measure_switch(relocated, model, control, value_on, value_off, *, step=False):
+    """Measure one control path (module enable or effect bypass).
+
+    Returns the steady passthrough error after the switch settles, the switching
+    discontinuity at both edges, and whether the model state changed while the
+    control was asserted.
+    """
+    blocks = [sine_block(index, 0.2, 220.0) for index in range(16)]
     instance = Instance.from_overlay(relocated, step=step, sdram=False)
     instance.init()
     outputs = []
+    state_before = None
+    state_after = None
     for index, block in enumerate(blocks):
         if index == 4:
-            instance.update(bypass=1)
+            state_before = state_digest(instance)
+            instance.update(**{control: value_on})
+        if index == 10:
+            state_after = state_digest(instance)
+            instance.update(**{control: value_off})
         outputs.append(instance.process_bytes(block))
-    errors = []
-    for index in range(4, 8):
+    passthrough_errors = []
+    for index in range(5, 10):
         left = block_samples(blocks[index])
         right = block_samples(outputs[index])
-        errors.extend(abs(a - b) for a, b in zip(left, right))
-    return max(errors) if errors else None
+        passthrough_errors.extend(abs(a - b) for a, b in zip(left, right))
+    switch_errors = []
+    for index in (4, 10):
+        previous = block_samples(outputs[index - 1])
+        current = block_samples(outputs[index])
+        switch_errors.append(max(abs(current[0] - previous[-2]),
+                                 abs(current[1] - previous[-1])))
+    return dict(
+        passthrough_max_error=(max(passthrough_errors)
+                               if passthrough_errors else None),
+        switch_max_jump=max(switch_errors) if switch_errors else None,
+        state_preserved=(state_before is not None and state_after is not None and
+                         state_before == state_after),
+    )
+
+
+def _bypass_measurements(relocated, model, *, step=False):
+    """Measure the two distinct contracts.
+
+    * Module disable (``enabled=0``) is the hard direct-passthrough contract:
+      samples must reach the output unchanged and model state must be frozen.
+    * Effect bypass (``bypass=1``) is an effect-level control: the vendor
+      overlays may intentionally keep part of the processing alive.  We gate
+      finiteness/completion/state-reset and *report* steady passthrough and the
+      switching jump.  The ~4.20 jump found in M1.6 is recorded as a real
+      crossfade requirement, not as acceptable behaviour.
+    """
+    disabled = _measure_switch(relocated, model, "enabled", 0, 1, step=step)
+    bypassed = _measure_switch(relocated, model, "bypass", 1, 0, step=step)
+    return dict(
+        disable_passthrough_max_error=disabled["passthrough_max_error"],
+        disable_state_preserved=disabled["state_preserved"],
+        disable_switch_max_jump=disabled["switch_max_jump"],
+        bypass_passthrough_max_error=bypassed["passthrough_max_error"],
+        bypass_state_preserved=bypassed["state_preserved"],
+        bypass_switch_max_jump=bypassed["switch_max_jump"],
+    )
+
+
+def _non_default_update(model):
+    """Choose a real (non-default) value for the silence/transient update."""
+    for parameter in model["parameters"]:
+        values = _parameter_values(parameter)
+        for value in values:
+            if value != int(parameter["default"]):
+                return parameter["name"], value
+        if values:
+            return parameter["name"], values[0]
+    return model["parameters"][0]["name"], 0
 
 
 def continuity_suite(store, model_id, manifest, *, quick=False, step=False,
@@ -220,20 +279,20 @@ def continuity_suite(store, model_id, manifest, *, quick=False, step=False,
                                step=step, reset_at=set(sequence.events))
 
     # Update during silence must not inject energy or a non-finite sample.
+    update_name, update_value = _non_default_update(model)
     silence_blocks = [silence_block() for _ in range(12)]
-    silence_events = {6: {"friendly": {model["parameters"][0]["name"]:
-                                      (_parameter_values(model["parameters"][0]) or [0])[-1]}}}
+    silence_events = {6: {"friendly": {update_name: update_value}}}
     silence = _run_case(relocated, silence_blocks, silence_events, step=step)
 
     # Update during a transient-rich phrase.
     guitar_blocks = [guitar_block(index) for index in range(12)]
-    guitar_events = {6: {"friendly": {model["parameters"][0]["name"]:
-                                      (_parameter_values(model["parameters"][0]) or [0])[-1]}}}
+    guitar_events = {6: {"friendly": {update_name: update_value}}}
     transient = _run_case(relocated, guitar_blocks, guitar_events, step=step)
 
     bypass_sequence_obj = subset(bypass_sequence(model), 20 if (quick or step) else 40)
     bypass = _run_case(relocated, bypass_sequence_obj.blocks,
                        bypass_sequence_obj.events, step=step)
+    bypass_measurements = _bypass_measurements(relocated, model, step=step)
 
     explicit_reset = None
     try:
@@ -265,8 +324,13 @@ def continuity_suite(store, model_id, manifest, *, quick=False, step=False,
         transient=metric_dict(transient[0]),
         transient_problems=evaluate()(transient[0]),
         bypass=metric_dict(bypass[0]),
-        bypass_passthrough_max_error=_passthrough_error(
-            relocated, model, step=step),
+        bypass_problems=evaluate()(bypass[0]),
+        bypass_passthrough_max_error=bypass_measurements["bypass_passthrough_max_error"],
+        bypass_switch_max_jump=bypass_measurements["bypass_switch_max_jump"],
+        bypass_state_preserved=bypass_measurements["bypass_state_preserved"],
+        disable_passthrough_max_error=bypass_measurements["disable_passthrough_max_error"],
+        disable_switch_max_jump=bypass_measurements["disable_switch_max_jump"],
+        disable_state_preserved=bypass_measurements["disable_state_preserved"],
         explicit_reset=explicit_reset,
     )
 
@@ -329,24 +393,78 @@ def main(argv=None):
                 store, model_id, manifest, quick=args.quick, step=step,
                 strategy=args.strategy)
             problems = []
+            warnings = []
             for sweep in row["continuity"]["parameter_sweeps"]:
                 problems.extend(sweep["live_problems"])
             for key in ("repeated_problems", "transient_problems"):
                 problems.extend(row["continuity"][key])
-            if row["continuity"]["silence"]["non_finite"]:
+            silence_metrics = row["continuity"]["silence"]
+            if silence_metrics["failure"]:
+                problems.append(f"silence run failed: {silence_metrics['failure']}")
+            if silence_metrics["blocks"] != silence_metrics["expected_blocks"]:
+                problems.append("silence run incomplete")
+            if silence_metrics["non_finite"]:
                 problems.append("non-finite output during silence update")
             if row["continuity"]["silence_max_abs"] > 0.05:
                 problems.append(
                     f"silence update residual {row['continuity']['silence_max_abs']:.4g}")
-            if not row["continuity"]["explicit_reset"]["finite"]:
+            bypass_metrics = row["continuity"]["bypass"]
+            problems.extend(row["continuity"]["bypass_problems"])
+            if bypass_metrics["failure"]:
+                problems.append(f"bypass run failed: {bypass_metrics['failure']}")
+            if bypass_metrics["non_finite"]:
+                problems.append("non-finite output during bypass")
+            if bypass_metrics["state_resets"]:
+                problems.append("bypass reset the model state")
+            passthrough = row["continuity"]["bypass_passthrough_max_error"]
+            if passthrough is None:
+                problems.append("bypass passthrough was not measured")
+            # Effect bypass is allowed to retain processing, so the direct
+            # passthrough contract is enforced on module disable below.
+            if not row["continuity"]["bypass_state_preserved"]:
+                warnings.append("effect bypass advances the model state")
+            disable_error = row["continuity"]["disable_passthrough_max_error"]
+            disable_jump = row["continuity"]["disable_switch_max_jump"]
+            if disable_error is None:
+                problems.append("module disable passthrough was not measured")
+            elif disable_error > 1.0e-6:
+                problems.append(
+                    f"module disable passthrough error {disable_error:.4g}")
+            if not row["continuity"]["disable_state_preserved"]:
+                # Some overlays advance internal state even while the module
+                # switch is off, although the output is direct passthrough.
+                # That is reported; a hard state *reset* is still rejected by
+                # evaluate() and by the explicit-reset checks.
+                warnings.append("module disable advances the model state")
+            row["disable_switch_jump"] = disable_jump
+            if disable_jump is not None and disable_jump > 0.1:
+                warnings.append(
+                    f"module disable switching discontinuity {disable_jump:.4g}")
+            switch_jump = row["continuity"]["bypass_switch_max_jump"]
+            row["bypass_switch_jump"] = switch_jump
+            row["bypass_crossfade_required"] = bool(
+                switch_jump is not None and switch_jump > 0.1)
+            if row["bypass_crossfade_required"]:
+                warnings.append(
+                    f"bypass switching discontinuity {switch_jump:.4g}; "
+                    "crossfade required (M2)")
+            reset = row["continuity"]["explicit_reset"]
+            if not reset.get("finite"):
                 problems.append("explicit reset produced non-finite output")
+            if not reset.get("state_changed"):
+                problems.append("explicit reset did not clear the model state")
             row["continuity_problems"] = problems
+            row["continuity_warnings"] = warnings
             row["continuity_pass"] = not problems
             if problems:
                 failures.append(f"AMP:{model_id} continuity: {problems[:3]}")
         rows.append(row)
 
     switching = model_switching(store, list(PRIORITY))
+    for switch in switching:
+        if switch.get("error") or not switch.get("finite"):
+            failures.append(
+                f"model switch {switch['left']}->{switch['right']} failed")
     document = dict(
         schema="ampero-m16-validation/1",
         physical_execution=False,

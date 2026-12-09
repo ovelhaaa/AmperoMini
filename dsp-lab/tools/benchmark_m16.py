@@ -190,6 +190,8 @@ def main(argv=None):
             rows.append(dict(
                 id=model_id, name=model["display_name"], step_mode=step,
                 instructions=instructions, wall=wall,
+                instruction_blocks=len(instructions["per_block"]),
+                timing_blocks=len(wall["per_block"]),
                 instructions_per_sample=instructions["mean"] / SCALARS,
                 instructions_per_block_native=instructions["mean"],
                 host_ns_per_sample=(wall["median"] * 1e9) / SCALARS,
@@ -206,6 +208,14 @@ def main(argv=None):
         note=("Host Unicorn instruction counts and host wall-clock timings are "
               "preliminary indicators, not measured Cortex-M7 performance. "
               "DWT cycle counts are produced only by the firmware on hardware."),
+        coverage=dict(
+            instruction_blocks=2,
+            timing_blocks=len(blocks),
+            explanation=("Instruction counts use the first two deterministic "
+                         "blocks per model; wall-clock timing uses the full "
+                         "block list.  The two counts are reported separately "
+                         "in every row."),
+        ),
         native_block=dict(frames=FRAMES, scalars=SCALARS,
                           supported_block_sizes=[64],
                           aggregate_block_sizes=[128, 256],

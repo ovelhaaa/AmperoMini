@@ -73,6 +73,13 @@ def main(argv: list[str] | None = None) -> int:
     if len(payload) < 20 or len(payload) > 0x8000:
         print(f"error: payload size {len(payload)} is outside 20..32768", file=sys.stderr)
         return 1
+    # amp_load() rejects any payload whose size is not a multiple of four.
+    # The linker script pads .payload with ALIGN(4); this is the independent
+    # check that the generated artifact satisfies the real loader contract.
+    if len(payload) % 4 != 0:
+        print(f"error: payload size {len(payload)} is not a multiple of 4",
+              file=sys.stderr)
+        return 1
     name_ptr, init_ptr, process_ptr, magic, next_ptr = struct.unpack_from("<5I", payload, 0)
     end = BASE + len(payload)
     if magic != MAGIC or next_ptr != 0:
@@ -88,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     name = c_string(payload, name_ptr - BASE)
     if name != NAME:
         print(f"warning: embedded name {name!r} differs from {NAME!r}", file=sys.stderr)
+    crc32 = binascii.crc32(payload) & 0xFFFFFFFF
 
     parameters = [dict(name="Volume", max=100, default=50)]
     parameters += [dict(name="-", max=0, default=0) for _ in range(14)]
@@ -97,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         display_name=name,
         payload=str(out),
         payload_sha256=hashlib.sha256(payload).hexdigest(),
-        payload_crc32=binascii.crc32(payload) & 0xFFFFFFFF,
+        payload_crc32=crc32,
         payload_size=len(payload),
         base=BASE,
         init_pointer=init_ptr,

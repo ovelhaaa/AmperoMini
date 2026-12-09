@@ -52,8 +52,18 @@ também para as variantes `itcm` e `axi`.
 2. Crie o bloco de memória do DTCM: `Window → Memory Map → Add Memory Block`,
    `0x2001B400`, tamanho `0x1800`, não inicializado, r/w, **sem** X.
 3. Em `0x2001B400`: `T` → `amp_state_tweed_lux`.
-4. Em `0x31A00`: `T` → `amp_state_tweed_lux *` (o ponteiro, 4 bytes — o struct
-   inteiro não cabe no pool e bate no `process` em `0x31A90`).
+4. Em `0x31A00` (imagem original, base `0x30000`): `T` →
+   `amp_state_tweed_lux *` (o ponteiro, 4 bytes — o struct inteiro não cabe no
+   pool e bate no `process` em `0x31A90`).
+   
+   Os endereços do pool são **relativos à base da variante importada**, não
+   fixos. Subtraia a diferença de base:
+   - original (base `0x30000`): `0x31A00`, `0x31A0C`, ...
+   - ITCM (base `0x8000`): `0x9A00`, `0x9A0C`, ... (delta `-0x28000`)
+   - AXI (base `0x24000000`): `0x24001A00`, `0x24001A0C`, ... (delta
+     `+0x23FD0000`)
+   
+   O bloco de memória e o estado `0x2001B400` não mudam entre variantes.
 
 Opcional, para o resto do pool: `0x31A0C` e `0x31A10` como `float *`; `0x31A08`,
 `0x31A14`, `0x31A30`, `0x31A44`, `0x31A4C`, `0x31A60`, `0x31A6C`, `0x31A70`,

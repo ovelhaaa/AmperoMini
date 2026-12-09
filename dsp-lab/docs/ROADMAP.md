@@ -74,14 +74,48 @@ Limitações: sem execução física; clocks/ciclos/ABI no silício pendentes; 3
 modelos dependem de step no Unicorn; CAB comercial não reproduzido; 48 kHz não
 validado. [Relatório final](M16_FINAL_REPORT.md).
 
+## M1.6.1 — Correções de revisão e prontidão de hardware (concluída em software)
+
+**Status:** `SOFTWARE_QUALIFIED` / `HARDWARE_READY`; sem `HARDWARE_VERIFIED`.
+
+Resultados:
+
+- clock HSE 25 MHz/400 MHz como padrão; 480 MHz opt-in e revision-gated;
+  `PLL1DIVR` codificado/decodificado com −1, `SWS` corrigido, VOS1 confirmado
+  contra a documentação oficial, HSE/HSI fallback e testes de registradores;
+- protocolo com tabela explícita de requisição/resposta, erros consistentes,
+  `0x8A` reservado ao fault e fluxo completo validado por transporte de
+  referência;
+- fixture sintético com 220 B (múltiplo de 4), contrato do loader testado;
+- CRC-32/ISO-HDLC unificado; valor do firmware `0xD5DCFBCB` confirmado e
+  comparado em C e Python;
+- watchdog iniciado na ordem correta, fault handler robusto, LED de
+  diagnóstico;
+- continuidade com gates de execução incompleta, não-finitos, reset, bypass e
+  estado; prioridade 6/6;
+- qualificação do host rejeita fallback, clock inconsistente, SELFTEST/DWT/
+  stack/estado inválidos;
+- relatório de reaproveitamento do Laika-Daisy e procedimento de primeira
+  execução física no Windows;
+- builds `test`, `priority`, `480+IWDG` e três mapas aprovados.
+
+Limitações: sem execução física; 480 não validado no silício; continuidade
+55/55 não reexecutada sob a nova métrica nesta sessão (prioridade 6/6);
+crossfade de bypass fica para M2; PlatformIO não entregue (CMake + DFU).
+[Relatório final](M161_FINAL_REPORT.md) ·
+[Revisões](M161_REVIEW_RESOLUTION.md) ·
+[Laika](M161_LAIKA_BOARD_REUSE.md) ·
+[Primeira execução](M161_FIRST_POWER_ON.md).
+
 ## M2 — Primeira execução física e cadeia AMP + CAB no hardware
 
 Prioridades, em ordem:
 
 1. **Gravar e executar** o firmware de teste sintético e depois AMP:0;
    comparar com os vetores Unicorn e validar `DIAG`/`SELFTEST`.
-2. **Confirmar o clock no silício**: rev V 480 MHz/VOS0 ou rev Y 400 MHz/VOS1,
-   VCO 480/400, 4/3 WS, `ACTVOS`, fallback e jitter.
+2. **Confirmar o clock no silício**: 400 MHz/VOS1 por padrão; 480 MHz/VOS0
+   apenas se a revisão e o plano forem comprovados, com 4 WS e `ACTVOS`.
+   Medir jitter e validar o fallback.
 3. **Medir ciclos reais** de `init`/`process`/`PARAMS` com DWT, incluindo o
    caminho longo do AMP:4; p95/p99 e ocupação.
 4. **Repetir os 6 prioritários e os 55** no hardware; publicar a matriz com
@@ -96,7 +130,30 @@ Prioridades, em ordem:
 Critérios de saída da M2: AMP original executando nativamente com equivalência
 verificável e ciclos medidos; cadeia AMP + CAB estável; nenhum caminho crítico
 dependente de SDRAM; orçamento de delay/reverb demonstrado com números do
-silício.
+silício; crossfade de bypass implementado.
+
+## M3 — SAI/DMA, ADC/DAC e cadeia de áudio
+
+- SAI1 Block A master TX + Block B slave RX síncrono; PLL3Q para 44,1 kHz.
+- PCM1808 (ADC) e PCM5102/PCM5100 (DAC), MCLK 256·fs, BCLK 64·fs, frame de
+  64 bits, blocos de 64 frames.
+- float32 interno, PCM24/PCM32 com saturação nas fronteiras.
+- DMA circular com meio-buffer, sem processamento no ISR.
+- pinout de RX a confirmar (PE3/LED é candidato e conflita).
+
+## M4 — Efeitos, IR e memória
+
+- Arenas de delay/reverb fornecidas pelo host, sem heap no caminho crítico.
+- D2/AXI com coerência de cache e MPU por buffer.
+- Cadeia completa com orçamento medido no silício.
+
+## M5 — USB Audio Class 2.0
+
+- HSI48 + CRS, PHY FS, PA11/PA12, descritores AC/AS novos.
+- 2×2, 44,1 kHz, PCM24, reamping, monitoramento, feedback assíncrono e
+  buffers de sincronização.
+- TinyUSB do Laika é referência de integração, não implementação de UAC2.
+
 
 
 WASM, GUI no PC, portes dos motores próprios e quatro canais USB ficam para

@@ -47,6 +47,9 @@ def main():
     try:
         store = Store(args.root)
         overlay = store.overlay(args.group, args.id)
+        # Store.describe() normalises the group; use the canonical value for
+        # manifest lookup, analysis, filenames and the sidecar identity.
+        group = overlay.model["group"]
         block = bytes(overlay.code)
         descriptor = overlay.descriptor
         if sha256(block) != descriptor["sha256"]:
@@ -54,7 +57,7 @@ def main():
         variants = ("original", "itcm", "axi") if args.variant == "all" else (args.variant,)
         manifest = None
         if any(name != "original" for name in variants):
-            manifest = manifest_for(store, args.group, args.id, args.manifest, args.analyze)
+            manifest = manifest_for(store, group, args.id, args.manifest, args.analyze)
         args.out.mkdir(parents=True, exist_ok=True)
         exports = []
         for name in variants:
@@ -66,22 +69,30 @@ def main():
                 data, report = relocate(block, manifest, strategy["base"],
                                         capacity=strategy["capacity"])
                 base, suffix = strategy["base"], name
-            path = args.out / f"{args.group}_{args.id}_{suffix}.bin"
+            # Entry points are position dependent.  Record the relocated value
+            # for every variant, not only the original descriptor addresses.
+            delta = base - descriptor["base"]
+            entry_init = descriptor["init"] + delta
+            entry_process = descriptor["process"] + delta
+            path = args.out / f"{group}_{args.id}_{suffix}.bin"
             path.write_bytes(data)
             exports.append(dict(
                 variant=suffix, path=_relative(path), base=base, size=len(data),
-                sha256=sha256(data), patches=report["patch_count"] if report else 0,
+                sha256=sha256(data), init=entry_init, process=entry_process,
+                patches=report["patch_count"] if report else 0,
                 patches_report=(report["patches"] if report else []),
             ))
-        document = dict(schema="ampero-overlay-export/1", group=args.group, id=args.id,
+        document = dict(schema="ampero-overlay-export/1", group=group, id=args.id,
                         name=overlay.model.get("display_name") or overlay.model.get("symbol"),
                         package_sha256=store.catalog["package_sha256"],
                         original_sha256=descriptor["sha256"],
                         original_base=descriptor["base"], original_size=descriptor["size"],
                         init=descriptor["init"], process=descriptor["process"],
+                        init_note="top-level init/process are original-image addresses; "
+                                  "use each export's init/process values",
                         exports=exports,
                         note="local export; proprietary payload, do not commit or redistribute")
-        sidecar = args.out / f"{args.group}_{args.id}_export.json"
+        sidecar = args.out / f"{group}_{args.id}_export.json"
         sidecar.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n",
                            encoding="utf-8")
         print(json.dumps({key: document[key] for key in

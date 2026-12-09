@@ -207,38 +207,45 @@ is preserved across `PROCESS` blocks and across `PARAMS`.
 
 The target is the **WeActStudio MiniSTM32H7xx core board, STM32H743VIT6**
 (2 MiB flash, 1 MiB RAM, 8 MiB QSPI flash, 8 MiB SPI flash, no SDRAM). The
-official board repository defines `HSE_VALUE = 25000000`; this firmware uses the
-internal HSI and does not depend on the HSE crystal.
+official board repository defines `HSE_VALUE = 25000000`; the default plan uses
+that HSE. The internal HSI 64 MHz is the diagnostic fallback, not the normal
+source.
 
-Two valid PLL1 plans are implemented in `include/clock_plan.h`:
+Two HSE PLL1 plans are implemented in `include/clock_plan.h`:
 
 | Plan | M | N | P | VCO | SYSCLK/HCLK | Flash | VOS | Revisions |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| 480 MHz | 4 | 30 | 1 | **480 MHz** | 480/240 MHz | 4 WS | VOS0 + ODEN | V (`0x2003`) or newer |
-| 400 MHz | 4 | 25 | 1 | **400 MHz** | 400/200 MHz | 3 WS | VOS1 | all |
+| 400 MHz (default) | 5 | 160 | 2 | **800 MHz** | 400/200 MHz | 3 WS | VOS1 | all |
+| 480 MHz (opt-in) | 5 | 96 | 1 | **480 MHz** | 480/240 MHz | 4 WS | VOS0 + ODEN | V (`0x2003`) or newer |
 
+The 400 MHz VCO is 800 MHz, inside the documented 192–836 MHz wide range:
+`25/5 × 160 / 2 = 400 MHz`. The 480 MHz plan uses `25/5 × 96 / 1 = 480 MHz`.
 The M1.5 configuration used `N=60`, `P=2`, which produced a **960 MHz VCO**,
-outside the documented 192–836 MHz wide range. `P=1` keeps the VCO in range and
-still delivers 480 MHz.
+outside the documented range.
 
 Sequence:
 
 1. HSI on, ready, `HSIDIV = /1`; read `DBGMCU_IDCODE` (`DEV_ID`, `REV_ID`).
-2. Select 480 only for the `0x2xxx` revision family; otherwise 400 (or HSI if
-   anything fails).
-3. Enable SYSCFG clock; require the internal LDO (`PWR_CR3.LDOEN`).
-4. Voltage: VOS1 → wait `ACTVOSRDY`; for 480, set `ODEN` and verify
+2. Enable HSE, wait `HSERDY` with a timeout; on failure fall back to HSI.
+3. Select 400 by default. Select 480 only when built with
+   `-DAMP_CLOCK_ALLOW_480=ON` and the revision is `0x2xxx`; otherwise 400.
+   HSI is explicit or a failure fallback.
+4. Enable SYSCFG clock; require the internal LDO (`PWR_CR3.LDOEN`).
+5. Voltage: VOS1 → wait `ACTVOSRDY`; for 480, set `ODEN` and verify
    `ACTVOS = 0b11`.
-5. Flash latency for the plan, with readback.
-6. PLL1 off, source/dividers rewritten, `PLL1ON`, wait `PLL1RDY`.
-7. D1/D2/D3 prescalers, switch `SW=PLL1`, wait `SWS=PLL1`.
-8. Recompute the effective clock **from the registers** and compare with the
-   plan; any mismatch falls back to HSI.
+6. Flash latency for the plan, with readback.
+7. PLL1 off, source/M/RGE/VCOSEL configured, `PLL1DIVR` encoded as
+   `(N-1, P-1, Q-1, R-1)`, `PLL1ON`, wait `PLL1RDY`.
+8. D1/D2/D3 prescalers, switch `SW=PLL1`, wait `SWS=PLL1` using the shifted
+   field (`0x18`).
+9. Recompute the effective clock **from the registers** (decoding the dividers
+   with `+1`) and compare with the plan; any mismatch falls back to HSI.
 
 If any step fails, the firmware returns to HSI 64 MHz, sets the prescalers to
 `/1`, uses 2 flash wait states, and reports `clock_fallback = 1` plus a reason
 code in `INFO`/`DIAG`. The reported effective clock is register-derived
-nominal, **not measured**; it is not a claim of silicon accuracy. See
+nominal, **not measured**; it is not a claim of silicon accuracy. A hardware
+qualification run rejects any fallback. See
 [M16_CLOCK_CONFIGURATION](../../docs/M16_CLOCK_CONFIGURATION.md).
 
 ### FPU
@@ -247,7 +254,8 @@ nominal, **not measured**; it is not a claim of silicon accuracy. See
 * `FPSCR = 0` before every `init` and `process` call.
 * AAPCS makes FPSCR caller-saved; the firmware treats it as clobbered across
   calls and re-establishes zero each time. The original overlay may use double
-  precision in a few paths; `fpv5-d16` and VOS0 are enabled for that reason.
+  precision in a few paths; `fpv5-d16` is required. VOS0 is used only by the
+  opt-in 480 MHz plan.
 
 ### MPU
 
@@ -417,12 +425,13 @@ the same as Python `binascii.crc32` and `crc32("123456789") = 0xCBF43926`.
 | `0x06` | `PARAMS` | 32 B, same as `INIT` | `0x86` | `<II` **update** cycles, state base |
 | `0x07` | `RESET` | none | `0x87` | none |
 | `0x08` | `UNLOAD` | none | `0x88` | none |
-| `0x09` | `GET_FAULT` | none | `0x89` | 64-byte fault snapshot |
+| `0x09` | `GET_FAULT` | none | `0x89` | 72-byte fault snapshot |
 | `0x0A` | `SET_CONTROL` | `u8 enable, u8 bypass, u16 tempo` | `0x8B` | none |
 | `0x0B` | `DIAG` | none | `0x8C` | 288-byte diagnostic block |
 | `0x0C` | `SELFTEST` | none or `u32 groups` | `0x8D` | 128-byte self-test result |
 | `0x0D` | `GET_PARAM` | `u16 model, u8 index` | `0x8E` | 40-byte parameter metadata |
-| — | `FAULT_EVENT` | unsolicited | `0x8A` | 64-byte fault snapshot |
+| — | `FAULT_EVENT` | unsolicited | `0x8A` | 72-byte fault snapshot |
+| — | `ERROR` | unknown request / pre-dispatch failure | `0x8F` | 32-byte error |
 
 Status codes (header byte 6): `0 OK`, `1 UNKNOWN_CMD`, `2 BAD_LENGTH`,
 `3 UNKNOWN_MODEL`, `4 BAD_PAYLOAD`, `5 NOT_LOADED`, `6 NOT_READY`, `7 CRC`,
@@ -432,15 +441,26 @@ NUL-padded ASCII message.
 
 `INIT`/`PARAMS` payload layout: `p0..p14` as 15 little-endian `uint16`, then
 `tempo` as `uint16` (offset 30). `LOAD` selects a model; `INIT` may be issued
-only after `LOAD`. **`PARAMS` is a live, state-preserving update**; use `RESET`
-for a full state reset. The 32-byte layout is unchanged for M1.5 clients.
+only after `LOAD`, and `PROCESS` requires a successful `INIT`. **`PARAMS` is a
+live, state-preserving update** and does not initialize the model; use `RESET`
+for a full state reset. The 32-byte layout is unchanged for M1.5 clients, but
+the M1.5 PARAMS-first startup sequence is no longer valid.
 
 `DIAG` exposes revision/IDCODE, clock plan readback (including VCO), VOS and
 flash latency, MPU region count, stack high-water/free, asset count, loaded
 model, parameter/control generations, state CRC-32, last init/process/update
 DWT cycles, uptime, reset count, heap bytes (always 0), memory bases, build IDs,
-`SCB_CCR`/cache-enabled, `CPACR` and the boot FPU/DWT results. `SELFTEST` groups: bit0 memory, bit1 FPU, bit2 clock, bit3 overlay,
-bit4 cabinet, bit5 stack; `0` means all. `GET_PARAM` returns
+`SCB_CCR`/cache-enabled, `CPACR`, the boot FPU/DWT results, watchdog state and
+whether the active clock is the 400/480 MHz performance plan with a consistent
+readback. `SELFTEST` groups: bit0 memory, bit1 FPU, bit2 clock, bit3 overlay,
+bit4 cabinet, bit5 stack; `0` means all.
+
+`SELFTEST` side effects: with no model selected, the overlay group loads the
+first generated asset, initializes it, runs four synthetic blocks and unloads
+it. With a model already selected, it keeps that selection; if the model is
+loaded but not initialized it initializes it, and if it is initialized the four
+blocks advance its state. It never replaces a selected model with another asset.
+Run it before `LOAD` during qualification. `GET_PARAM` returns
 `u16 model, u16 index, u16 max, u16 default, u32 flags, char name[28]`.
 
 
@@ -469,7 +489,7 @@ is a separate `process` call with `scalarCount = 128`.
 | 52 | u32 | effective CPU clock Hz |
 | 56 | u32 | HCLK Hz |
 | 60 | u32 | PCLK2 Hz |
-| 64 | u32 | clock flags (bit0 fallback, 1 PLL, 2 overdrive, 3 readback, 4 LDO, 5 HSI) |
+| 64 | u32 | clock flags (bit0 fallback, 1 PLL, 2 overdrive, 3 readback, 4 LDO, 5 HSI, 6 rev-gated, 7 conservative, 8 HSE, 9 VOS-ok) |
 | 68 | u32 | state base (`0x2001B400`) |
 | 72 | u32 | state size (`0x1800`) |
 | 76 | u32 | overlay base (`0x8000`) |
@@ -672,10 +692,11 @@ protocol; unsolicited output is limited to `FAULT_EVENT`.
   allow-list. `--models all` still means "all locally available manifests".
 * `PROCESS` accepts at most 8 blocks (4 KiB) per request; the protocol maximum
   payload is 8 KiB.
-* Clock fallback is 64 MHz HSI. The 480 MHz path requires the internal LDO and
-  a revision-V (or newer 0x2xxx) part with VOS0/overdrive; revision Y and
-  unknown IDCODEs get the 400 MHz VOS1 plan. No clock was measured on silicon.
-  The reported effective clock is derived from registers, not measured.
+* Clock fallback is 64 MHz HSI; the default is HSE 400 MHz. The 480 MHz path
+  is opt-in (`-DAMP_CLOCK_ALLOW_480=ON`) and requires the internal LDO plus a
+  revision-V (or newer 0x2xxx) part with VOS0/overdrive; revision Y and unknown
+  IDCODEs get the 400 MHz VOS1 plan. No clock was measured on silicon. The
+  reported effective clock is derived from registers, not measured.
 * The fault service is a one-way diagnostic/reboot path. It cannot resume the
   interrupted DSP call.
 * The overlay window is ITCM and non-cacheable. If a future strategy moves the
