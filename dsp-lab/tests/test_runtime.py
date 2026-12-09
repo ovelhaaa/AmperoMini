@@ -87,6 +87,35 @@ class ModelTests(unittest.TestCase):
         changed.update(enabled=True, bypass=1)
         self.assertNotEqual(changed.process_bytes(x), x)
 
+    def test_control_surface_metadata_and_diagnostics(self):
+        instance = self.fresh()
+        metadata = instance.parameter_metadata()
+        self.assertEqual(metadata[0]["index"], 0)
+        self.assertEqual(metadata[0]["name"], "Volume")
+        self.assertEqual(metadata[0]["max"], 100)
+        instance.set_control(enabled=1, bypass=1, tempo=600)
+        diagnostics = instance.diagnostics()
+        self.assertEqual(diagnostics["id"], 0)
+        self.assertEqual(diagnostics["bypass"], 1)
+        self.assertEqual(diagnostics["tempo"], 600)
+        self.assertIn("guard_backend", diagnostics["machine"])
+
+    def test_live_update_preserves_dtcm_state(self):
+        from runtime.memory_map import AMP_STATE_BASE, AMP_STATE_SIZE
+        instance = self.fresh()
+        x = input_block(140)
+        instance.process_bytes(x)
+        before = bytes(instance.machine.cpu.mem_read(AMP_STATE_BASE, AMP_STATE_SIZE))
+        machine = instance.machine
+        instance.update(friendly={"Volume": 70})
+        after = bytes(instance.machine.cpu.mem_read(AMP_STATE_BASE, AMP_STATE_SIZE))
+        self.assertIs(instance.machine, machine)
+        self.assertEqual(before, after)
+        # A full reset is a different, explicit operation.
+        instance.reset()
+        reset_state = bytes(instance.machine.cpu.mem_read(AMP_STATE_BASE, AMP_STATE_SIZE))
+        self.assertNotEqual(before, reset_state)
+
     def test_chain_and_padding(self):
         amp, nr = self.fresh(), self.fresh("NR")
         chain = Chain([("NR", nr), ("AMP", amp)], nr_sidechain=True)

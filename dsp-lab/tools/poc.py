@@ -90,7 +90,8 @@ unsigned dsp_probe(unsigned a, unsigned b) {
 }
 void fp64_probe(double *value) { *value = *value / 2.0 + 0.25; }
 """
-    with TemporaryDirectory(prefix="ampero-poc-") as tmp:
+    with TemporaryDirectory(prefix="ampero-poc-",
+                            ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         src = tmp / "probe.c"
         elf = tmp / "probe.elf"

@@ -59,6 +59,8 @@ def resolve_ids(root: Path, models: list[str], manifests_dir: Path) -> tuple[lis
                 ids.extend(int(value) for value in load_json(report).get("models", []))
             else:
                 ids.extend(manifest_ids(manifests_dir))
+        elif lowered == "none":
+            continue
         elif lowered == "all":
             ids.extend(manifest_ids(manifests_dir))
         else:
@@ -86,6 +88,30 @@ def default_params(store, model_id: int) -> list[int]:
         if not 0 <= value <= 0xFFFF:
             raise ValueError(f"AMP:{model_id} parameter {parameter['name']} out of range")
     return values + [0] * (15 - len(values))
+
+
+def parameter_metadata(store, model_id: int) -> list[dict]:
+    """Name, absolute maximum and default for each of the 15 ABI slots.
+
+    A Sync parameter has two domains; the absolute maximum (sync on) is
+    reported, while the default stays the catalog default.
+    """
+    model = store.describe("AMP", model_id)
+    result: list[dict] = []
+    for parameter in model.get("parameters", []):
+        maximum = parameter["max"]
+        if isinstance(maximum, dict):
+            maximum = max(int(value) for value in maximum["sync_off_on"])
+        name = str(parameter["name"])
+        if not name:
+            raise ValueError(f"AMP:{model_id}: empty parameter name")
+        result.append(dict(name=name, max=int(maximum),
+                           default=int(parameter["default"])))
+    if len(result) > 15:
+        raise ValueError(f"AMP:{model_id} has {len(result)} parameters, ABI allows 15")
+    while len(result) < 15:
+        result.append(dict(name="-", max=0, default=0))
+    return result
 
 
 def verify_payload(root: Path, model_id: int, manifest_path: Path, payload_path: Path,
@@ -170,7 +196,58 @@ def verify_payload(root: Path, model_id: int, manifest_path: Path, payload_path:
         report=report,
         model=model,
         defaults=default_params(store, model_id),
+        parameters=parameter_metadata(store, model_id),
         embedded_name=embedded_name,
+    )
+
+
+def load_synthetic(path: Path) -> dict:
+    """Load the JSON produced by build_synthetic_overlay.py and verify it."""
+    import struct
+
+    document = load_json(path)
+    if document.get("schema") != "ampero-synthetic-asset/1":
+        raise ValueError(f"{path}: unsupported synthetic asset schema")
+    payload_path = Path(document["payload"])
+    if not payload_path.is_file():
+        raise ValueError(f"{path}: synthetic payload {payload_path} is missing")
+    payload = payload_path.read_bytes()
+    if len(payload) != int(document["payload_size"]):
+        raise ValueError(f"{path}: synthetic payload size mismatch")
+    if hashlib.sha256(payload).hexdigest() != document["payload_sha256"]:
+        raise ValueError(f"{path}: synthetic payload SHA-256 mismatch")
+    if (binascii.crc32(payload) & 0xFFFFFFFF) != int(document["payload_crc32"]):
+        raise ValueError(f"{path}: synthetic payload CRC-32 mismatch")
+    name_ptr, init_ptr, process_ptr, magic, next_ptr = struct.unpack_from(
+        "<5I", payload, 0)
+    base = int(document["base"])
+    end = base + len(payload)
+    if base != BASE or magic != MAGIC or next_ptr != 0:
+        raise ValueError(f"{path}: synthetic descriptor mismatch")
+    if not (BASE <= name_ptr < end and BASE <= (init_ptr & ~1) < end and
+            BASE <= (process_ptr & ~1) < end):
+        raise ValueError(f"{path}: synthetic descriptor pointer escapes the payload")
+    if (init_ptr & 1) == 0 or (process_ptr & 1) == 0:
+        raise ValueError(f"{path}: synthetic entry point has no Thumb bit")
+    parameters = document["parameters"]
+    defaults = document["defaults"]
+    if len(parameters) != 15 or len(defaults) != 15:
+        raise ValueError(f"{path}: synthetic asset must describe 15 parameters")
+    return dict(
+        model_id=int(document["model_id"]),
+        display_name=str(document["display_name"]),
+        manifest_name="synthetic",
+        embedded_name=str(document["display_name"]),
+        payload=payload,
+        sha256=hashlib.sha256(payload).digest(),
+        crc32=binascii.crc32(payload) & 0xFFFFFFFF,
+        defaults=[int(value) for value in defaults],
+        parameters=[dict(name=str(item["name"]), max=int(item["max"]),
+                         default=int(item["default"])) for item in parameters],
+        init_pointer=init_ptr,
+        process_pointer=process_ptr,
+        patch_count=0,
+        original_size=len(payload),
     )
 
 
@@ -188,6 +265,12 @@ def generate_c(entries: list[dict], set_id: str, set_sha256: str) -> tuple[str, 
         lines.append(f"static const char amp_name_{model_id}[] = {c_string(entry['display_name'])};")
         defaults = ", ".join(f"{value}u" for value in entry["defaults"])
         lines.append(f"static const uint16_t amp_defaults_{model_id}[15] = {{ {defaults} }};")
+        lines.append(f"static const amp_param_meta amp_params_{model_id}[15] = {{")
+        for parameter in entry["parameters"]:
+            lines.append(
+                f"    {{ {c_string(parameter['name'])}, {parameter['max']}u, "
+                f"{parameter['default']}u }},")
+        lines.append("};")
         payload = entry["payload"]
         lines.append(f"static const uint8_t amp_payload_{model_id}[{len(payload)}]")
         lines.append("    __attribute__((aligned(8))) = {")
@@ -203,7 +286,7 @@ def generate_c(entries: list[dict], set_id: str, set_sha256: str) -> tuple[str, 
             digest = ", ".join(f"0x{byte:02X}" for byte in entry["sha256"])
             lines.append(
                 f"    {{ {model_id}u, 15u, amp_name_{model_id}, amp_defaults_{model_id}, "
-                f"amp_payload_{model_id}, {len(entry['payload'])}u, 0x{entry['crc32']:08X}u,")
+                f"amp_params_{model_id}, amp_payload_{model_id}, {len(entry['payload'])}u, 0x{entry['crc32']:08X}u,")
             lines.append(f"      {{ {digest} }},")
             lines.append(
                 f"      0x{entry['init_pointer']:08X}u, 0x{entry['process_pointer']:08X}u, "
@@ -234,10 +317,17 @@ def generate_c(entries: list[dict], set_id: str, set_sha256: str) -> tuple[str, 
 #define AMP_ASSET_OVERLAY_SIZE 0x{OVERLAY_SIZE:04X}u
 
 typedef struct {{
+    const char *name;
+    uint16_t max;
+    uint16_t default_value;
+}} amp_param_meta;
+
+typedef struct {{
     uint16_t model_id;
     uint16_t parameter_count;
     const char *name;
     const uint16_t *defaults;
+    const amp_param_meta *params;
     const uint8_t *payload;
     uint32_t size;
     uint32_t crc32;
@@ -265,6 +355,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--overlays", type=Path, default=None)
     parser.add_argument("--manifests", type=Path, default=None)
     parser.add_argument("--allow-empty", action="store_true")
+    parser.add_argument("--synthetic-json", type=Path,
+                        help="test-only synthetic asset description")
+    parser.add_argument("--profile", default="",
+                        help="asset profile name recorded in the manifest")
+    parser.add_argument("--require-count", type=int, default=None,
+                        help="fail unless exactly this many assets are emitted")
     parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
@@ -320,14 +416,25 @@ def main(argv: list[str] | None = None) -> int:
                 sha256=hashlib.sha256(payload).digest(),
                 crc32=binascii.crc32(payload) & 0xFFFFFFFF,
                 defaults=verified["defaults"],
+                parameters=verified["parameters"],
                 init_pointer=descriptor_init,
                 process_pointer=descriptor_process,
                 patch_count=int(verified["report"]["patch_count"]),
                 original_size=int(verified["manifest"]["origin"]["size"]),
             ))
 
+        if args.synthetic_json is not None:
+            synthetic = load_synthetic(args.synthetic_json)
+            if any(entry["model_id"] == synthetic["model_id"] for entry in entries):
+                raise ValueError(
+                    f"synthetic model id {synthetic['model_id']} collides with an AMP asset")
+            entries.append(synthetic)
+
         if not entries and not args.allow_empty:
             raise ValueError("no assets selected; pass --allow-empty to emit an empty allow-list")
+        if args.require_count is not None and len(entries) != args.require_count:
+            raise ValueError(
+                f"asset profile requires {args.require_count} assets, got {len(entries)}")
 
         entries.sort(key=lambda item: item["model_id"])
         digest = hashlib.sha256()
@@ -354,12 +461,36 @@ def main(argv: list[str] | None = None) -> int:
             set_id=set_id,
             set_sha256=set_sha256,
             target_dir=str(target_dir),
+            profile=args.profile,
             assets=[dict(model_id=entry["model_id"], name=entry["display_name"],
                          size=len(entry["payload"]), sha256=entry["sha256"].hex(),
                          init=entry["init_pointer"], process=entry["process_pointer"],
-                         patches=entry["patch_count"]) for entry in entries],
+                         patches=entry["patch_count"],
+                         parameters=[dict(name=item["name"], max=item["max"],
+                                          default=item["default"])
+                                     for item in entry["parameters"]])
+                    for entry in entries],
             skipped=skipped,
         )
+        manifest = dict(
+            schema="ampero-firmware-assets/1",
+            profile=args.profile,
+            count=len(entries),
+            set_id=set_id,
+            set_sha256=set_sha256,
+            state_base=f"0x{STATE_BASE:08X}",
+            state_size=f"0x{STATE_SIZE:04X}",
+            overlay_base=f"0x{OVERLAY_BASE:08X}",
+            overlay_size=f"0x{OVERLAY_SIZE:04X}",
+            assets=summary["assets"],
+            skipped=skipped,
+            note=("generated local asset set; do not commit payloads"
+                  if entries else "empty allow-list: every LOAD is refused"),
+        )
+        if not args.check_only:
+            (target_dir / "amp_assets_manifest.json").write_text(
+                json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False))
         return 0
     except (OSError, ValueError, KeyError) as error:

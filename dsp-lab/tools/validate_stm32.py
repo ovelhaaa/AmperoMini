@@ -61,6 +61,10 @@ MSG_PARAMS = 0x06
 MSG_RESET = 0x07
 MSG_UNLOAD = 0x08
 MSG_GET_FAULT = 0x09
+MSG_SET_CONTROL = 0x0A
+MSG_DIAG = 0x0B
+MSG_SELFTEST = 0x0C
+MSG_GET_PARAM = 0x0D
 MSG_PING_REPLY = 0x81
 MSG_INFO_REPLY = 0x82
 MSG_LOAD_REPLY = 0x83
@@ -71,11 +75,41 @@ MSG_RESET_REPLY = 0x87
 MSG_UNLOAD_REPLY = 0x88
 MSG_FAULT_REPLY = 0x89
 MSG_FAULT_EVENT = 0x8A
+MSG_CONTROL_REPLY = 0x8B
+MSG_DIAG_REPLY = 0x8C
+MSG_SELFTEST_REPLY = 0x8D
+MSG_PARAM_REPLY = 0x8E
+MSG_ERROR_REPLY = 0x8F
+
+# Explicit request -> reply table, mirrored from include/protocol.h.
+# The M1.6 additions do NOT follow request|0x80: 0x8A is reserved for the
+# asynchronous fault event, so SET_CONTROL/DIAG/SELFTEST/GET_PARAM reply with
+# 0x8B/0x8C/0x8D/0x8E.  Unknown requests and pre-dispatch failures use 0x8F.
+REQUEST_REPLIES = {
+    MSG_PING: MSG_PING_REPLY,
+    MSG_INFO: MSG_INFO_REPLY,
+    MSG_LOAD: MSG_LOAD_REPLY,
+    MSG_INIT: MSG_INIT_REPLY,
+    MSG_PROCESS: MSG_PROCESS_REPLY,
+    MSG_PARAMS: MSG_PARAMS_REPLY,
+    MSG_RESET: MSG_RESET_REPLY,
+    MSG_UNLOAD: MSG_UNLOAD_REPLY,
+    MSG_GET_FAULT: MSG_FAULT_REPLY,
+    MSG_SET_CONTROL: MSG_CONTROL_REPLY,
+    MSG_DIAG: MSG_DIAG_REPLY,
+    MSG_SELFTEST: MSG_SELFTEST_REPLY,
+    MSG_GET_PARAM: MSG_PARAM_REPLY,
+}
+
+
+def reply_type_for(request_type: int) -> int:
+    return REQUEST_REPLIES.get(request_type, MSG_ERROR_REPLY)
 
 STATUS_NAMES = {
     0: "OK", 1: "UNKNOWN_CMD", 2: "BAD_LENGTH", 3: "UNKNOWN_MODEL",
     4: "BAD_PAYLOAD", 5: "NOT_LOADED", 6: "NOT_READY", 7: "CRC",
     8: "BUSY", 9: "FAULT", 10: "TIMEOUT", 11: "VERSION", 12: "INTERNAL",
+    13: "BAD_PARAM",
 }
 
 PHASE_NAMES = {
@@ -89,9 +123,11 @@ FAULT_KIND_NAMES = {
 
 CLOCK_FLAGS = {
     0: "fallback", 1: "pll_locked", 2: "overdrive", 3: "readback",
-    4: "ldo", 5: "hsi",
+    4: "ldo", 5: "hsi", 6: "rev_gated", 7: "conservative",
+    8: "hse", 9: "vos_ok",
 }
-STATUS_FLAGS = {0: "dwt_ok", 1: "uart_ready", 2: "fault_latched"}
+STATUS_FLAGS = {0: "dwt_ok", 1: "uart_ready", 2: "fault_latched",
+                3: "assets_present", 4: "stack_ok"}
 
 CFSR_BITS = [
     (0, "IACCVIOL"), (1, "DACCVIOL"), (3, "MUNSTKERR"), (4, "MSTKERR"),
@@ -293,14 +329,82 @@ def decode_init(payload: bytes) -> dict:
     return dict(init_cycles=cycles, state_base=state)
 
 
+def decode_params(payload: bytes) -> dict:
+    if len(payload) != 8:
+        raise ProtocolError("PARAMS reply length")
+    cycles, state = struct.unpack_from("<II", payload, 0)
+    return dict(update_cycles=cycles, state_base=state)
+
+
+def decode_diag(payload: bytes) -> dict:
+    if len(payload) != 288:
+        raise ProtocolError(f"DIAG reply length {len(payload)}")
+    if struct.unpack_from("<I", payload, 0)[0] != 0x47414944:
+        raise ProtocolError("DIAG magic")
+    keys = (
+        "rev_id", "dev_id", "sysclk_hz", "hclk_hz", "pclk1_hz", "pclk2_hz",
+        "pclk4_hz", "clock_flags", "fallback_reason", "pll_m", "pll_n",
+        "pll_p", "pll_q", "pll_r", "pll_ref_hz", "pll_vco_hz",
+        "flash_latency", "flash_wrhighfreq", "vos_configured", "vos_actual",
+        "overdrive", "mpu_regions", "stack_size", "stack_high_water",
+        "stack_free", "stack_ok", "boot_checks", "boot_failures",
+        "boot_flags", "dwt_ok", "asset_count", "loaded_model",
+        "initialized", "param_generation", "control_generation",
+        "state_crc32", "last_init_cycles", "last_process_cycles",
+        "last_update_cycles", "uptime_ms", "reset_count", "heap_bytes",
+        "overlay_base", "overlay_size", "state_base", "state_size",
+    )
+    values = struct.unpack_from(f"<{len(keys)}I", payload, 8)
+    diag = dict(zip(keys, values))
+    diag["build_id"] = payload[192:224].split(b"\x00", 1)[0].decode(
+        "ascii", "replace")
+    diag["asset_id"] = payload[224:256].split(b"\x00", 1)[0].decode(
+        "ascii", "replace")
+    diag["cache_ccr"] = struct.unpack_from("<I", payload, 256)[0]
+    diag["cache_enabled"] = bool(struct.unpack_from("<I", payload, 260)[0])
+    diag["cpacr"] = struct.unpack_from("<I", payload, 264)[0]
+    diag["fpu_ok"] = bool(struct.unpack_from("<I", payload, 268)[0])
+    diag["dwt_ok_confirm"] = bool(struct.unpack_from("<I", payload, 272)[0])
+    diag["iwdg_ok"] = bool(struct.unpack_from("<I", payload, 276)[0])
+    diag["performance_clock"] = bool(struct.unpack_from("<I", payload, 280)[0])
+    diag["clock_readback_ok"] = bool(struct.unpack_from("<I", payload, 284)[0])
+    diag["clock_flag_names"] = [name for bit, name in CLOCK_FLAGS.items()
+                                if diag["clock_flags"] & (1 << bit)]
+    diag["physical_execution_claimed"] = False
+    return diag
+
+
+def decode_selftest(payload: bytes) -> dict:
+    if len(payload) != 128:
+        raise ProtocolError(f"SELFTEST reply length {len(payload)}")
+    magic, checks, failures, flags, cycles = struct.unpack_from("<5I", payload, 0)
+    if magic != 0x54534554:
+        raise ProtocolError("SELFTEST magic")
+    details = list(struct.unpack_from("<27I", payload, 20))
+    return dict(magic=magic, checks=checks, failures=failures, flags=flags,
+                cycles=cycles, details=details, passed=failures == 0)
+
+
+def decode_param(payload: bytes) -> dict:
+    if len(payload) != 40:
+        raise ProtocolError("PARAM reply length")
+    model_id, index, maximum, default, flags = struct.unpack_from("<HHHHI", payload, 0)
+    return dict(model_id=model_id, index=index, max=maximum, default=default,
+                flags=flags,
+                name=payload[12:40].split(b"\x00", 1)[0].decode("ascii", "replace"))
+
+
 def decode_fault(payload: bytes) -> dict:
-    if len(payload) != 64:
+    if len(payload) not in (64, 72):
         raise ProtocolError("fault payload length")
-    values = list(struct.unpack_from("<16I", payload, 0))
     names = ("valid", "kind", "pc", "lr", "sp", "xpsr", "cfsr", "hfsr",
              "mmfar", "bfar", "active_model", "phase", "first", "exc_return",
-             "fault_count", "frame_pointer")
-    fault = dict(zip(names, values))
+             "fault_count", "frame_pointer", "frame_valid", "frame_extended")
+    count = len(payload) // 4
+    values = list(struct.unpack_from(f"<{count}I", payload, 0))
+    fault = dict(zip(names[:count], values))
+    fault.setdefault("frame_valid", None)
+    fault.setdefault("frame_extended", None)
     fault["kind_name"] = FAULT_KIND_NAMES.get(fault["kind"], "?")
     fault["phase_name"] = PHASE_NAMES.get(fault["phase"], "?")
     fault["cfsr_flags"] = [name for bit, name in CFSR_BITS
@@ -372,12 +476,13 @@ class DeviceClient:
         return self.sequence
 
     def transact(self, message_type: int, payload: bytes = b"",
-                 timeout: float | None = None, retries: int | None = None) -> dict:
+                 timeout: float | None = None, retries: int | None = None,
+                 reply_type: int | None = None) -> dict:
         timeout = self.timeout if timeout is None else timeout
         retries = self.retries if retries is None else retries
         sequence = self.next_sequence()
         request = encode_frame(message_type, sequence, payload)
-        reply_type = message_type | 0x80
+        reply_type = reply_type_for(message_type) if reply_type is None else reply_type
         last_error: Exception | None = None
         for attempt in range(max(1, retries)):
             if attempt:
@@ -431,7 +536,29 @@ class DeviceClient:
     def params(self, params: list[int], tempo: int) -> dict:
         payload = struct.pack("<15H", *params) + struct.pack("<H", tempo)
         frame = self.transact(MSG_PARAMS, payload)
-        return decode_init(frame["payload"])
+        return decode_params(frame["payload"])
+
+    def set_control(self, enable: int, bypass: int, tempo: int) -> dict:
+        payload = struct.pack("<BBH", enable, bypass, tempo)
+        frame = self.transact(MSG_SET_CONTROL, payload,
+                              reply_type=MSG_CONTROL_REPLY)
+        return dict(ok=True)
+
+    def diag(self) -> dict:
+        frame = self.transact(MSG_DIAG, b"", reply_type=MSG_DIAG_REPLY)
+        return decode_diag(frame["payload"])
+
+    def selftest(self, groups: int = 0) -> dict:
+        payload = struct.pack("<I", groups) if groups else b""
+        frame = self.transact(MSG_SELFTEST, payload,
+                              timeout=max(self.timeout, 30.0),
+                              reply_type=MSG_SELFTEST_REPLY)
+        return decode_selftest(frame["payload"])
+
+    def get_param(self, model_id: int, index: int) -> dict:
+        frame = self.transact(MSG_GET_PARAM, struct.pack("<HB", model_id, index),
+                              reply_type=MSG_PARAM_REPLY)
+        return decode_param(frame["payload"])
 
     def process(self, blocks: list[bytes]) -> dict:
         payload = b"".join(blocks)
@@ -464,6 +591,252 @@ class LoopbackTransport:
                 reply = encode_frame(MSG_PING_REPLY, frame["seq"],
                                      struct.pack("<II", 1234, VERSION))
                 self.output.extend(reply)
+
+    def read(self) -> bytes:
+        if not self.output:
+            return b""
+        data = bytes(self.output)
+        self.output.clear()
+        return data
+
+    def reset_input_buffer(self):
+        self.output.clear()
+
+    def close(self):
+        pass
+
+
+class LoopbackTransport:
+    """Self-test-only transport: answers PING and echoes nothing else."""
+
+    def __init__(self):
+        self.output = bytearray()
+
+    def write(self, data: bytes):
+        for frame in FrameParser().feed(data):
+            if frame["type"] == MSG_PING:
+                reply = encode_frame(MSG_PING_REPLY, frame["seq"],
+                                     struct.pack("<II", 1234, VERSION))
+                self.output.extend(reply)
+
+    def read(self) -> bytes:
+        if not self.output:
+            return b""
+        data = bytes(self.output)
+        self.output.clear()
+        return data
+
+    def reset_input_buffer(self):
+        self.output.clear()
+
+    def close(self):
+        pass
+
+
+class ReferenceTransport:
+    """Firmware-semantics transport used by the hardware-free protocol tests.
+
+    This is deliberately not a loopback: it derives every reply from the same
+    explicit request/reply table the firmware uses, caches retransmissions by
+    (type, sequence, CRC), and can inject the reserved 0x8A fault event or an
+    error status.  A host that guesses request|0x80 therefore fails here in
+    exactly the same way it fails against the board.
+    """
+
+    def __init__(self):
+        self.output = bytearray()
+        self.cache: dict[tuple[int, int, bytes], bytes] = {}
+        self.handled = 0
+        self.error_for: set[int] = set()
+        self.fault_on: int | None = None
+        self.loaded_model: int | None = None
+        self.initialized = False
+        self.param_generation = 0
+        self.control_generation = 0
+        self.state_crc = 0xA5A55A5A
+        self.boot_failures = 0
+        self.clock_fallback = 0
+
+    def write(self, data: bytes):
+        for frame in FrameParser().feed(data):
+            if self.fault_on is not None and frame["type"] == self.fault_on:
+                payload = bytearray(72)
+                struct.pack_into("<16I", payload, 0, 1, 1, 0x08001234,
+                                 0x08005678, 0x2001E000, 0x01000000, 0, 0,
+                                 0, 0, 0, 4, 1, 0xFFFFFFED, 1, 0x2001E000)
+                struct.pack_into("<2I", payload, 64, 1, 0)
+                self.output.extend(encode_frame(MSG_FAULT_EVENT, 0, bytes(payload)))
+                continue
+            key = (frame["type"], frame["seq"], frame["raw"])
+            if key in self.cache:
+                self.output.extend(self.cache[key])
+                continue
+            reply = self._reply(frame)
+            self.handled += 1
+            self.cache[key] = reply
+            self.output.extend(reply)
+
+    def _error(self, frame, status=2, message=b"error"):
+        payload = struct.pack("<I", 0) + message[:28].ljust(28, b"\0")
+        return encode_frame(reply_type_for(frame["type"]), frame["seq"],
+                            payload, status)
+
+    def _reply(self, frame) -> bytes:
+        request = frame["type"]
+        sequence = frame["seq"]
+        payload = frame["payload"]
+        reply_type = reply_type_for(request)
+        if reply_type == MSG_ERROR_REPLY:
+            return self._error(frame, 1, b"unknown command")
+        if request in self.error_for:
+            return self._error(frame, 2, b"injected error")
+
+        if request == MSG_PING:
+            body = struct.pack("<II", 1234, VERSION)
+        elif request == MSG_INFO:
+            body = bytearray(160)
+            struct.pack_into("<IHH", body, 0, 0x4F464E49, VERSION, 2)
+            body[12:12 + len(b"git:reference")] = b"git:reference"
+            body[32:32 + len(b"assets:test000")] = b"assets:test000"
+            struct.pack_into("<IIII", body, 52, 400000000, 200000000,
+                             100000000, 0x0000019B)
+            struct.pack_into("<IIII", body, 68, 0x2001B400, 0x1800,
+                             0x8000, 0x8000)
+            struct.pack_into("<HH", body, 84, 0xFFFF, 1)
+            struct.pack_into("<I", body, 88, 42)
+            struct.pack_into("<I", body, 156, 0x3)
+            body = bytes(body)
+        elif request == MSG_DIAG:
+            if len(payload) != 0:
+                return self._error(frame, 2, b"DIAG takes no payload")
+            body = bytearray(288)
+            struct.pack_into("<I", body, 0, 0x47414944)
+            struct.pack_into("<HH", body, 4, VERSION, 2)
+            struct.pack_into("<I", body, 8, 0x2003)       # rev V
+            struct.pack_into("<I", body, 12, 0x450)
+            struct.pack_into("<I", body, 16, 400000000)   # sysclk
+            struct.pack_into("<I", body, 20, 200000000)   # hclk
+            struct.pack_into("<I", body, 24, 100000000)
+            struct.pack_into("<I", body, 28, 100000000)
+            struct.pack_into("<I", body, 32, 100000000)
+            struct.pack_into("<I", body, 36, 0x0000019B)  # flags
+            struct.pack_into("<I", body, 40, self.clock_fallback)
+            struct.pack_into("<I", body, 44, 5)           # m
+            struct.pack_into("<I", body, 48, 160)         # n
+            struct.pack_into("<I", body, 52, 2)           # p
+            struct.pack_into("<I", body, 56, 4)           # q
+            struct.pack_into("<I", body, 60, 2)           # r
+            struct.pack_into("<I", body, 64, 5000000)     # ref
+            struct.pack_into("<I", body, 68, 800000000)   # vco
+            struct.pack_into("<I", body, 72, 3)           # latency
+            struct.pack_into("<I", body, 76, 2)           # wrhighfreq
+            struct.pack_into("<I", body, 80, 2)           # VOS1
+            struct.pack_into("<I", body, 84, 2)           # ACTVOS VOS1
+            struct.pack_into("<I", body, 88, 0)           # no overdrive
+            struct.pack_into("<I", body, 92, 8)           # MPU regions
+            struct.pack_into("<I", body, 96, 8192)
+            struct.pack_into("<I", body, 100, 1024)
+            struct.pack_into("<I", body, 104, 7168)
+            struct.pack_into("<I", body, 108, 1)          # stack ok
+            struct.pack_into("<I", body, 112, 8)          # boot checks
+            struct.pack_into("<I", body, 116, self.boot_failures)
+            struct.pack_into("<I", body, 120, 0)
+            struct.pack_into("<I", body, 124, 1)          # DWT
+            struct.pack_into("<I", body, 128, 1)          # assets
+            struct.pack_into("<I", body, 132, self.loaded_model or 0xFFFFFFFF)
+            struct.pack_into("<I", body, 136, 1 if self.initialized else 0)
+            struct.pack_into("<I", body, 140, self.param_generation)
+            struct.pack_into("<I", body, 144, self.control_generation)
+            struct.pack_into("<I", body, 148, self.state_crc)
+            struct.pack_into("<I", body, 152, 1000)
+            struct.pack_into("<I", body, 156, 2000)
+            struct.pack_into("<I", body, 160, 30)
+            struct.pack_into("<I", body, 164, 50)
+            struct.pack_into("<I", body, 168, 0)
+            body[192:192 + len(b"git:reference")] = b"git:reference"
+            body[224:224 + len(b"assets:test000")] = b"assets:test000"
+            struct.pack_into("<I", body, 256, 0x00030000)
+            struct.pack_into("<I", body, 260, 1)          # cache
+            struct.pack_into("<I", body, 264, 0x00F00000)
+            struct.pack_into("<I", body, 268, 1)          # FPU
+            struct.pack_into("<I", body, 272, 1)          # DWT confirm
+            struct.pack_into("<I", body, 276, 0)          # IWDG disabled
+            struct.pack_into("<I", body, 280, 1)          # 400 MHz
+            struct.pack_into("<I", body, 284, 1)          # readback
+            body = bytes(body)
+        elif request == MSG_SELFTEST:
+            if len(payload) not in (0, 4):
+                return self._error(frame, 2, b"bad SELFTEST length")
+            body = bytearray(128)
+            struct.pack_into("<5I", body, 0, 0x54534554, 8, 0, 0, 1234)
+            struct.pack_into("<27I", body, 20, *range(27))
+            body = bytes(body)
+        elif request == MSG_LOAD:
+            if len(payload) != 2:
+                return self._error(frame, 2, b"LOAD wants u16")
+            model = struct.unpack_from("<H", payload, 0)[0]
+            if model not in (0, 0xFF00):
+                return self._error(frame, 3, b"unknown model")
+            self.loaded_model = model
+            self.initialized = False
+            body = bytearray(64)
+            struct.pack_into("<HHII", body, 0, model, 15, 4242, 0xDEADBEEF)
+            body[12:44] = bytes([0x11]) * 32
+            struct.pack_into("<IIIII", body, 44, 0x8001, 0x9001, 0, MAGIC,
+                             4242)
+            body = bytes(body)
+        elif request in (MSG_INIT, MSG_PARAMS):
+            if len(payload) != 32:
+                return self._error(frame, 2, b"expected 15 params + tempo")
+            if self.loaded_model is None:
+                return self._error(frame, 5, b"not loaded")
+            if request == MSG_INIT:
+                self.initialized = True
+                body = struct.pack("<II", 1000, 0x2001B400)
+            else:
+                self.param_generation = (self.param_generation + 1) & 0xFFFFFFFF
+                body = struct.pack("<II", 40, 0x2001B400)
+        elif request == MSG_PROCESS:
+            if not self.initialized or not payload or len(payload) % BLOCK_BYTES:
+                return self._error(frame, 6, b"process rejected")
+            blocks = len(payload) // BLOCK_BYTES
+            body = bytearray(8 + blocks * (4 + BLOCK_BYTES))
+            struct.pack_into("<HHI", body, 0, blocks, 0, 0)
+            for index in range(blocks):
+                offset = 8 + index * (4 + BLOCK_BYTES)
+                struct.pack_into("<I", body, offset, 100 + index)
+                body[offset + 4:offset + 4 + BLOCK_BYTES] = \
+                    payload[index * BLOCK_BYTES:(index + 1) * BLOCK_BYTES]
+            body = bytes(body)
+        elif request == MSG_GET_PARAM:
+            if len(payload) != 3:
+                return self._error(frame, 2, b"bad GET_PARAM length")
+            model, index = struct.unpack_from("<HB", payload, 0)
+            body = bytearray(40)
+            struct.pack_into("<HHHHI", body, 0, model, index, 100, 50, 1)
+            body[12:18] = b"Volume"
+            body = bytes(body)
+        elif request == MSG_SET_CONTROL:
+            if len(payload) != 4:
+                return self._error(frame, 2, b"bad SET_CONTROL length")
+            self.control_generation = (self.control_generation + 1) & 0xFFFFFFFF
+            body = b""
+        elif request == MSG_RESET:
+            if len(payload) != 0:
+                return self._error(frame, 2, b"RESET takes no payload")
+            self.initialized = False
+            body = b""
+        elif request == MSG_UNLOAD:
+            if len(payload) != 0:
+                return self._error(frame, 2, b"UNLOAD takes no payload")
+            self.loaded_model = None
+            self.initialized = False
+            body = b""
+        elif request == MSG_GET_FAULT:
+            body = bytes(72)
+        else:
+            return self._error(frame, 1, b"unknown command")
+        return encode_frame(reply_type, sequence, body, 0)
 
     def read(self) -> bytes:
         if not self.output:
@@ -587,7 +960,6 @@ def compute_reference(model_id: int, blocks: list[bytes]) -> dict:
     from runtime import Store  # type: ignore
     from runtime.instance import Instance  # type: ignore
     from runtime.relocation import RelocatedOverlay, load_manifest  # type: ignore
-
     manifest_path = LAB / "reports" / "relocation" / "manifests" / f"AMP_{model_id}.json"
     payload_path = LAB / "build" / "overlays" / f"AMP_{model_id}_itcm.bin"
     if not manifest_path.is_file() or not payload_path.is_file():
@@ -628,6 +1000,69 @@ def compute_reference(model_id: int, blocks: list[bytes]) -> dict:
         output_bytes_b64=base64.b64encode(b"".join(outputs)).decode("ascii"),
         first_samples=list(struct.unpack_from("<8f", outputs[0])) if outputs else [],
         source="unicorn",
+    )
+    return reference
+
+
+def compute_synthetic_reference(json_path: Path, blocks: list[bytes]) -> dict:
+    """Reference execution of the test-only synthetic overlay (no vendor data)."""
+    sys.path.insert(0, str(LAB))
+    from runtime.instance import Instance  # type: ignore
+    from runtime.overlay import Overlay  # type: ignore
+
+    document = json.loads(json_path.read_text(encoding="utf-8"))
+    if document.get("schema") != "ampero-synthetic-asset/1":
+        raise ValueError(f"{json_path}: not a synthetic asset description")
+    payload_path = Path(document["payload"])
+    if not payload_path.is_file():
+        raise FileNotFoundError(f"missing synthetic payload {payload_path}")
+    payload = payload_path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != document["payload_sha256"]:
+        raise ValueError("synthetic payload SHA-256 mismatch")
+    name_ptr, init_ptr, process_ptr, magic, next_ptr = struct.unpack_from(
+        "<5I", payload, 0)
+    if magic != 0x5555AAAA or next_ptr != 0:
+        raise ValueError("synthetic descriptor mismatch")
+    base = int(document["base"])
+    end = base + len(payload)
+    if not (base <= name_ptr < end and base <= (init_ptr & ~1) < end and
+            base <= (process_ptr & ~1) < end):
+        raise ValueError("synthetic descriptor pointer escapes the payload")
+    offset = name_ptr - base
+    name = payload[offset:payload.find(b"\x00", offset)].decode("ascii", "replace")
+    parameters = document["parameters"]
+    model = dict(group="AMP", id=int(document["model_id"]), display_name=name,
+                 implementation="binary_overlay",
+                 parameters=[dict(index=index, name=item["name"],
+                                  default=item["default"], max=item["max"])
+                             for index, item in enumerate(parameters)],
+                 module=dict(group="AMP", id=int(document["model_id"]),
+                             size=len(payload), base=base, init=init_ptr,
+                             process=process_ptr, name_pointer=name_ptr,
+                             embedded_name=name, slot_state_capacity=6144,
+                             layout_sdram_capacity=0))
+    instance = Instance.from_overlay(
+        Overlay(model, memoryview(payload)), sdram=False)
+    instance.init()
+    outputs = [instance.process_bytes(block) for block in blocks]
+    reference = dict(
+        schema="ampero-stm32-reference/1",
+        model_id=int(document["model_id"]),
+        model_name=name,
+        blocks=len(blocks),
+        generator="runtime.differential.standard_sequence/v1",
+        generator_sha256=block_digest(blocks),
+        params=[int(item["default"]) for item in parameters],
+        tempo=500,
+        enable=1,
+        bypass=0,
+        payload_sha256=hashlib.sha256(payload).hexdigest(),
+        payload_size=len(payload),
+        block_sha256=[hashlib.sha256(output).hexdigest() for output in outputs],
+        digest=hashlib.sha256(b"".join(outputs)).hexdigest(),
+        output_bytes_b64=base64.b64encode(b"".join(outputs)).decode("ascii"),
+        first_samples=list(struct.unpack_from("<8f", outputs[0])) if outputs else [],
+        source="unicorn-synthetic",
     )
     return reference
 
@@ -785,6 +1220,110 @@ def run_self_tests() -> dict:
             client.close()
         return "PING request/reply through DeviceClient"
 
+    def test_reply_table():
+        assert reply_type_for(MSG_PING) == MSG_PING_REPLY
+        assert reply_type_for(MSG_SET_CONTROL) == MSG_CONTROL_REPLY
+        assert reply_type_for(MSG_DIAG) == MSG_DIAG_REPLY
+        assert reply_type_for(MSG_SELFTEST) == MSG_SELFTEST_REPLY
+        assert reply_type_for(MSG_GET_PARAM) == MSG_PARAM_REPLY
+        assert reply_type_for(0x7E) == MSG_ERROR_REPLY
+        # The defect the table prevents: SET_CONTROL|0x80 is the fault event.
+        assert (MSG_SET_CONTROL | 0x80) == MSG_FAULT_EVENT
+        assert reply_type_for(MSG_SET_CONTROL) != (MSG_SET_CONTROL | 0x80)
+        return "13 request/reply pairs, 0x8A reserved"
+
+    def test_reference_flow():
+        transport = ReferenceTransport()
+        client = DeviceClient(transport, timeout=2.0, retries=1)
+        try:
+            assert client.ping()["protocol"] == VERSION
+            info = client.info()
+            assert info["sysclk_hz"] == 400000000
+            diag = client.diag()
+            assert diag["pll_vco_hz"] == 800000000
+            assert diag["fallback_reason"] == 0
+            selftest = client.selftest()
+            assert selftest["passed"]
+            load = client.load(0)
+            assert load["model_id"] == 0
+            client.init([0] * 15, 500)
+            processed = client.process([bytes(BLOCK_BYTES)])
+            assert processed["blocks"] == 1
+            before = client.diag()["param_generation"]
+            client.params([0] * 15, 500)
+            after = client.diag()
+            assert after["param_generation"] == (before + 1) & 0xFFFFFFFF
+            client.set_control(1, 0, 500)
+            parameter = client.get_param(0, 0)
+            assert parameter["name"] == "Volume"
+            assert client.get_fault()["valid"] == 0
+            client.reset()
+            client.unload()
+        finally:
+            client.close()
+        return "PING->INFO->DIAG->SELFTEST->LOAD->INIT->PROCESS->PARAMS->CONTROL->GET_PARAM->RESET->UNLOAD"
+
+    def test_error_replies():
+        transport = ReferenceTransport()
+        transport.error_for = {MSG_SET_CONTROL, MSG_DIAG, MSG_SELFTEST,
+                               MSG_GET_PARAM}
+        client = DeviceClient(transport, timeout=2.0, retries=1)
+        try:
+            for function in (lambda: client.set_control(1, 0, 500),
+                             client.diag, client.selftest,
+                             lambda: client.get_param(0, 0)):
+                try:
+                    function()
+                except DeviceError as error:
+                    assert error.status == 2, error
+                else:
+                    raise AssertionError("error reply was treated as success")
+            try:
+                client.transact(0x7E)
+            except DeviceError as error:
+                assert error.status == 1, error
+            else:
+                raise AssertionError("unknown command did not fail")
+            try:
+                client.transact(MSG_DIAG, b"x")
+            except DeviceError as error:
+                assert error.status == 2, error
+            else:
+                raise AssertionError("pre-dispatch length error was accepted")
+        finally:
+            client.close()
+        return "success reply types and matching error reply types"
+
+    def test_fault_event():
+        transport = ReferenceTransport()
+        transport.loaded_model = 0
+        transport.initialized = True
+        transport.fault_on = MSG_PROCESS
+        client = DeviceClient(transport, timeout=2.0, retries=1)
+        try:
+            try:
+                client.process([bytes(BLOCK_BYTES)])
+            except DeviceFault as error:
+                assert error.fault["kind_name"] == "hardfault"
+            else:
+                raise AssertionError("fault event was not raised")
+            assert client.fault_events
+        finally:
+            client.close()
+        return "0x8A fault event remains distinct from command replies"
+
+    def test_retransmission():
+        transport = ReferenceTransport()
+        request = encode_frame(MSG_DIAG, 9, b"")
+        transport.write(request)
+        first = bytes(transport.output)
+        transport.output.clear()
+        transport.write(request)
+        second = bytes(transport.output)
+        assert first == second
+        assert transport.handled == 1
+        return "cached reply for identical sequence/type/CRC"
+
     def test_reply_layouts():
         info_payload = bytearray(160)
         struct.pack_into("<IHH", info_payload, 0, 0x4F464E49, VERSION, 1)
@@ -821,6 +1360,45 @@ def run_self_tests() -> dict:
 
         init = decode_init(struct.pack("<II", 123456, 0x2001B400))
         assert init["init_cycles"] == 123456
+        params = decode_params(struct.pack("<II", 789, 0x2001B400))
+        assert params["update_cycles"] == 789
+
+        diag_payload = bytearray(288)
+        struct.pack_into("<I", diag_payload, 0, 0x47414944)
+        struct.pack_into("<HH", diag_payload, 4, VERSION, 2)
+        struct.pack_into("<46I", diag_payload, 8, *(
+            [0x2003, 0x450, 480000000, 240000000, 120000000, 120000000,
+             120000000, 0x2E, 0,
+             4, 30, 1, 10, 2, 16000000, 480000000,
+             4, 2, 2, 3, 1, 8, 8192, 512, 7680, 1, 8, 0,
+             0x3F, 1, 6, 0, 1, 2, 3, 0xDEADBEEF, 100, 200, 5, 42, 0, 0,
+             0x8000, 0x8000, 0x2001B400, 0x1800]))
+        diag_payload[192:192 + 10] = b"git:abcdef"
+        diag_payload[224:224 + 13] = b"assets:123456"
+        struct.pack_into("<5I", diag_payload, 256, 0x00030000, 1, 0x00F00000,
+                         1, 1)
+        struct.pack_into("<3I", diag_payload, 276, 0, 1, 1)
+        diag = decode_diag(bytes(diag_payload))
+        assert diag["sysclk_hz"] == 480000000
+        assert diag["state_base"] == 0x2001B400
+        assert diag["pll_vco_hz"] == 480000000
+        assert diag["build_id"] == "git:abcdef"
+        assert diag["overdrive"] == 1
+        assert "overdrive" in diag["clock_flag_names"]
+        assert diag["cache_enabled"] and diag["fpu_ok"]
+
+        selftest_payload = bytearray(128)
+        struct.pack_into("<5I", selftest_payload, 0, 0x54534554, 8, 0, 0xF, 1234)
+        struct.pack_into("<27I", selftest_payload, 20, *range(27))
+        selftest = decode_selftest(bytes(selftest_payload))
+        assert selftest["passed"] and selftest["checks"] == 8
+        assert selftest["details"][3] == 3
+
+        param_payload = bytearray(40)
+        struct.pack_into("<HHHHI", param_payload, 0, 0, 1, 100, 60, 1)
+        param_payload[12:18] = b"Tone\x00\x00"
+        param = decode_param(bytes(param_payload))
+        assert param["name"] == "Tone" and param["max"] == 100
 
         process_payload = bytearray(8 + 2 * (4 + BLOCK_BYTES))
         struct.pack_into("<HHI", process_payload, 0, 2, 0, 0xCAFEBABE)
@@ -869,6 +1447,11 @@ def run_self_tests() -> dict:
     check("protocol_layouts", test_layouts)
     check("block_generator", test_generator)
     check("client_loopback", test_loopback)
+    check("reply_table", test_reply_table)
+    check("reference_flow", test_reference_flow)
+    check("error_replies", test_error_replies)
+    check("fault_event", test_fault_event)
+    check("retransmission", test_retransmission)
     check("reply_layouts", test_reply_layouts)
     check("reference_smoke", test_reference)
 
@@ -892,6 +1475,10 @@ def run_hardware(args, blocks: list[bytes], reference: dict) -> dict:
         info = client.info()
         result["info"] = info
         result["ping"] = client.ping()
+        result["diag"] = client.diag()
+        # SELFTEST is part of qualification, not an optional extra.  It runs
+        # before LOAD so its overlay test cannot disturb the selected model.
+        result["device_selftest"] = client.selftest()
 
         expected_payload_sha = reference.get("payload_sha256")
         load = client.load(args.amp)
@@ -916,13 +1503,24 @@ def run_hardware(args, blocks: list[bytes], reference: dict) -> dict:
         result["device_block_sha256"] = [
             hashlib.sha256(output).hexdigest() for output in outputs]
         result["device_output_digest"] = hashlib.sha256(b"".join(outputs)).hexdigest()
+        result["blocks_completed"] = len(outputs)
+        result["completed"] = len(outputs) == len(blocks)
         result["process_cycle_stats"] = cycle_stats(cycles)
         result["comparison"] = compare_outputs(reference["_outputs"], outputs)
         result["bit_exact"] = result["comparison"]["bit_exact"]
 
-        # Exercise the control commands after the comparison; PARAMS restarts
-        # the model and RESET clears the state slot.
+        # M1.6: PARAMS is a live, state-preserving update.  The state CRC from
+        # DIAG must not change across the control-only operation, and the
+        # parameter generation counter must advance.  RESET is the explicit
+        # full-state reset.
+        before = client.diag()
         result["params"] = client.params(reference["params"], int(reference["tempo"]))
+        after = client.diag()
+        result["param_state_preserved"] = before["state_crc32"] == after["state_crc32"]
+        result["param_generation_advanced"] = (
+            after["param_generation"] == (before["param_generation"] + 1) & 0xFFFFFFFF)
+        result["param_update_cycles"] = result["params"]["update_cycles"]
+        result["set_control"] = client.set_control(1, 0, int(reference["tempo"]))
         result["reset"] = client.reset()
         try:
             fault = client.get_fault()
@@ -967,9 +1565,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--reference", type=Path,
                         help="reference JSON to use or create")
+    parser.add_argument("--synthetic-json", type=Path,
+                        help="test-only synthetic asset JSON "
+                             "(build_synthetic_overlay.py output)")
     parser.add_argument("--json", type=Path, help="write the full report as JSON")
     parser.add_argument("--self-test", action="store_true",
                         help="run protocol/generator self-tests (no hardware)")
+    parser.add_argument("--device-selftest", action="store_true",
+                        help="accepted for compatibility; SELFTEST always runs "
+                             "in a hardware qualification")
+    parser.add_argument("--diagnostic-only", action="store_true",
+                        help="allow an HSI/degraded clock and label the run "
+                             "DIAGNOSTIC_ONLY instead of qualifying it")
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=15.0)
     parser.add_argument("--verbose", action="store_true")
@@ -996,7 +1603,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"self-test: PASS ({self_test['passed']} passed, "
                   f"{self_test['skipped']} skipped)")
 
-    if not args.port and args.reference is None:
+    if not args.port and args.reference is None and args.synthetic_json is None:
         if args.self_test:
             report = dict(schema="ampero-stm32-validation/1",
                           physical_execution=False, self_test=self_test)
@@ -1010,8 +1617,22 @@ def main(argv: list[str] | None = None) -> int:
 
     blocks, generator = make_blocks(args.blocks)
     reference_source = "computed"
+    if args.synthetic_json is not None:
+        try:
+            synthetic_document = json.loads(
+                args.synthetic_json.read_text(encoding="utf-8"))
+            args.amp = int(synthetic_document["model_id"])
+        except Exception as error:
+            print(f"synthetic asset error: {error}", file=sys.stderr)
+            return 1
     try:
-        if args.reference is not None and args.reference.is_file():
+        if args.synthetic_json is not None:
+            reference = compute_synthetic_reference(args.synthetic_json, blocks)
+            reference_source = "computed-synthetic"
+            if args.reference is not None and not args.reference.is_file():
+                save_reference(args.reference, reference, blocks)
+                print(f"wrote reference {args.reference}")
+        elif args.reference is not None and args.reference.is_file():
             reference = load_reference(args.reference, args.amp, args.blocks, blocks)
             reference_source = "file"
             if args.verbose:
@@ -1077,6 +1698,34 @@ def main(argv: list[str] | None = None) -> int:
             print("WARNING: firmware clock fell back to a safe slower clock")
         if not info.get("dwt_ok"):
             print("WARNING: DWT cycle counter did not run; cycle counts are unavailable")
+    if "diag" in result:
+        diag = result["diag"]
+        print(f"DIAG rev={diag['rev_id']:#x} dev={diag['dev_id']:#x} "
+              f"sysclk={diag['sysclk_hz']} pll_vco={diag['pll_vco_hz']} "
+              f"latency={diag['flash_latency']} overdrive={diag['overdrive']} "
+              f"stack={diag['stack_high_water']}/{diag['stack_size']} B "
+              f"cache={int(diag['cache_enabled'])} fpu={int(diag['fpu_ok'])} "
+              f"boot_failures={diag['boot_failures']} "
+              f"state_crc={diag['state_crc32']:#010x}")
+        if diag["pll_vco_hz"] and not (192000000 <= diag["pll_vco_hz"] <= 836000000):
+            print("ERROR: PLL VCO outside the documented 192..836 MHz range",
+                  file=sys.stderr)
+    if "device_selftest" in result:
+        test = result["device_selftest"]
+        print(f"SELFTEST checks={test['checks']} failures={test['failures']} "
+              f"cycles={test['cycles']}")
+        if not test["passed"]:
+            print("WARNING: on-target self-test reported failures", file=sys.stderr)
+    if "param_state_preserved" in result:
+        print(f"PARAMS state_preserved="
+              f"{'yes' if result['param_state_preserved'] else 'NO'} "
+              f"generation_advanced="
+              f"{'yes' if result['param_generation_advanced'] else 'NO'} "
+              f"update_cycles={result.get('param_update_cycles')}")
+        if not (result["param_state_preserved"] and
+                result["param_generation_advanced"]):
+            print("ERROR: live parameter update did not preserve state or did "
+                  "not advance the publication counter", file=sys.stderr)
     if "load" in result:
         load = result["load"]
         print(f"LOAD AMP:{load['model_id']} size={load['size']} "
@@ -1104,7 +1753,55 @@ def main(argv: list[str] | None = None) -> int:
               f"flags={','.join(fault.get('cfsr_flags', []))}")
     if result.get("error"):
         print(f"ERROR: {result['error']}", file=sys.stderr)
-    passed = bool(result.get("bit_exact")) and not result.get("error")
+    control_ok = bool(result.get("param_state_preserved")) and \
+        bool(result.get("param_generation_advanced"))
+    diag = result.get("diag", {})
+    selftest = result.get("device_selftest", {})
+    faults = result.get("fault") or {}
+    comparison = result.get("comparison") or {}
+
+    clock_ok = (
+        diag.get("fallback_reason", 1) == 0 and
+        bool(diag.get("clock_readback_ok")) and
+        bool(diag.get("performance_clock")) and
+        diag.get("sysclk_hz") in (400000000, 480000000) and
+        diag.get("hclk_hz") == diag.get("sysclk_hz", 0) // 2 and
+        diag.get("pclk2_hz") == diag.get("hclk_hz", 0) // 2 and
+        (diag.get("pll_vco_hz") or 0) >= 192000000 and
+        (diag.get("pll_vco_hz") or 0) <= 836000000 and
+        diag.get("rev_id", 0) not in (0, 0xFFFFFFFF) and
+        diag.get("boot_failures", 1) == 0)
+    if diag.get("sysclk_hz") == 480000000:
+        clock_ok = clock_ok and bool(diag.get("overdrive")) and \
+            diag.get("vos_actual") == 3
+    else:
+        clock_ok = clock_ok and not diag.get("overdrive") and \
+            diag.get("vos_actual") == 2
+    selftest_ok = bool(selftest.get("passed")) and \
+        selftest.get("checks", 0) > 0 and selftest.get("failures", 1) == 0
+    dwt_ok = bool(diag.get("dwt_ok")) and bool(diag.get("dwt_ok_confirm"))
+    comm_ok = bool(result.get("ping")) and bool(result.get("info")) and \
+        bool(diag) and not result.get("error")
+    complete = bool(result.get("completed")) and \
+        comparison.get("blocks_compared") == result.get("blocks", -1)
+    fault_free = faults.get("valid", 0) == 0
+    output_ok = bool(comparison.get("bit_exact"))
+    stack_ok = bool(diag.get("stack_ok"))
+    passed = (output_ok and complete and comm_ok and control_ok and clock_ok and
+              selftest_ok and dwt_ok and fault_free and stack_ok)
+    if args.diagnostic_only:
+        result["qualification"] = "DIAGNOSTIC_ONLY"
+        # A diagnostic run proves communication and basic execution; it does
+        # not assert the 400/480 MHz performance profile or SELFTEST.
+        passed = comm_ok and complete and fault_free
+    else:
+        result["qualification"] = "HARDWARE_VERIFIED" if passed else "FAILED"
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(f"checks: clock={clock_ok} selftest={selftest_ok} dwt={dwt_ok} "
+          f"comm={comm_ok} complete={complete} output={output_ok} "
+          f"params={control_ok} fault_free={fault_free} stack={stack_ok}")
     print("PASS" if passed else "FAIL")
     return 0 if passed else 1
 

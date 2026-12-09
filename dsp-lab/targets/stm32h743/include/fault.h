@@ -41,6 +41,8 @@ typedef struct {
     uint32_t exc_return;
     uint32_t fault_count;
     uint32_t frame_pointer;
+    uint32_t frame_valid;
+    uint32_t frame_extended;
 } amp_fault_info;
 
 extern volatile amp_fault_info g_fault;
@@ -51,7 +53,7 @@ void fault_init(void);
 void fault_clear(void);
 void fault_set_phase(uint32_t phase);
 void fault_set_model(uint32_t model_id);
-void fault_encode(uint8_t out[64]);
+void fault_encode(uint8_t out[72]);
 
 /* Called from the assembly fault stubs.  Never returns. */
 void fault_entry(uint32_t *frame, uint32_t exc_return, uint32_t kind)

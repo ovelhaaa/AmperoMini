@@ -126,6 +126,141 @@ def transition_sequence(model):
     return sequence
 
 
+def silence_block():
+    return FLOATS.pack(*([0.0] * SAMPLES))
+
+
+def sweep_blocks(count=16, f0=60.0, f1=8000.0, amplitude=0.5, rate=44100):
+    """Continuous-phase logarithmic sweep, one 64-frame block per element."""
+    total = count * 64
+    blocks = []
+    phase = 0.0
+    for index in range(count):
+        values = []
+        for frame in range(64):
+            n = index * 64 + frame
+            frequency = f0 * (f1 / f0) ** (n / max(1, total - 1))
+            phase += 2.0 * math.pi * frequency / rate
+            sample = amplitude * math.sin(phase)
+            values.extend((sample, sample * 0.8))
+        blocks.append(FLOATS.pack(*values))
+    return blocks
+
+
+def guitar_block(index, amplitude=0.6, rate=44100):
+    """Deterministic transient-rich plucked-string-like signal.
+
+    Six harmonics with a repeating 512-frame decay envelope plus a small
+    deterministic pick noise.  It is generated here, not sampled audio.
+    """
+    values = []
+    for frame in range(64):
+        n = index * 64 + frame
+        local = n % 512
+        envelope = math.exp(-local / 130.0)
+        sample = 0.0
+        for harmonic in range(1, 7):
+            sample += (amplitude / harmonic) * math.sin(
+                2.0 * math.pi * 110.0 * harmonic * n / rate + harmonic)
+        sample *= envelope
+        noise = ((((n * 1103515245 + 12345) >> 16) & 0x7FFF) / 16384.0 - 1.0)
+        sample += 0.02 * amplitude * noise * envelope
+        values.extend((sample, sample * 0.85))
+    return FLOATS.pack(*values)
+
+
+def m16_sequence(sweep=16):
+    """M1.6 coverage: silence, impulses, amplitudes, multitone, sweep, transients."""
+    sequence = Sequence("m16")
+    for _ in range(2):
+        sequence.add(silence_block())
+    for _ in range(2):
+        sequence.add(impulse_block())
+    for index in range(2):
+        sequence.add(sine_block(index, 0.003, 431.0))
+    for index in range(2):
+        sequence.add(sine_block(index + 2, 0.95, 97.0))
+    for index in range(2):
+        sequence.add(multitone_block(index))
+    for block in sweep_blocks(sweep):
+        sequence.add(block)
+    for index in range(8):
+        sequence.add(guitar_block(index))
+    for index in range(4):
+        sequence.add(noise_block(200 + index, seed=index + 7))
+    for index in range(2):
+        sequence.add(sine_block(20 + index, 0.97, 660.0))
+    for _ in range(2):
+        sequence.add(silence_block())
+    return sequence
+
+
+def _parameter_domain(model):
+    first = model["parameters"][0]
+    maximum = first["max"]
+    if isinstance(maximum, dict):
+        maximum = maximum["sync_off_on"][0]
+    default = first["default"]
+    return first["name"], default, maximum
+
+
+def repeated_params_sequence(model, blocks=64, signal="mixed"):
+    """Small parameter steps every block, including during silence/transients.
+
+    ``signal="sine"`` keeps the input stationary so continuity metrics measure
+    the update itself; ``"mixed"`` (the default used by differential tests) also
+    includes guitar transients coincident with some updates.
+    """
+    name, default, maximum = _parameter_domain(model)
+    sequence = Sequence("repeated_params")
+    span = max(1, maximum)
+    for index in range(blocks):
+        if signal == "sine":
+            sequence.add(sine_block(index, 0.2, 220.0))
+        elif index % 16 in (0, 1):
+            sequence.add(silence_block())
+        elif index % 4 == 1:
+            sequence.add(guitar_block(index))
+        else:
+            sequence.add(sine_block(index, 0.2, 220.0))
+        if index % 2 == 0:
+            # Oscillate within the model domain without jumping to the limits
+            # on every block; this is the "repeated small changes" case.
+            value = min(maximum, default + (index * span) // max(1, blocks))
+        else:
+            value = max(0, default - (index * span) // max(1, blocks))
+        sequence.events[index] = {"update": {"friendly": {name: value}}}
+    return sequence
+
+
+def bypass_sequence(model):
+    """Enable/bypass/reactivation, with a parameter change while bypassed."""
+    name, default, maximum = _parameter_domain(model)
+    sequence = Sequence("bypass")
+    for index in range(8):
+        sequence.add(sine_block(index, 0.2, 220.0))
+    sequence.add(sine_block(8, 0.2, 220.0), {"update": {"bypass": 1}})
+    for index in range(9, 16):
+        sequence.add(sine_block(index, 0.2, 220.0))
+    # Change the parameter *while bypass is asserted* so the bypassed interval
+    # itself exercises retention, then reactivate in a separate event.
+    sequence.add(sine_block(16, 0.2, 220.0),
+                 {"update": {"friendly": {name: maximum}}})
+    sequence.add(sine_block(17, 0.2, 220.0), {"update": {"bypass": 0}})
+    for index in range(18, 24):
+        sequence.add(sine_block(index, 0.2, 220.0))
+    sequence.add(sine_block(24, 0.2, 220.0), {"update": {"enabled": 0}})
+    for index in range(25, 32):
+        sequence.add(sine_block(index, 0.2, 220.0))
+    sequence.add(sine_block(32, 0.2, 220.0),
+                 {"update": {"friendly": {name: default}}})
+    sequence.add(sine_block(33, 0.2, 220.0),
+                 {"update": {"enabled": 1, "bypass": 0}})
+    for index in range(34, 40):
+        sequence.add(sine_block(index, 0.2, 220.0))
+    return sequence
+
+
 def _apply(instance, event):
     if event is None:
         return
@@ -213,9 +348,13 @@ def compare_runs(reference, candidate):
     squared = 0.0
     count = 0
     first_difference = None
+    reference_non_finite = 0
+    candidate_non_finite = 0
     for index in range(common):
         left = FLOATS.unpack(reference.outputs[index])
         right = FLOATS.unpack(candidate.outputs[index])
+        reference_non_finite += sum(1 for value in left if not math.isfinite(value))
+        candidate_non_finite += sum(1 for value in right if not math.isfinite(value))
         for position, (a, b) in enumerate(zip(left, right)):
             difference = abs(a - b)
             max_error = max(max_error, difference)
@@ -243,6 +382,8 @@ def compare_runs(reference, candidate):
         candidate_blocks=len(candidate.outputs),
         max_abs_error=max_error, rmse=math.sqrt(squared / count) if count else None,
         first_difference=first_difference, fault_equivalent=fault_equivalent,
+        reference_non_finite=reference_non_finite,
+        candidate_non_finite=candidate_non_finite,
         memory_spans_equal=reference_spans == candidate_spans,
         reference_spans=reference_spans, candidate_spans=candidate_spans,
         reference_failure=reference.failure, candidate_failure=candidate.failure,
@@ -288,7 +429,18 @@ def validate(store, group, model_id, manifest, strategy="itcm", *, sequence=None
     if trace == "full" and not reference.failure and not candidate.failure:
         base = store.overlay(group, model_id).descriptor["base"]
         delta = STRATEGIES[strategy]["base"] - base
-        normalized = sorted((address - delta, target - delta)
+        candidate_base = STRATEGIES[strategy]["base"]
+        candidate_end = candidate_base + candidate_machine.overlay.descriptor["size"]
+
+        def normalize_address(value):
+            # Only addresses inside the relocated payload move by delta.  CALL
+            # return sentinels, ABI buffers and DTCM state keep absolute
+            # addresses; subtracting delta from them was the M1.5 report bug
+            # that made indirect_targets_equal false while every output, state
+            # hash and instruction count was identical.
+            return value - delta if candidate_base <= value < candidate_end else value
+
+        normalized = sorted((normalize_address(address), normalize_address(target))
                             for address, target in candidate_machine.machine.indirect)
         result["indirect_targets_equal"] = (
             sorted(reference_machine.machine.indirect) == normalized)

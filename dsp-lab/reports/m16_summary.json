@@ -1,0 +1,168 @@
+{
+  "schema": "ampero-m16-summary/1",
+  "milestone": "M1.6",
+  "status": "SOFTWARE_QUALIFIED",
+  "hardware_status": "HARDWARE_READY",
+  "hardware_verified": false,
+  "physical_execution": false,
+  "note": "Legacy M1.6 aggregation over the M1.6 reports. The M1.6.1 authoritative report is docs/M161_FINAL_REPORT.md; it uses the corrected continuity/CRC/clock metrics. Host/emulator evidence only; physical STM32H743 execution is a separate gate.",
+  "differential": {
+    "models": 55,
+    "pass_count": 55,
+    "step_models": [
+      3,
+      10,
+      24
+    ],
+    "sequences": [
+      "bypass",
+      "m16",
+      "repeated",
+      "standard",
+      "sustained"
+    ],
+    "failures": [],
+    "model_switching": [
+      {
+        "left": 0,
+        "right": 2,
+        "state_changed": true,
+        "finite": true
+      },
+      {
+        "left": 2,
+        "right": 25,
+        "state_changed": true,
+        "finite": true
+      },
+      {
+        "left": 25,
+        "right": 36,
+        "state_changed": true,
+        "finite": true
+      },
+      {
+        "left": 36,
+        "right": 47,
+        "state_changed": true,
+        "finite": true
+      },
+      {
+        "left": 47,
+        "right": 52,
+        "state_changed": true,
+        "finite": true
+      }
+    ]
+  },
+  "continuity": {
+    "models": 55,
+    "pass_count": 55,
+    "scope": "sweeps + repeated + transient + bypass",
+    "live_state_resets": 0,
+    "reset_path_state_resets": 2612,
+    "silence_max_abs": 0.0,
+    "max_boundary_jump": 4.1984129175543785,
+    "max_boundary_ratio": 40.58649802648242,
+    "max_dc_step": 0.1652407000792664,
+    "min_energy_ratio": 0.02420162406397554,
+    "possible_clicks": 24,
+    "bypass_switch_max_jump": 0.0,
+    "bypass_crossfade_required": false,
+    "failures": []
+  },
+  "benchmark": {
+    "models": 55,
+    "step_models": [
+      3,
+      10,
+      24
+    ],
+    "instructions_per_block": {
+      "min": 7100.0,
+      "median": 54986.5,
+      "max": 106130.5
+    },
+    "note": "Unicorn guest instructions and host wall time; not Cortex-M7 cycles."
+  },
+  "cabinet": {
+    "fir_benchmark": {
+      "schema": "ampero-m16-cab-fir-benchmark/1",
+      "physical_execution": false,
+      "host": true,
+      "note": "host x86 timing, not Cortex-M7 cycles; CMSIS-DSP arm_fir_f32 is present in the SDK archive but is not integrated or measured here",
+      "taps": 1024,
+      "frames": 64,
+      "direct_fir_ns_per_block": 51500.0,
+      "partitioned_fft_ns_per_block": 4500.0,
+      "speedup_partitioned_vs_direct": 11.444444444444445,
+      "decision": "keep the partitioned portable convolution as the reference; do not replace the default until CMSIS-DSP FIR is timed on the STM32H743 with the real IR and memory placement",
+      "raw": [
+        "host_fir_bench: direct_ns_per_block=51500.0 partitioned_ns_per_block=4500.0",
+        "host_fir_bench: taps=1024 frames=64 iterations=2000",
+        "note: host x86 measurement; not a Cortex-M7 cycle count"
+      ]
+    }
+  },
+  "firmware": {
+    "built": true,
+    "profile": "priority",
+    "asset_count": 6,
+    "asset_set_sha256": "4c96c4955dfca2b8974e7dde06d4d6e58dfe1d171fd02acb187fde756442bfe6",
+    "size": {
+      "text": 89572,
+      "data": 16,
+      "bss": 131096,
+      "dec": 220684
+    }
+  },
+  "priority_full_trace": {
+    "models": [
+      0,
+      2,
+      25,
+      36,
+      47,
+      52
+    ],
+    "rows": [
+      {
+        "id": 0,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      },
+      {
+        "id": 2,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      },
+      {
+        "id": 25,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      },
+      {
+        "id": 36,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      },
+      {
+        "id": 47,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      },
+      {
+        "id": 52,
+        "full_trace_bit_exact": true,
+        "long_bit_exact": true,
+        "classification": "RELOCATION_VALIDATED"
+      }
+    ]
+  },
+  "inconsistencies": []
+}

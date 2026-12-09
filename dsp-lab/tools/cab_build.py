@@ -59,6 +59,10 @@ COMMON = [
     "-Wno-unused-parameter",
     "-Wno-missing-braces",
 ]
+if not WINDOWS:
+    # The variants are linked into a shared object on Linux as well; without
+    # -fPIC the x86-64 linker rejects R_X86_64_PC32 relocations.
+    COMMON.append("-fPIC")
 
 INCLUDES = ["-I", str(CAB)]
 

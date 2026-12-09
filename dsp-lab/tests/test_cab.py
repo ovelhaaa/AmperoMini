@@ -345,6 +345,49 @@ class CabHarnessTests(unittest.TestCase):
         np.testing.assert_array_equal(output, right)
         self.assertTrue(portable.canaries_intact())
 
+    def test_portable_cab_history_across_blocks(self) -> None:
+        """FIR history must survive block boundaries for the full 1024 taps."""
+        portable = model.PortableCab()
+        self.assertTrue(portable.init())
+        ir = np.zeros(1024, dtype=np.float32)
+        ir[0] = 0.5
+        ir[1] = -0.25
+        ir[63] = 0.125
+        ir[64] = 0.0625
+        ir[1023] = 0.03125
+        self.assertTrue(portable.set_ir(ir))
+        interleaved = np.zeros((16 * 64, 2), dtype=np.float32)
+        interleaved[0, 0] = 1.0
+        portable.process(interleaved)
+        output = interleaved[:, 0].astype(np.float64)
+        expected = np.zeros(16 * 64, dtype=np.float64)
+        expected[:1024] = ir.astype(np.float64)
+        self.assertLess(float(np.max(np.abs(output - expected))), 1e-6)
+        # Both channels carry the same mono convolution.
+        np.testing.assert_array_equal(output, interleaved[:, 1])
+
+    def test_portable_cab_block_boundary_continuity(self) -> None:
+        """A steady sine must not show a block-rate discontinuity."""
+        portable = model.PortableCab()
+        self.assertTrue(portable.init())
+        ir = np.zeros(1024, dtype=np.float32)
+        ir[0] = 1.0
+        self.assertTrue(portable.set_ir(ir))
+        frames = 16 * 64
+        time_axis = np.arange(frames, dtype=np.float64)
+        signal = (0.25 * np.sin(2 * np.pi * 220.0 * time_axis / 44100.0)).astype(np.float32)
+        interleaved = np.zeros((frames, 2), dtype=np.float32)
+        interleaved[:, 0] = signal
+        portable.process(interleaved)
+        output = interleaved[:, 0].astype(np.float64)
+        differences = np.abs(np.diff(output))
+        boundary_indices = np.arange(63, len(differences), 64)
+        interior = np.delete(differences, boundary_indices)
+        boundary = differences[boundary_indices]
+        self.assertGreater(len(boundary), 0)
+        self.assertLessEqual(float(np.max(boundary)),
+                             max(float(np.percentile(interior, 99.9)) * 2.0, 1e-6))
+
     def test_portable_cab_controls(self) -> None:
         portable = model.PortableCab()
         too_small = ctypes.create_string_buffer(64)

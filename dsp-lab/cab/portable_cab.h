@@ -31,6 +31,11 @@
 extern "C" {
 #endif
 
+/* Fixed state size of this implementation, in bytes.  Exposed so a bare-metal
+ * caller can allocate static storage without calling portable_cab_state_bytes()
+ * at run time.  portable_cab.c asserts sizeof(portable_cab_state) == this. */
+#define PORTABLE_CAB_STATE_BYTES 43284u
+
 /* Size of the state, in bytes. */
 PORTABLE_CAB_API size_t portable_cab_state_bytes(void);
 

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import tempfile
 
 from elftools.elf.elffile import ELFFile
 from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_READ
@@ -15,10 +16,25 @@ from poc import call, cpu, load_code, WORK
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _extract_member(archive: Path, name: str) -> bytes:
+    """Extract an archive member with `ar x`.
+
+    `ar p` is not portable: on Windows/MinGW it can append archive padding to
+    stdout, which corrupts the ELF section table even though the file offset is
+    still zero.  Extracting to a temporary directory preserves the exact member
+    bytes on every platform.
+    """
+    with tempfile.TemporaryDirectory(prefix="ampero-cab-member-",
+                                     ignore_cleanup_errors=True) as tmp:
+        subprocess.run(["ar", "x", str(archive), name], cwd=tmp, check=True,
+                       capture_output=True)
+        return (Path(tmp) / name).read_bytes()
+
+
 def probe():
     archive = ROOT / "SDK/CMSIS/Lib/ARM/arm_cortexM7lfsp_math.lib"
     symbol = "arm_cmplx_mult_cmplx_f32"
-    member = subprocess.check_output(["ar", "p", archive, symbol + ".o"])
+    member = _extract_member(archive, symbol + ".o")
     elf = ELFFile(BytesIO(member))
     function = elf.get_section_by_name(".symtab").get_symbol_by_name(symbol)[0]
     section = elf.get_section(function["st_shndx"])

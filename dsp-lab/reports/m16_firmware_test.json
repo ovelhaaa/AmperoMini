@@ -1,0 +1,96 @@
+{
+  "schema": "ampero-m16-firmware/1",
+  "physical_execution": false,
+  "profile": "test",
+  "asset_count": 1,
+  "asset_set_sha256": "e49505855b2a02244504b49d45f774b9cf902bed2eae91c48f1fe3390c13310b",
+  "size": {
+    "text": 21460,
+    "data": 16,
+    "bss": 131096,
+    "dec": 152572
+  },
+  "sections": {
+    ".text": {
+      "type": "PROGBITS",
+      "address": 134218392,
+      "size": 20796,
+      "flags": "AX"
+    },
+    ".data": {
+      "type": "PROGBITS",
+      "address": 603979776,
+      "size": 16,
+      "flags": "WA"
+    },
+    ".bss": {
+      "type": "NOBITS",
+      "address": 603979792,
+      "size": 75800,
+      "flags": "WA"
+    },
+    ".overlay_window": {
+      "type": "NOBITS",
+      "address": 32768,
+      "size": 32768,
+      "flags": "WA"
+    },
+    ".amp_state": {
+      "type": "NOBITS",
+      "address": 536982528,
+      "size": 6144,
+      "flags": "WA"
+    },
+    ".stack": {
+      "type": "NOBITS",
+      "address": 536993792,
+      "size": 8192,
+      "flags": "WA"
+    },
+    ".fault_stack": {
+      "type": "NOBITS",
+      "address": 536870912,
+      "size": 4096,
+      "flags": "WA"
+    },
+    ".dtcm_scratch": {
+      "type": "NOBITS",
+      "address": 536988672,
+      "size": 4096,
+      "flags": "WA"
+    }
+  },
+  "symbols": {
+    "amp_overlay_window": {
+      "address": 32768,
+      "size": 32768,
+      "kind": "B"
+    },
+    "amp_state": {
+      "address": 536982528,
+      "size": 6144,
+      "kind": "B"
+    },
+    "main_stack": {
+      "address": 536993792,
+      "size": 8192,
+      "kind": "B"
+    },
+    "fault_stack": {
+      "address": 536870912,
+      "size": 4096,
+      "kind": "B"
+    },
+    "dtcm_scratch": {
+      "address": 536988672,
+      "size": 4096,
+      "kind": "B"
+    },
+    "s_cab_state": {
+      "address": 603982952,
+      "size": 43284,
+      "kind": "b"
+    }
+  },
+  "note": "compilation/link data, not silicon measurements"
+}
