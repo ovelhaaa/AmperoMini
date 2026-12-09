@@ -225,10 +225,16 @@ O workflow `.github/workflows/dsp-lab.yml` foi atualizado para:
   protocolo;
 - rodar a referência sintética offline.
 
-O CI remoto não pôde ser disparado a partir desta sessão sem credenciais do
-GitHub; o equivalente local foi executado. O job `extended` continua manual e
-não é usado como prova de build. Nenhum artifact com payload proprietário é
-publicado.
+O CI remoto foi executado no commit `c23fbce`:
+
+- run **48341704762**: `tests` **success**, `firmware` **success**,
+  `extended` skipped (manual, por desenho);
+- run **48341680679** (duplicata do mesmo push/PR): `tests` success;
+  `firmware` ficou preso no `apt-get update` do runner (infraestrutura),
+  não em um passo do projeto. A execução 48341704762 é a evidência completa.
+
+O job `extended` continua manual e não é usado como prova de build. Nenhum
+artifact com payload proprietário é publicado.
 
 ## 6. O que mudou no suporte à placa
 
